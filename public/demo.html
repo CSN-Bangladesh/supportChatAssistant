@@ -32,6 +32,12 @@
     <button id="config-customer" type="button" class="secondary">Customer (green)</button>
     <button id="config-open" type="button" class="secondary">Open the chat</button>
 
+    <h2>Try another socket URL</h2>
+    <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
+    <label for="socket-url">Socket URL:</label>
+    <input id="socket-url" type="text" value="https://helpdesk.test" style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-socket" type="button" class="secondary">Apply socket URL</button>
+
     <h2>How this page embeds it</h2>
     <pre>&lt;script src="./widget.js"&gt;&lt;/script&gt;
 &lt;script&gt;
@@ -73,6 +79,10 @@
       });
 
       document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
+
+      document.getElementById('config-socket').addEventListener('click', () => {
+        CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
+      });
     </script>
   </body>
 </html>

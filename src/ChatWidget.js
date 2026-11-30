@@ -602,6 +602,7 @@ export class Widget {
   // the team's replies.
   async connect() {
     const { messages, socketIdentifier } = await this.api.getMessages(this.token);
+    this.socketIdentifier = socketIdentifier;
     this.listen(socketIdentifier);
     return { messages };
   }
@@ -669,6 +670,19 @@ export class Widget {
     this.config.headers = { ...this.config.headers, ...headers };
     this.api.setHeaders(headers);
     this.socket.setHeaders(headers);
+  }
+
+  // Switch the socket.io server live — the open chat is kept, the socket
+  // just reconnects to the new server with the same chat. A no-op when the
+  // socket has not connected yet: listen() will use the new URL then.
+  setSocketUrl(url) {
+    const next = (url || '').replace(/\/$/, '');
+    if (!next || next === this.config.socketUrl) return;
+    this.config.socketUrl = next;
+    this.socket.setUrl(next);
+    if (!this.socket.hasSocket()) return;
+    this.socket.disconnect();
+    if (this.socketIdentifier) this.listen(this.socketIdentifier);
   }
 
   // Live theme change — title / subtitle / logo / colour / bubble text /

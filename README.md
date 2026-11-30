@@ -71,6 +71,7 @@ CSNAssistant.toggle();
 CSNAssistant.destroy();
 CSNAssistant.setType('customer');
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
+CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
 CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat is kept
 ```
 
@@ -79,7 +80,7 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `siteKey` | `'default'` | Required in practice. Token is stored per `siteKey:type` in localStorage (`csn.chat.token:<siteKey>:<type>`) |
 | `type` | `'affiliate'` | Passed to sign-up / messages / send-message |
 | `apiUrl` | `https://helpdesk.test/api` | Helpdesk REST base |
-| `socketUrl` | origin of `apiUrl` | socket.io server |
+| `socketUrl` | origin of `apiUrl` | socket.io server — dynamic per host project: pass it in `init()`, as `data-socket-url`, or change it live with `CSNAssistant.setSocketUrl(url)` |
 | `locale` | `'en'` | `en` / `bn` / `it` — suggestions and prompts |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |

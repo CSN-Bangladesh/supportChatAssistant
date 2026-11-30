@@ -18,6 +18,15 @@ export class ChatSocket {
     this.headers = { ...this.headers, ...headers };
   }
 
+  setUrl(url) {
+    this.socketUrl = url;
+  }
+
+  // Whether a socket is currently open (or connecting).
+  hasSocket() {
+    return Boolean(this.socket);
+  }
+
   connect({ identifier, token, siteKey, type }) {
     if (this.socket || !identifier || !this.socketUrl) return this.socket;
 

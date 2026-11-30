@@ -55,6 +55,37 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 </script>
 ```
 
+## Socket URL — pass it dynamically per project
+
+The socket.io server is **not** hard-coded. Each host project passes its
+own URL, three ways:
+
+```js
+// 1. At init — the usual way
+CSNAssistant.init({
+  siteKey: 'your-site',
+  apiUrl: 'https://helpdesk.example.com/api',
+  socketUrl: 'https://helpdesk.example.com',
+});
+```
+
+```html
+<!-- 2. Script tag only -->
+<script src="https://chat.csnitalia.com/widget.js"
+        data-site-key="your-site"
+        data-socket-url="https://helpdesk.example.com" defer></script>
+```
+
+```js
+// 3. Live, after init — the open chat is kept, the socket just
+// reconnects to the new server with the same chat
+CSNAssistant.setSocketUrl('https://other-helpdesk.example.com');
+```
+
+Omit `socketUrl` and the widget uses the origin of `apiUrl`. The value is
+used as-is (a trailing slash is trimmed), so it can also point at a
+different host, port or path than the REST API.
+
 ## Runtime API
 
 ```js
@@ -64,6 +95,7 @@ CSNAssistant.toggle();
 CSNAssistant.destroy();           // remove the widget from the page
 CSNAssistant.setType('customer'); // switch chat type (restarts the chat)
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
+CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
 CSNAssistant.setTheme({ title: 'CSN Support', subtitle: 'We are here to help', color: '#2e7d32', bubbleText: 'Need help?' }); // live, chat is kept
 ```
 

@@ -35,12 +35,15 @@ function defaultSocketUrl(apiUrl) {
 
 function normaliseConfig(config = {}) {
   const apiUrl = (config.apiUrl || DEFAULT_API_URL).replace(/\/$/, '');
+  // The socket URL is dynamic per host project. No trailing slash, and when
+  // the host does not pass one, the origin of apiUrl is used.
+  const socketUrl = (config.socketUrl || defaultSocketUrl(apiUrl) || '').replace(/\/$/, '');
 
   return {
     siteKey: config.siteKey || 'default',
     type: config.type || 'affiliate',
     apiUrl,
-    socketUrl: config.socketUrl || defaultSocketUrl(apiUrl),
+    socketUrl: socketUrl || undefined,
     locale: ['en', 'bn', 'it'].includes(config.locale) ? config.locale : 'en',
     headers: { ...(config.headers || {}) },
     theme: {
@@ -120,6 +123,10 @@ const CSNAssistant = {
 
   setHeaders(headers) {
     instance?.setHeaders(headers);
+  },
+
+  setSocketUrl(url) {
+    instance?.setSocketUrl(url);
   },
 
   setTheme(theme) {
