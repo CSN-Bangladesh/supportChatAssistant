@@ -31,12 +31,11 @@ Then, in any JS/TS project (React, Vue, Laravel + Vite, plain Node):
 ```js
 import CSNAssistant from 'csn-assistant';
 
+// That is the whole config — only siteKey + apiUrl are required,
+// everything else (socketUrl, type, locale, theme) has a default.
 CSNAssistant.init({
   siteKey: 'your-site',
-  type: 'affiliate',
   apiUrl: 'https://helpdesk.example.com/api',
-  socketUrl: 'https://helpdesk.example.com',
-  headers: { 'X-Site-Key': 'your-site' },
 });
 ```
 

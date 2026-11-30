@@ -4,6 +4,32 @@ One script tag. No Vue, no Laravel, no framework needed on your site — the
 widget brings its own code and styles, and renders inside a Shadow DOM so
 your site's CSS and JS cannot break it.
 
+## Quick start — 3 lines, nothing else to learn
+
+```js
+import CSNAssistant from 'csn-assistant';
+
+CSNAssistant.init({ siteKey: 'your-site', apiUrl: 'https://helpdesk.example.com/api' });
+```
+
+That is the whole config. Everything else has a default:
+
+| Option | Required? | Default |
+|---|---|---|
+| `siteKey` | Yes — your site's name | `'default'` |
+| `apiUrl` | Yes — your Helpdesk URL | `https://helpdesk.test/api` (placeholder) |
+| `socketUrl` | No | origin of `apiUrl` |
+| `type` | No | `'affiliate'` |
+| `locale` | No | `'en'` |
+| `headers` | No | `X-Site-Key` is added from `siteKey` automatically |
+| `theme` | No | teal `#237697`, title `CSN Assistant` |
+| `suggestions` | No | the locale's quick replies |
+
+No config file to edit, no build step on the host site. The big
+`dist/widget.js` file is the **built bundle** (widget code + socket.io
+library + CSS in one file) — nobody edits it; change `src/` and run
+`npm run build` instead.
+
 ## Install — npm package
 
 ```bash
