@@ -1,0 +1,131 @@
+# CSN Assistant — Standalone Embeddable Chat Widget
+
+The "CSN Assistant" chat from `CSN-Bangladesh/csnItalia`, rebuilt as a
+standalone widget any website can embed with one `<script>` tag — like
+jQuery, Intercom or Crisp. No Vue, no Laravel, no framework needed on the
+host site.
+
+```html
+<script src="https://chat.csnitalia.com/widget.js" data-site-key="your-site" defer></script>
+```
+
+Full embed guide: [`docs/EMBED.md`](docs/EMBED.md). Full project plan:
+[`docs/PLAN.md`](docs/PLAN.md).
+
+## What it is
+
+- **Vanilla JS + Vite (IIFE library build).** One self-contained
+  `dist/widget.js` — the CSS is inlined, so a host loads a single file.
+  `dist/widget.css` is also emitted for hosts that prefer a separate
+  stylesheet.
+- **Shadow DOM.** The panel and the floating bubble render inside a shadow
+  root, so host CSS/JS can never break the widget and the widget's CSS can
+  never leak out.
+- **Same design as csnItalia, same-to-same:** teal `#237697` header,
+  "CSN Assistant" + "Here 24/7 for your services", cream user bubbles
+  (`#fbf1de`), light-blue bot bubbles (`#e5f7ff`), typing dots, expand
+  (480px → 880px on desktop), full-screen on mobile.
+- **Same flow as the original:** greeting → first message → Italian
+  mobile (`+39`, starts with `3`) → name (optional, skippable) → Helpdesk
+  sign-up → chat, with live replies over socket.io.
+
+## Backend — Helpdesk, not the mock
+
+The widget talks to the **Helpdesk API** (REST + socket.io):
+
+- `POST /v1/chat-app/<type>/sign-up` — phone sign-up, returns access token
+- `GET /v1/chat-app/messages?type=<type>` — history + socket identifier
+- `POST /v1/chat-app/send-message` — send a message
+- socket.io `clientMessageReceived` — live replies, typing indicators
+
+It does **not** use csnItalia's local mock `POST /chat/message`
+(`ChatController.php`) — that endpoint only returns canned keyword replies
+and was never wired to the live widget. See `docs/PLAN.md` §5 for the
+small Helpdesk changes still needed (`type` generic, `siteKey` accepted,
+CORS allowlist).
+
+The default `apiUrl` is `https://helpdesk.test/api` — the original local
+placeholder. Set the real Helpdesk URL before going live.
+
+## Use it
+
+```html
+<script src="https://chat.csnitalia.com/widget.js"></script>
+<script>
+  CSNAssistant.init({
+    siteKey: 'your-site',
+    type: 'affiliate', // custom type per site: affiliate | customer | support | ...
+    apiUrl: 'https://helpdesk.example.com/api',
+    socketUrl: 'https://helpdesk.example.com',
+    locale: 'en', // en | bn | it
+    headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
+    theme: { color: '#237697', position: 'bottom-right' },
+  });
+</script>
+```
+
+```js
+CSNAssistant.open();
+CSNAssistant.close();
+CSNAssistant.toggle();
+CSNAssistant.destroy();
+CSNAssistant.setType('customer');
+CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
+```
+
+| Option | Default | Notes |
+|---|---|---|
+| `siteKey` | `'default'` | Required in practice. Token is stored per `siteKey:type` in localStorage (`csn.chat.token:<siteKey>:<type>`) |
+| `type` | `'affiliate'` | Passed to sign-up / messages / send-message |
+| `apiUrl` | `https://helpdesk.test/api` | Helpdesk REST base |
+| `socketUrl` | origin of `apiUrl` | socket.io server |
+| `locale` | `'en'` | `en` / `bn` / `it` — suggestions and prompts |
+| `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
+| `theme.color` | `#237697` | Header / bubble colour |
+| `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
+| `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Per-site branding |
+| `theme.avatarUrl` | inline SVG bot | Custom avatar image |
+| `autoOpen` | `false` | Open the panel on load |
+
+## Develop
+
+```bash
+npm install
+npm run build    # → dist/widget.js (+ dist/widget.css, dist/demo.html)
+npm run preview  # serves dist/ — open http://localhost:4173/demo.html
+```
+
+`npm run dev` serves the source through Vite for development.
+
+## Project layout
+
+```
+src/
+├── widget.js      # entry: CSNAssistant.init() + auto-init from data-* attrs
+├── Widget.js      # panel + bubble, state machine, phone/name flow, socket events
+├── api.js         # Helpdesk REST client (fetch, header merge)
+├── socket.js      # socket.io wrapper (connect, 5s connect wait, reconnect)
+├── auth.js        # token store, per siteKey:type
+├── i18n.js        # en / bn / it strings
+├── styles.css     # all widget styles (Shadow DOM)
+└── assets/chatbot-icon.svg
+public/demo.html   # demo page — re-inits the widget with two configs
+docs/EMBED.md      # embed guide for other developers
+docs/PLAN.md       # the full project plan
+```
+
+## Deploy
+
+Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
+with a versioned filename (`widget-1.0.0.js`) and long cache headers.
+`dist/` is git-ignored — the build is reproducible from source.
+
+## Security notes
+
+- `siteKey` is a public identifier, not a secret — never put secrets in
+  the embed code.
+- Messages are rendered with `textContent`, never `innerHTML`.
+- A 401 from Helpdesk clears the token and restarts the visitor at the
+  phone step.
+- Hosts with a `Content-Security-Policy` must allow the widget host in
+  `script-src` and the Helpdesk origin in `connect-src`.

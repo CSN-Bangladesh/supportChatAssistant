@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSN Assistant — Widget Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1f1f1d; line-height: 1.5; }
+      h1 { font-size: 26px; }
+      button { padding: 10px 16px; margin: 4px 8px 4px 0; border: 1px solid #237697; border-radius: 8px; background: #237697; color: #fff; font-size: 14px; cursor: pointer; }
+      button.secondary { background: #fff; color: #237697; }
+      pre { padding: 16px; overflow-x: auto; border-radius: 8px; background: #f5f5f2; font-size: 13px; }
+      .note { padding: 12px 16px; border-radius: 8px; background: #e5f7ff; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>CSN Assistant — Widget Demo</h1>
+    <p>
+      The chat bubble is at the bottom-right of this page. It is the widget
+      itself — this page has no Vue, no Laravel, nothing but the one script
+      tag below.
+    </p>
+    <p class="note">
+      The demo points at the default Helpdesk URL (<code>https://helpdesk.test/api</code>),
+      so sign-up will fail until you point it at a real Helpdesk. The panel,
+      the phone/name flow and the validation all work without a backend.
+    </p>
+
+    <h2>Try another config</h2>
+    <p>Re-init the widget with a different chat type, colour and title:</p>
+    <button id="config-affiliate" type="button">Affiliate (default teal)</button>
+    <button id="config-customer" type="button" class="secondary">Customer (green)</button>
+    <button id="config-open" type="button" class="secondary">Open the chat</button>
+
+    <h2>How this page embeds it</h2>
+    <pre>&lt;script src="./widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  CSNAssistant.init({
+    siteKey: 'demo-site',
+    type: 'affiliate',
+    apiUrl: 'https://helpdesk.test/api',
+    headers: { 'X-Site-Key': 'demo-site' },
+  });
+&lt;/script&gt;</pre>
+
+    <script src="./widget.js"></script>
+    <script>
+      CSNAssistant.init({
+        siteKey: 'demo-site',
+        type: 'affiliate',
+        apiUrl: 'https://helpdesk.test/api',
+        headers: { 'X-Site-Key': 'demo-site' },
+      });
+
+      document.getElementById('config-affiliate').addEventListener('click', () => {
+        CSNAssistant.init({
+          siteKey: 'demo-site',
+          type: 'affiliate',
+          apiUrl: 'https://helpdesk.test/api',
+          headers: { 'X-Site-Key': 'demo-site' },
+          theme: { color: '#237697', title: 'CSN Assistant' },
+        });
+      });
+
+      document.getElementById('config-customer').addEventListener('click', () => {
+        CSNAssistant.init({
+          siteKey: 'demo-site',
+          type: 'customer',
+          apiUrl: 'https://helpdesk.test/api',
+          headers: { 'X-Site-Key': 'demo-site', 'X-Project-Id': 'demo-123' },
+          theme: { color: '#2e7d32', title: 'CSN Support', subtitle: 'We are here to help' },
+        });
+      });
+
+      document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
+    </script>
+  </body>
+</html>

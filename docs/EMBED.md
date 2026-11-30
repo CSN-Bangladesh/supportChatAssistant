@@ -1,0 +1,107 @@
+# Embedding CSN Assistant
+
+One script tag. No Vue, no Laravel, no framework needed on your site — the
+widget brings its own code and styles, and renders inside a Shadow DOM so
+your site's CSS and JS cannot break it.
+
+## Option A — script tag only
+
+```html
+<script
+  src="https://chat.csnitalia.com/widget.js"
+  data-site-key="your-site"
+  data-type="affiliate"
+  data-api-url="https://helpdesk.example.com/api"
+  data-socket-url="https://helpdesk.example.com"
+  data-locale="en"
+  defer></script>
+```
+
+Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
+`data-socket-url`, `data-locale` (`en` / `bn` / `it`), `data-color`,
+`data-position` (`bottom-right` / `bottom-left`), `data-title`,
+`data-subtitle`, `data-auto-open="true"`, `data-headers` (a JSON string).
+
+## Option B — JS init (needed for custom headers)
+
+```html
+<script src="https://chat.csnitalia.com/widget.js"></script>
+<script>
+  CSNAssistant.init({
+    siteKey: 'your-site',               // required — identifies your site
+    type: 'affiliate',                  // chat type: affiliate | customer | support | ...
+    apiUrl: 'https://helpdesk.example.com/api',
+    socketUrl: 'https://helpdesk.example.com',
+    locale: 'en',                       // en | bn | it
+    headers: {                          // sent on every REST call + socket auth
+      'X-Site-Key': 'your-site',
+      'Authorization': 'Bearer <token>', // only if your site already has one
+      'X-Project-Id': '123',
+    },
+    theme: {
+      color: '#237697',
+      position: 'bottom-right',
+      title: 'CSN Assistant',
+      subtitle: 'Here 24/7 for your services',
+      avatarUrl: 'https://your-site.example.com/avatar.png', // optional
+    },
+    onReady: () => console.log('chat ready'),
+    onMessage: (msg) => console.log('message', msg),
+  });
+</script>
+```
+
+## Runtime API
+
+```js
+CSNAssistant.open();              // open the panel
+CSNAssistant.close();             // close it (the bubble comes back)
+CSNAssistant.toggle();
+CSNAssistant.destroy();           // remove the widget from the page
+CSNAssistant.setType('customer'); // switch chat type (restarts the chat)
+CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
+```
+
+Calling `init()` again replaces the widget with the new config.
+
+## How the chat works
+
+1. The visitor writes a first message.
+2. The widget asks for an Italian mobile number (`+39`, starts with `3`,
+   9–10 digits; landlines starting with `0` are rejected).
+3. It asks for a name (optional — "Skip for now" works).
+4. It signs the visitor up with the Helpdesk API and the chat starts.
+   Live operator replies arrive over socket.io. Returning visitors resume
+   their chat from the token stored in `localStorage`
+   (`csn.chat.token:<siteKey>:<type>`).
+
+## Backend
+
+The widget talks to the Helpdesk API, **not** to the old csnItalia mock
+chat (`POST /chat/message` keyword replies). It needs these Helpdesk
+endpoints:
+
+| Endpoint | Used for |
+|---|---|
+| `POST /v1/chat-app/<type>/sign-up` | Phone sign-up, returns the access token |
+| `GET /v1/chat-app/messages?type=<type>` | Chat history + socket identifier |
+| `POST /v1/chat-app/send-message` | Sending a message |
+| socket.io at `socketUrl` | Live replies (`clientMessageReceived`) |
+
+The default `apiUrl` is `https://helpdesk.test/api` — a local placeholder.
+**Set your real Helpdesk URL in `apiUrl` / `socketUrl` before going live.**
+Helpdesk must accept the `type` and `siteKey` (`X-Site-Key` header /
+`site_key` field) and allow your site's origin in CORS, including for the
+socket connection.
+
+## Content-Security-Policy
+
+If your site sends a `Content-Security-Policy` header, allow the widget
+host in `script-src`, the Helpdesk origin in `connect-src` (REST +
+websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
+
+## Versioning
+
+Pin a version when you embed in production, e.g.
+`https://chat.csnitalia.com/widget-1.0.0.js`, so a new release never
+changes your site without you deploying it.

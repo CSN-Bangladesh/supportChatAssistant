@@ -1,0 +1,164 @@
+import { Widget } from './Widget.js';
+
+// CSN Assistant — standalone embeddable chat widget.
+//
+// Host sites use it in one of two ways:
+//
+//   1. Script tag only (auto-init from data-* attributes):
+//        <script src="https://chat.csnitalia.com/widget.js"
+//                data-site-key="csn-italia" data-type="affiliate" defer></script>
+//
+//   2. JS init (needed for custom headers):
+//        <script src="https://chat.csnitalia.com/widget.js"></script>
+//        <script>
+//          CSNAssistant.init({
+//            siteKey: 'csn-italia',
+//            type: 'affiliate',
+//            apiUrl: 'https://helpdesk.example.com/api',
+//            socketUrl: 'https://helpdesk.example.com',
+//            headers: { 'X-Site-Key': 'csn-italia' },
+//          });
+//        </script>
+//
+// No Vue, no Laravel, no framework on the host. The widget renders in a
+// Shadow DOM and talks to the Helpdesk API (REST + socket.io) directly.
+
+const DEFAULT_API_URL = 'https://helpdesk.test/api';
+
+function defaultSocketUrl(apiUrl) {
+  try {
+    return new URL(apiUrl).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function normaliseConfig(config = {}) {
+  const apiUrl = (config.apiUrl || DEFAULT_API_URL).replace(/\/$/, '');
+
+  return {
+    siteKey: config.siteKey || 'default',
+    type: config.type || 'affiliate',
+    apiUrl,
+    socketUrl: config.socketUrl || defaultSocketUrl(apiUrl),
+    locale: ['en', 'bn', 'it'].includes(config.locale) ? config.locale : 'en',
+    headers: { ...(config.headers || {}) },
+    theme: {
+      color: config.theme?.color || '#237697',
+      position: ['bottom-right', 'bottom-left'].includes(config.theme?.position)
+        ? config.theme.position
+        : 'bottom-right',
+      title: config.theme?.title || 'CSN Assistant',
+      subtitle: config.theme?.subtitle || 'Here 24/7 for your services',
+      avatarUrl: config.theme?.avatarUrl || null,
+    },
+    autoOpen: Boolean(config.autoOpen),
+    onReady: config.onReady || null,
+    onOpen: config.onOpen || null,
+    onClose: config.onClose || null,
+    onMessage: config.onMessage || null,
+  };
+}
+
+let instance = null;
+
+function createWidget(config) {
+  const ready = () => {
+    instance = new Widget(config);
+    if (config.autoOpen) instance.openChat();
+    config.onReady?.(instance);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ready, { once: true });
+  } else {
+    ready();
+  }
+
+  return instance;
+}
+
+const CSNAssistant = {
+  init(config = {}) {
+    if (!config.siteKey) {
+      console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.');
+    }
+
+    // Re-init replaces the widget: a new siteKey / type is a new chat.
+    if (instance) instance.destroy();
+    instance = null;
+
+    return createWidget(normaliseConfig(config));
+  },
+
+  open() {
+    instance?.openChat();
+  },
+
+  close() {
+    instance?.closeChat();
+  },
+
+  toggle() {
+    instance?.toggleChat();
+  },
+
+  destroy() {
+    instance?.destroy();
+    instance = null;
+  },
+
+  setType(type) {
+    instance?.setType(type);
+  },
+
+  setHeaders(headers) {
+    instance?.setHeaders(headers);
+  },
+};
+
+// Auto-init: only when the <script> tag itself carries configuration. A
+// bare <script src="widget.js"> means the host will call init() itself.
+function autoInitFromScriptTag() {
+  const script = document.currentScript;
+  if (!script || !script.dataset) return;
+
+  const data = script.dataset;
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'autoInit'].some(
+    (key) => data[key] !== undefined,
+  );
+  if (!hasConfig) return;
+
+  let headers = {};
+  if (data.headers) {
+    try {
+      headers = JSON.parse(data.headers);
+    } catch {
+      console.warn('[CSN Assistant] data-headers is not valid JSON — ignoring it.');
+    }
+  }
+
+  CSNAssistant.init({
+    siteKey: data.siteKey,
+    type: data.type,
+    apiUrl: data.apiUrl,
+    socketUrl: data.socketUrl,
+    locale: data.locale,
+    headers,
+    theme: {
+      color: data.color,
+      position: data.position,
+      title: data.title,
+      subtitle: data.subtitle,
+    },
+    autoOpen: data.autoOpen === 'true',
+  });
+}
+
+autoInitFromScriptTag();
+
+if (typeof window !== 'undefined') {
+  window.CSNAssistant = CSNAssistant;
+}
+
+export default CSNAssistant;
