@@ -119,7 +119,7 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.color` | `#237697` | Header / bubble colour |
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
 | `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Header title / subtitle, per site |
-| `theme.avatarUrl` | inline SVG bot | Header logo — custom avatar image URL |
+| `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
 | `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text |
 | `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` |
 | `autoOpen` | `false` | Open the panel on load |

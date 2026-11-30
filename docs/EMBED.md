@@ -69,7 +69,7 @@ for a plain `<script>` tag), `dist/widget.esm.js` (ESM) and `dist/widget.cjs`
 Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 `data-socket-url`, `data-locale` (`en` / `bn` / `it`), `data-color`,
 `data-position` (`bottom-right` / `bottom-left`), `data-title`,
-`data-subtitle`, `data-avatar` (logo image URL), `data-bubble-text`
+`data-subtitle`, `data-avatar` / `data-logo` (logo image URL — aliases), `data-bubble-text`
 (floating button text), `data-suggestions` (a JSON array string),
 `data-auto-open="true"`, `data-headers` (a JSON string).
 
@@ -94,7 +94,7 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
       position: 'bottom-right',
       title: 'CSN Assistant',
       subtitle: 'Here 24/7 for your services',
-      avatarUrl: 'https://your-site.example.com/avatar.png', // optional, header logo
+      logo: '/images/logo-csn-white.png', // optional, header logo (alias: avatarUrl)
       bubbleText: 'Chat with us', // floating button text (default: locale's "Do you need help?")
       suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's)
     },

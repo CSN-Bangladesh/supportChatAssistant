@@ -15,6 +15,8 @@ export interface AssistantTheme {
   subtitle?: string;
   /** Header logo — custom avatar image URL. Default: inline bot SVG. */
   avatarUrl?: string | null;
+  /** Alias for `avatarUrl` — header logo image URL. Pass either one. */
+  logo?: string | null;
   /** Floating chat button text. Default: the locale's "Do you need help?". */
   bubbleText?: string | null;
   /** Quick-reply chips under the greeting. Default: the locale's. */

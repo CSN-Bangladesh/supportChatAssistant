@@ -53,7 +53,10 @@ function normaliseConfig(config = {}) {
         : 'bottom-right',
       title: config.theme?.title || 'CSN Assistant',
       subtitle: config.theme?.subtitle || 'Here 24/7 for your services',
-      avatarUrl: config.theme?.avatarUrl || null,
+      // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
+      // the same header image — pass either one, the other follows.
+      logo: config.theme?.logo || config.theme?.avatarUrl || null,
+      avatarUrl: config.theme?.avatarUrl || config.theme?.logo || null,
       // Floating "chat menu" button text — defaults to the locale's
       // "Do you need help?" when not given.
       bubbleText: config.theme?.bubbleText || null,
@@ -143,7 +146,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'bubbleText', 'suggestions', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -179,7 +182,8 @@ function autoInitFromScriptTag() {
       position: data.position,
       title: data.title,
       subtitle: data.subtitle,
-      avatarUrl: data.avatar,
+      avatarUrl: data.avatar || data.logo,
+      logo: data.logo || data.avatar,
       bubbleText: data.bubbleText,
       suggestions,
     },

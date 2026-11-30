@@ -688,9 +688,14 @@ export class Widget {
   // Live theme change — title / subtitle / logo / colour / bubble text /
   // quick replies — without re-creating the widget or losing the chat.
   setTheme(theme = {}) {
-    this.config.theme = { ...this.config.theme, ...theme };
-    if (Array.isArray(theme.suggestions)) {
-      this.suggestions = [...theme.suggestions];
+    // `logo` is an alias for `avatarUrl` — keep them in sync so a live
+    // logo change works whichever key the host used.
+    const next = { ...theme };
+    if (next.logo && !next.avatarUrl) next.avatarUrl = next.logo;
+    if (next.avatarUrl) next.logo = next.avatarUrl;
+    this.config.theme = { ...this.config.theme, ...next };
+    if (Array.isArray(next.suggestions)) {
+      this.suggestions = [...next.suggestions];
     }
     this.applyTheme();
     this.render();
