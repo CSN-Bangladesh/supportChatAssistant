@@ -28,6 +28,9 @@ export default defineConfig({
       name: 'copy-widget-css',
       writeBundle() {
         copyFileSync('src/styles.css', 'dist/widget.css');
+        // `vite preview` serves dist/ — without an index.html the root URL
+        // 404s, so the demo page is also the landing page.
+        copyFileSync('dist/demo.html', 'dist/index.html');
       },
     },
   ],
