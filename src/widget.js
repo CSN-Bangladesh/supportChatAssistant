@@ -51,6 +51,12 @@ function normaliseConfig(config = {}) {
       title: config.theme?.title || 'CSN Assistant',
       subtitle: config.theme?.subtitle || 'Here 24/7 for your services',
       avatarUrl: config.theme?.avatarUrl || null,
+      // Floating "chat menu" button text — defaults to the locale's
+      // "Do you need help?" when not given.
+      bubbleText: config.theme?.bubbleText || null,
+      // Quick-reply chips under the greeting — defaults to the locale's
+      // suggestions when not given (or not an array).
+      suggestions: Array.isArray(config.theme?.suggestions) ? config.theme.suggestions : null,
     },
     autoOpen: Boolean(config.autoOpen),
     onReady: config.onReady || null,
@@ -115,6 +121,10 @@ const CSNAssistant = {
   setHeaders(headers) {
     instance?.setHeaders(headers);
   },
+
+  setTheme(theme) {
+    instance?.setTheme(theme);
+  },
 };
 
 // Auto-init: only when the <script> tag itself carries configuration. A
@@ -124,7 +134,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'bubbleText', 'suggestions', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -135,6 +145,16 @@ function autoInitFromScriptTag() {
       headers = JSON.parse(data.headers);
     } catch {
       console.warn('[CSN Assistant] data-headers is not valid JSON — ignoring it.');
+    }
+  }
+
+  let suggestions = null;
+  if (data.suggestions) {
+    try {
+      const parsed = JSON.parse(data.suggestions);
+      if (Array.isArray(parsed)) suggestions = parsed;
+    } catch {
+      console.warn('[CSN Assistant] data-suggestions is not valid JSON — ignoring it.');
     }
   }
 
@@ -150,6 +170,9 @@ function autoInitFromScriptTag() {
       position: data.position,
       title: data.title,
       subtitle: data.subtitle,
+      avatarUrl: data.avatar,
+      bubbleText: data.bubbleText,
+      suggestions,
     },
     autoOpen: data.autoOpen === 'true',
   });

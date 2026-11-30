@@ -20,7 +20,9 @@ your site's CSS and JS cannot break it.
 Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 `data-socket-url`, `data-locale` (`en` / `bn` / `it`), `data-color`,
 `data-position` (`bottom-right` / `bottom-left`), `data-title`,
-`data-subtitle`, `data-auto-open="true"`, `data-headers` (a JSON string).
+`data-subtitle`, `data-avatar` (logo image URL), `data-bubble-text`
+(floating button text), `data-suggestions` (a JSON array string),
+`data-auto-open="true"`, `data-headers` (a JSON string).
 
 ## Option B — JS init (needed for custom headers)
 
@@ -43,7 +45,9 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
       position: 'bottom-right',
       title: 'CSN Assistant',
       subtitle: 'Here 24/7 for your services',
-      avatarUrl: 'https://your-site.example.com/avatar.png', // optional
+      avatarUrl: 'https://your-site.example.com/avatar.png', // optional, header logo
+      bubbleText: 'Chat with us', // floating button text (default: locale's "Do you need help?")
+      suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's)
     },
     onReady: () => console.log('chat ready'),
     onMessage: (msg) => console.log('message', msg),
@@ -60,6 +64,7 @@ CSNAssistant.toggle();
 CSNAssistant.destroy();           // remove the widget from the page
 CSNAssistant.setType('customer'); // switch chat type (restarts the chat)
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
+CSNAssistant.setTheme({ title: 'CSN Support', subtitle: 'We are here to help', color: '#2e7d32', bubbleText: 'Need help?' }); // live, chat is kept
 ```
 
 Calling `init()` again replaces the widget with the new config.

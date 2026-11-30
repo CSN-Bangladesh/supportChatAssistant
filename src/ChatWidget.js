@@ -72,7 +72,11 @@ export class Widget {
     // greet → phone → name → chat
     this.step = 'greet';
     this.messages = [];
-    this.suggestions = [...this.t.suggestions];
+    // A host can pass its own quick replies in theme.suggestions; otherwise
+    // the locale's defaults are used.
+    this.suggestions = this.config.theme.suggestions?.length
+      ? [...this.config.theme.suggestions]
+      : [...this.t.suggestions];
     this.typing = false;
     this.replying = false;
     this.expanded = false;
@@ -97,8 +101,6 @@ export class Widget {
   buildDom() {
     this.host = document.createElement('div');
     this.host.setAttribute('data-csn-assistant', '');
-    this.host.setAttribute('data-position', this.config.theme.position);
-    this.host.style.setProperty('--csn-brand', this.config.theme.color);
     document.body.appendChild(this.host);
 
     this.shadow = this.host.attachShadow({ mode: 'open' });
@@ -113,23 +115,13 @@ export class Widget {
 
     this.bubble = this.shadow.querySelector('.csn-bubble');
     this.bubble.innerHTML = `${icon('message-circle', 18)}<span></span>`;
-    this.bubble.querySelector('span').textContent = this.t.helpBubble;
 
     this.panel = this.shadow.querySelector('.csn-panel');
-    this.panel.setAttribute('aria-label', this.config.theme.title);
 
-    const avatar = this.shadow.querySelector('.csn-avatar');
-    if (this.config.theme.avatarUrl) {
-      const img = document.createElement('img');
-      img.src = this.config.theme.avatarUrl;
-      img.alt = '';
-      avatar.appendChild(img);
-    } else {
-      avatar.innerHTML = BOT_AVATAR_SVG;
-    }
-
-    this.shadow.querySelector('.csn-header-text h2').textContent = this.config.theme.title;
-    this.shadow.querySelector('.csn-header-text p').textContent = this.config.theme.subtitle;
+    // Header title / subtitle / logo / colour / bubble text — everything the
+    // host can customise through theme, applied in one place so setTheme()
+    // can re-apply it live.
+    this.applyTheme();
 
     this.expandBtn = this.shadow.querySelector('.csn-expand-btn');
     this.expandBtn.innerHTML = icon('maximize-2', 18);
@@ -677,6 +669,42 @@ export class Widget {
     this.config.headers = { ...this.config.headers, ...headers };
     this.api.setHeaders(headers);
     this.socket.setHeaders(headers);
+  }
+
+  // Live theme change — title / subtitle / logo / colour / bubble text /
+  // quick replies — without re-creating the widget or losing the chat.
+  setTheme(theme = {}) {
+    this.config.theme = { ...this.config.theme, ...theme };
+    if (Array.isArray(theme.suggestions)) {
+      this.suggestions = [...theme.suggestions];
+    }
+    this.applyTheme();
+    this.render();
+  }
+
+  applyTheme() {
+    const theme = this.config.theme;
+    this.host.setAttribute(
+      'data-position',
+      theme.position === 'bottom-left' ? 'bottom-left' : 'bottom-right',
+    );
+    this.host.style.setProperty('--csn-brand', theme.color);
+    this.bubble.querySelector('span').textContent = theme.bubbleText || this.t.helpBubble;
+    this.panel.setAttribute('aria-label', theme.title);
+
+    const avatar = this.shadow.querySelector('.csn-avatar');
+    avatar.replaceChildren();
+    if (theme.avatarUrl) {
+      const img = document.createElement('img');
+      img.src = theme.avatarUrl;
+      img.alt = '';
+      avatar.appendChild(img);
+    } else {
+      avatar.innerHTML = BOT_AVATAR_SVG;
+    }
+
+    this.shadow.querySelector('.csn-header-text h2').textContent = theme.title;
+    this.shadow.querySelector('.csn-header-text p').textContent = theme.subtitle;
   }
 
   destroy() {
