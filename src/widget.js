@@ -136,7 +136,9 @@ const CSNAssistant = {
 
 // Auto-init: only when the <script> tag itself carries configuration. A
 // bare <script src="widget.js"> means the host will call init() itself.
+// Skipped entirely outside a browser (Node / SSR import).
 function autoInitFromScriptTag() {
+  if (typeof document === 'undefined') return;
   const script = document.currentScript;
   if (!script || !script.dataset) return;
 

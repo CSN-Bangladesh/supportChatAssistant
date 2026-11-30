@@ -4,6 +4,29 @@ One script tag. No Vue, no Laravel, no framework needed on your site — the
 widget brings its own code and styles, and renders inside a Shadow DOM so
 your site's CSS and JS cannot break it.
 
+## Install — npm package
+
+```bash
+npm install csn-assistant            # from npm, after `npm publish`
+npm install github:sabbirhossen44/chatAssistant   # straight from GitHub, works now
+```
+
+```js
+import CSNAssistant from 'csn-assistant';
+
+CSNAssistant.init({
+  siteKey: 'your-site',
+  type: 'affiliate',
+  apiUrl: 'https://helpdesk.example.com/api',
+  socketUrl: 'https://helpdesk.example.com',
+  headers: { 'X-Site-Key': 'your-site' },
+});
+```
+
+The package ships three builds: `dist/widget.js` (IIFE, `window.CSNAssistant`,
+for a plain `<script>` tag), `dist/widget.esm.js` (ESM) and `dist/widget.cjs`
+(CommonJS). TypeScript types are included (`index.d.ts`).
+
 ## Option A — script tag only
 
 ```html

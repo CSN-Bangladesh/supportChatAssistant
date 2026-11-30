@@ -1,7 +1,10 @@
 import { copyFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
-// Build the widget as one self-contained IIFE file.
+// Build the widget as one self-contained bundle, in three formats:
+//   - dist/widget.js      — IIFE for a plain <script> tag (window.CSNAssistant)
+//   - dist/widget.esm.js  — ESM for Vite / webpack / modern bundlers
+//   - dist/widget.cjs     — CommonJS for require()
 // The CSS is inlined into the JS bundle (imported with ?inline), so a host
 // site only needs a single <script> tag. We also copy src/styles.css out as
 // dist/widget.css, for hosts that prefer to load the stylesheet themselves.
@@ -10,8 +13,9 @@ export default defineConfig({
     lib: {
       entry: 'src/widget.js',
       name: 'CSNAssistant',
-      formats: ['iife'],
-      fileName: () => 'widget.js',
+      formats: ['es', 'cjs', 'iife'],
+      fileName: (format) =>
+        ({ es: 'widget.esm.js', cjs: 'widget.cjs', iife: 'widget.js' })[format],
     },
     outDir: 'dist',
     emptyOutDir: true,

@@ -12,6 +12,40 @@ host site.
 Full embed guide: [`docs/EMBED.md`](docs/EMBED.md). Full project plan:
 [`docs/PLAN.md`](docs/PLAN.md).
 
+## Install — use it in any project
+
+The widget is published as the npm package **`csn-assistant`**. Pick one:
+
+```bash
+# 1. From npm (after `npm publish`)
+npm install csn-assistant
+```
+
+```bash
+# 2. Straight from GitHub — works right now, no npm account needed
+npm install github:sabbirhossen44/chatAssistant
+```
+
+Then, in any JS/TS project (React, Vue, Laravel + Vite, plain Node):
+
+```js
+import CSNAssistant from 'csn-assistant';
+
+CSNAssistant.init({
+  siteKey: 'your-site',
+  type: 'affiliate',
+  apiUrl: 'https://helpdesk.example.com/api',
+  socketUrl: 'https://helpdesk.example.com',
+  headers: { 'X-Site-Key': 'your-site' },
+});
+```
+
+No bundler? Use the script tag above, or a CDN once published:
+`https://unpkg.com/csn-assistant/dist/widget.js` /
+`https://cdn.jsdelivr.net/npm/csn-assistant/dist/widget.js`. To publish a
+new version: `npm login` once, then `npm publish` (the `prepare` script
+builds `dist/` for you).
+
 ## What it is
 
 - **Vanilla JS + Vite (IIFE library build).** One self-contained
