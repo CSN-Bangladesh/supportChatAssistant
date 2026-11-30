@@ -1,1 +1,50 @@
-{"browser":"dist/widget.js","dependencies":{"socket.io-client":"^4.8.1"},"description":"Standalone embeddable CSN Assistant chat widget. One <script> tag or one npm install, no Vue or Laravel needed on the host site. Talks to the Helpdesk API over REST + socket.io.","devDependencies":{"vite":"^6.0.0"},"exports":{".":{"types":"./index.d.ts","import":"./dist/widget.esm.js","require":"./dist/widget.cjs","default":"./dist/widget.cjs"}},"files":["dist","index.d.ts"],"homepage":"https://github.com/sabbirhossen44/chatAssistant#readme","jsdelivr":"dist/widget.js","keywords":["chat","widget","embeddable","socket.io","helpdesk","csn"],"license":"MIT","main":"dist/widget.cjs","module":"dist/widget.esm.js","name":"csn-assistant","repository":{"type":"git","url":"git+https://github.com/sabbirhossen44/chatAssistant.git"},"scripts":{"build":"vite build","dev":"vite","prepare":"npm run build","prepublishOnly":"npm run build","preview":"vite preview"},"type":"module","types":"index.d.ts","unpkg":"dist/widget.js","version":"1.1.0"}
+{
+  "browser": "dist/widget.js",
+  "dependencies": {
+    "socket.io-client": "^4.8.1"
+  },
+  "description": "Standalone embeddable CSN Assistant chat widget. One <script> tag or one npm install, no Vue or Laravel needed on the host site. Talks to the Helpdesk API over REST + socket.io.",
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/widget.esm.js",
+      "require": "./dist/widget.cjs",
+      "default": "./dist/widget.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "index.d.ts"
+  ],
+  "homepage": "https://github.com/sabbirhossen44/chatAssistant#readme",
+  "jsdelivr": "dist/widget.js",
+  "keywords": [
+    "chat",
+    "widget",
+    "embeddable",
+    "socket.io",
+    "helpdesk",
+    "csn"
+  ],
+  "license": "MIT",
+  "main": "dist/widget.cjs",
+  "module": "dist/widget.esm.js",
+  "name": "csn-assistant",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sabbirhossen44/chatAssistant.git"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "prepublishOnly": "npm run build",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "types": "index.d.ts",
+  "unpkg": "dist/widget.js",
+  "version": "1.1.0"
+}

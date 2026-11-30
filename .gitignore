@@ -1,3 +1,6 @@
 node_modules/
-dist/
 .DS_Store
+# dist/ is committed on purpose: the package is installed from GitHub, and
+# its build tool (vite) is a devDependency, so a consumer's `npm install`
+# cannot build dist/ — without committed dist/ the package has no entry file.
+dist/*.map
