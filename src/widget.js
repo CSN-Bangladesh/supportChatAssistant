@@ -1,4 +1,4 @@
-import { Widget } from './Widget.js';
+import { Widget } from './ChatWidget.js';
 
 // CSN Assistant — standalone embeddable chat widget.
 //

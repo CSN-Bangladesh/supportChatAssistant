@@ -92,7 +92,7 @@ greet → prothom message → phone (+39, 3 diye suru) → name (optional / skip
 csn-assistant-widget/
 ├── src/
 │   ├── widget.js          # entry: init(), auto-init from <script> tag
-│   ├── Widget.js          # panel + bubble render, state machine
+│   ├── ChatWidget.js      # panel + bubble render, state machine
 │   ├── api.js             # REST client (fetch/axios-lite), header merge
 │   ├── socket.js          # socket.io connect/listen/reconnect
 │   ├── auth.js            # phone signup, token store (per siteKey)

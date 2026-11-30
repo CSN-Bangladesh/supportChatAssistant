@@ -102,7 +102,7 @@ npm run preview  # serves dist/ — open http://localhost:4173/demo.html
 ```
 src/
 ├── widget.js      # entry: CSNAssistant.init() + auto-init from data-* attrs
-├── Widget.js      # panel + bubble, state machine, phone/name flow, socket events
+├── ChatWidget.js  # panel + bubble, state machine, phone/name flow, socket events
 ├── api.js         # Helpdesk REST client (fetch, header merge)
 ├── socket.js      # socket.io wrapper (connect, 5s connect wait, reconnect)
 ├── auth.js        # token store, per siteKey:type
