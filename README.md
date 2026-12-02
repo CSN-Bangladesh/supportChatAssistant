@@ -23,7 +23,7 @@ npm install csn-assistant
 
 ```bash
 # 2. Straight from GitHub — works right now, no npm account needed
-npm install github:sabbirhossen44/chatAssistant
+npm install github:CSN-Bangladesh/supportChatAssistant
 ```
 
 Then, in any JS/TS project (React, Vue, Laravel + Vite, plain Node):
