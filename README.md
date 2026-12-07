@@ -92,7 +92,13 @@ placeholder. Set the real Helpdesk URL before going live.
     socketUrl: 'https://helpdesk.example.com',
     locale: 'en', // en | bn | it
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
-    theme: { color: '#237697', position: 'bottom-right' },
+    theme: {
+        logo: "/images/chat-avatar.png",
+        color: "#237697",
+        position: "bottom-right",
+        title: "CSN Assistant",
+        subtitle: "Here 24/7 for your services",
+    },
   });
 </script>
 ```
