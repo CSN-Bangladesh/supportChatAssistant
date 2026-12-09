@@ -134,7 +134,7 @@ export interface AssistantConfig {
    * over its built-in defaults (or English, for a brand-new language) —
    * anything not passed keeps the default. Add a whole new language by
    * passing its strings and setting `locale` to its code, e.g.
-   * `config: { fr: { title: 'Assistant CSN', … } }` + `locale: 'fr'`.
+   * `config: { it: { helpBubble: 'Hai bisogno di aiuto?', … } }` + `locale: 'it'`.
    * `locales`, `messages` and `i18n` are aliases for this.
    */
   config?: AssistantLanguageConfig;

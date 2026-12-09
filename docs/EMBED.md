@@ -74,7 +74,7 @@ for a plain `<script>` tag), `dist/widget.esm.js` (ESM) and `dist/widget.cjs`
 Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 `data-socket-url`, `data-locale` (any locale code — `en` / `bn` / `it` are
 built in), `data-config` (a JSON map of locale -> strings, e.g.
-`data-config='{"fr": {"title": "Assistant CSN"}}'`; invalid JSON is
+`data-config='{"it": {"helpBubble": "Hai bisogno di aiuto?"}}'`; invalid JSON is
 ignored with a warning), `data-color`,
 `data-position` (`bottom-right` / `bottom-left` / `top-right` / `top-left`),
 `data-top` / `data-bottom` / `data-left` / `data-right` (distance from that
@@ -100,12 +100,12 @@ applies to top positions, `bottom` only to bottom ones), `data-title`,
     locale: 'en',                       // en | bn | it built in, or any locale added via `config`
     config: {                            // language strings, merged over the defaults
       en: { greetingStrong: 'Hello, welcome! 👋' }, // override one string, the rest stays
-      fr: {                              // a new language — unpassed keys fall back to English
-        title: 'Assistant CSN',
-        helpBubble: 'Besoin d’aide ?',
-        greetingStrong: 'Bienvenue chez CSN Assistant 👋',
-        greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
-        suggestions: ['De quel service ai-je besoin ?', 'Quels documents dois-je préparer ?', 'Je veux parler à un opérateur'],
+      it: {                              // Italian strings — unpassed keys keep the built-in `it` defaults
+        title: 'CSN Assistant',
+        helpBubble: 'Do you need help?',
+        greetingStrong: 'Welcome to CSN Assistant 👋',
+        greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
+        suggestions: ['Di quale servizio ho bisogno?', 'Quali documenti devo preparare?', 'Voglio parlare con un operatore'],
       },
     },
     headers: {                          // sent on every REST call + socket auth
@@ -182,8 +182,8 @@ CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title of the g
 CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text on the line below, live
 CSNAssistant.setTheme({ position: 'top-right', top: 100 }); // move to the top-right corner, 100px down, live
 CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 }); // bottom-left with custom offsets, live
-CSNAssistant.setConfig({ fr: { helpBubble: 'Besoin d’aide ?' } }); // merge new language strings live
-CSNAssistant.setLocale('fr'); // switch language live — greeting, suggestions and bubble text change, chat is kept
+CSNAssistant.setConfig({ it: { helpBubble: 'Hai bisogno di aiuto?' } }); // merge new language strings live
+CSNAssistant.setLocale('it'); // switch language live — greeting, suggestions and bubble text change, chat is kept
 CSNAssistant.setLocale('en'); // back to English
 ```
 

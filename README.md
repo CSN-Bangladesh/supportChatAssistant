@@ -77,18 +77,19 @@ Full init — every option in one place (copy it, delete the lines you do not ne
       en: { greetingStrong: 'Hello, welcome! 👋' },
       // A whole new language: only the keys you pass are custom, the rest
       // fall back to the English defaults.
-      fr: {
-        title: 'Assistant CSN',
-        subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
-        helpBubble: 'Besoin d’aide ?',
-        greetingStrong: 'Bienvenue chez CSN Assistant 👋',
-        greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+      // Italian strings — `it` is built in; pass only the keys you want to change,
+      // anything you do not pass keeps the default.
+      it: {
+        title: 'CSN Assistant',
+        subtitle: 'Here 24/7 for your services',
+        helpBubble: 'Do you need help?',
+        greetingStrong: 'Welcome to CSN Assistant 👋',
+        greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
         suggestions: [
-          'De quel service ai-je besoin ?',
-          'Quels documents dois-je préparer ?',
-          'Je veux parler à un opérateur',
+          'Di quale servizio ho bisogno?',
+          'Quali documenti devo preparare?',
+          'Voglio parlare con un operatore',
         ],
-        composerPlaceholder: 'Commencer la conversation…',
       },
     },
     theme: {
@@ -170,24 +171,25 @@ code.
 CSNAssistant.init({
   siteKey: 'your-site',
   apiUrl: 'https://helpdesk.example.com/api',
-  locale: 'fr',
+  locale: 'it',
   config: {
     // Override one English string — the rest of `en` stays as it is.
     en: { greetingStrong: 'Hello, welcome! 👋' },
-    // A whole new language: only the keys you pass are custom, the rest
-    // fall back to the English defaults.
-    fr: {
-      title: 'Assistant CSN',
-      subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
-      helpBubble: 'Besoin d’aide ?',
-      greetingStrong: 'Bienvenue chez CSN Assistant 👋',
-      greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+    // Italian strings — only the keys you pass are custom, the rest
+    // keep the built-in `it` defaults. Any other language works the same
+    // way: pass its strings and set `locale` to its code.
+    it: {
+      title: 'CSN Assistant',
+      subtitle: 'Here 24/7 for your services',
+      helpBubble: 'Do you need help?',
+      greetingStrong: 'Welcome to CSN Assistant 👋',
+      greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
       suggestions: [
-        'De quel service ai-je besoin ?',
-        'Quels documents dois-je préparer ?',
-        'Je veux parler à un opérateur',
+        'Di quale servizio ho bisogno?',
+        'Quali documenti devo preparare?',
+        'Voglio parlare con un operatore',
       ],
-      composerPlaceholder: 'Commencer la conversation…',
+      composerPlaceholder: 'Start conversation…',
     },
   },
 });
@@ -196,13 +198,13 @@ CSNAssistant.init({
 Live, without re-creating the widget or losing the chat:
 
 ```js
-CSNAssistant.setConfig({ fr: { helpBubble: 'Besoin d’aide ?' } }); // merge new strings in
-CSNAssistant.setLocale('fr'); // switch language live — greeting, suggestions and bubble text change
+CSNAssistant.setConfig({ it: { helpBubble: 'Hai bisogno di aiuto?' } }); // merge new strings in
+CSNAssistant.setLocale('it'); // switch language live — greeting, suggestions and bubble text change
 CSNAssistant.setLocale('en'); // back to English
 ```
 
 A script tag can do the same with `data-locale` and a JSON `data-config`
-attribute: `data-config='{"fr": {"title": "Assistant CSN"}}'` (invalid
+attribute: `data-config='{"it": {"helpBubble": "Hai bisogno di aiuto?"}}'` (invalid
 JSON is ignored with a warning). Note the greeting and suggestions follow
 the locale unless the host passed its own `theme.welcomeMessageTitle` /
 `theme.welcomeMessage` / `theme.suggestions` — those always win.

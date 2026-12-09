@@ -58,8 +58,8 @@
     <button id="config-pos-bottom-left" type="button" class="secondary">Bottom-left, 5rem up</button>
 
     <h2>Try another language</h2>
-    <p>Add French strings live, then switch to French — the greeting, suggestions and bubble text change, the chat is kept:</p>
-    <button id="config-lang-fr" type="button">Français (fr)</button>
+    <p>Add Italian strings live, then switch to Italian — the greeting, suggestions and bubble text change, the chat is kept:</p>
+    <button id="config-lang-it" type="button">Italiano (it)</button>
     <button id="config-lang-en" type="button" class="secondary">English (en)</button>
 
     <h2>Try another socket URL</h2>
@@ -173,26 +173,26 @@
         CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
       });
 
-      document.getElementById('config-lang-fr').addEventListener('click', () => {
-        // Clear the demo's own theme overrides first, so the French
+      document.getElementById('config-lang-it').addEventListener('click', () => {
+        // Clear the demo's own theme overrides first, so the Italian
         // strings show (theme values always win over the locale).
         CSNAssistant.setTheme({ bubbleText: null, welcomeMessageTitle: null, welcomeMessage: null, suggestions: null });
         CSNAssistant.setConfig({
-          fr: {
-            title: 'Assistant CSN',
-            subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
-            helpBubble: 'Besoin d’aide ?',
-            greetingStrong: 'Bienvenue chez CSN Assistant 👋',
-            greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+          it: {
+            title: 'CSN Assistant',
+            subtitle: 'Here 24/7 for your services',
+            helpBubble: 'Do you need help?',
+            greetingStrong: 'Welcome to CSN Assistant 👋',
+            greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
             suggestions: [
-              'De quel service ai-je besoin ?',
-              'Quels documents dois-je préparer ?',
-              'Je veux parler à un opérateur',
+              'Di quale servizio ho bisogno?',
+              'Quali documenti devo preparare?',
+              'Voglio parlare con un operatore',
             ],
-            composerPlaceholder: 'Commencer la conversation…',
+            composerPlaceholder: 'Start conversation…',
           },
         });
-        CSNAssistant.setLocale('fr');
+        CSNAssistant.setLocale('it');
       });
 
       document.getElementById('config-lang-en').addEventListener('click', () => {
