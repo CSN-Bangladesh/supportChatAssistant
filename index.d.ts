@@ -30,7 +30,8 @@ export interface AssistantTheme {
   showSuggestions?: boolean;
   /**
    * Welcome message title, shown in bold. Default: the locale's
-   * "Welcome to CSN Assistant". Set it to change only the bold title.
+   * "Welcome to CSN Assistant 👋". Set it to change only the bold title.
+   * No `\n` needed — the message below it always starts on a new line.
    */
   welcomeMessageTitle?: string | null;
   /** Alias for `welcomeMessageTitle`. */
@@ -38,9 +39,9 @@ export interface AssistantTheme {
   /** Alias for `welcomeMessageTitle`. */
   greetingStrong?: string | null;
   /**
-   * Welcome message text, shown in normal text after the bold title.
-   * Default: the locale's "👋 I can help you find a service, understand
-   * the requirements, or know what documents to prepare."
+   * Welcome message text, shown in normal text on the line below the
+   * bold title. Default: the locale's "I can help you find a service,
+   * understand the requirements, or know what documents to prepare."
    */
   welcomeMessage?: string | null;
   /** Alias for `welcomeMessage`. */

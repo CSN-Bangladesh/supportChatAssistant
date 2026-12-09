@@ -69,10 +69,11 @@ function normaliseConfig(config = {}) {
       isSuggestionsShow: config.theme?.isSuggestionsShow ?? config.theme?.showSuggestions ?? true,
       // Welcome message — dynamic per host project, in two parts:
       // `welcomeMessageTitle` is shown bold, `welcomeMessage` is shown
-      // as normal text after it. Defaults: title "Welcome to CSN
-      // Assistant", message "👋 I can help you find a service…".
-      // `welcomeTitle` / `greetingStrong` are aliases for the title,
-      // `greeting` is an alias for the message.
+      // as normal text on the line below it. Defaults: title "Welcome to
+      // CSN Assistant 👋", message "I can help you find a service…".
+      // The line break below the title is built in — no `\n` needed in
+      // either value. `welcomeTitle` / `greetingStrong` are aliases for
+      // the title, `greeting` is an alias for the message.
       welcomeMessageTitle: config.theme?.welcomeMessageTitle ?? config.theme?.welcomeTitle ?? config.theme?.greetingStrong ?? null,
       welcomeMessage: config.theme?.welcomeMessage ?? config.theme?.greeting ?? null,
     },

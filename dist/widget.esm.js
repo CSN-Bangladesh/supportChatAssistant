@@ -82,9 +82,8 @@ const se = {
     title: "CSN Assistant",
     subtitle: "Here 24/7 for your services",
     helpBubble: "Do you need help?",
-    greetingStrong: "Welcome to CSN Assistant",
-    greetingRest: ` 👋
-I can help you find a service, understand the requirements, or know what documents to prepare.`,
+    greetingStrong: "Welcome to CSN Assistant 👋",
+    greetingRest: "I can help you find a service, understand the requirements, or know what documents to prepare.",
     suggestions: [
       "What service do I need?",
       "What documents do I need to prepare?",
@@ -124,9 +123,8 @@ First, please share your `,
     title: "CSN Assistant",
     subtitle: "Here 24/7 for your services",
     helpBubble: "Do you need help?",
-    greetingStrong: "Welcome to CSN Assistant",
-    greetingRest: ` 👋
-I can help you find a service, understand the requirements, or know what documents to prepare.`,
+    greetingStrong: "Welcome to CSN Assistant 👋",
+    greetingRest: "I can help you find a service, understand the requirements, or know what documents to prepare.",
     suggestions: [
       "আমার কোন পরিষেবা দরকার?",
       "কোন নথি প্রস্তুত করতে হবে?",
@@ -166,9 +164,8 @@ First, please share your `,
     title: "CSN Assistant",
     subtitle: "Here 24/7 for your services",
     helpBubble: "Do you need help?",
-    greetingStrong: "Welcome to CSN Assistant",
-    greetingRest: ` 👋
-I can help you find a service, understand the requirements, or know what documents to prepare.`,
+    greetingStrong: "Welcome to CSN Assistant 👋",
+    greetingRest: "I can help you find a service, understand the requirements, or know what documents to prepare.",
     suggestions: [
       "Di quale servizio ho bisogno?",
       "Quali documenti devo preparare?",
@@ -2704,13 +2701,17 @@ class Et {
   // ---------- conversation flow ----------
   // Welcome message, in two parts: the title is shown bold, the message
   // as normal text after it — exactly like the original default
-  // ("Welcome to CSN Assistant" bold, then "👋 I can help you…").
+  // ("Welcome to CSN Assistant 👋" bold, then "I can help you…" below it).
   // Either part can be replaced per host; an unset part keeps its default.
+  // The line break below the title is built in — a host never needs to
+  // put `\n` in the title (or at the start of the message) to get it.
   greetingMessage() {
-    var e, t;
+    var s, i;
+    const e = ((s = this.config.theme) == null ? void 0 : s.welcomeMessageTitle) ?? this.t.greetingStrong, t = (((i = this.config.theme) == null ? void 0 : i.welcomeMessage) ?? this.t.greetingRest).replace(/^\s+/, "");
     return {
-      strong: ((e = this.config.theme) == null ? void 0 : e.welcomeMessageTitle) ?? this.t.greetingStrong,
-      rest: ((t = this.config.theme) == null ? void 0 : t.welcomeMessage) ?? this.t.greetingRest
+      strong: e,
+      rest: e && t ? `
+${t}` : t
     };
   }
   start() {
@@ -2921,10 +2922,11 @@ function Ct(n = {}) {
       isSuggestionsShow: ((J = n.theme) == null ? void 0 : J.isSuggestionsShow) ?? ((X = n.theme) == null ? void 0 : X.showSuggestions) ?? !0,
       // Welcome message — dynamic per host project, in two parts:
       // `welcomeMessageTitle` is shown bold, `welcomeMessage` is shown
-      // as normal text after it. Defaults: title "Welcome to CSN
-      // Assistant", message "👋 I can help you find a service…".
-      // `welcomeTitle` / `greetingStrong` are aliases for the title,
-      // `greeting` is an alias for the message.
+      // as normal text on the line below it. Defaults: title "Welcome to
+      // CSN Assistant 👋", message "I can help you find a service…".
+      // The line break below the title is built in — no `\n` needed in
+      // either value. `welcomeTitle` / `greetingStrong` are aliases for
+      // the title, `greeting` is an alias for the message.
       welcomeMessageTitle: ((j = n.theme) == null ? void 0 : j.welcomeMessageTitle) ?? ((Q = n.theme) == null ? void 0 : Q.welcomeTitle) ?? ((G = n.theme) == null ? void 0 : G.greetingStrong) ?? null,
       welcomeMessage: ((Z = n.theme) == null ? void 0 : Z.welcomeMessage) ?? ((ee = n.theme) == null ? void 0 : ee.greeting) ?? null
     },

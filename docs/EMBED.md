@@ -26,8 +26,8 @@ That is the whole config. Everything else has a default:
 | `suggestions` | No | the locale's quick replies |
 | `isSuggestionsShow` | No | `true` — `false` hides the quick-reply chips |
 | `bubbleText` | No | the locale's "Do you need help?" — floating button text |
-| `welcomeMessageTitle` | No | "Welcome to CSN Assistant" — bold title of the greeting |
-| `welcomeMessage` | No | the locale's "👋 I can help you find a service…" — normal text after the bold title |
+| `welcomeMessageTitle` | No | "Welcome to CSN Assistant 👋" — bold title of the greeting |
+| `welcomeMessage` | No | the locale's "I can help you find a service…" — normal text on the line below the bold title |
 
 No config file to edit, no build step on the host site. The big
 `dist/widget.js` file is the **built bundle** (widget code + socket.io
@@ -103,8 +103,8 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
       subtitle: 'Here 24/7 for your services',
       logo: '/images/logo-csn-white.png', // optional, header logo (alias: avatarUrl)
       bubbleText: 'Chat with us', // floating button text (default: locale's "Do you need help?")
-      welcomeMessageTitle: 'Welcome to CSN Assistant', // bold title of the greeting
-      welcomeMessage: '👋\nI can help you find a service, understand the requirements, or know what documents to prepare.', // normal text after the bold title
+      welcomeMessageTitle: 'Welcome to CSN Assistant 👋', // bold title of the greeting
+      welcomeMessage: 'I can help you find a service, understand the requirements, or know what documents to prepare.', // normal text on the line below, no \n needed
       isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
       suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's; [] = none)
     },
@@ -160,7 +160,7 @@ CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the quick-reply chi
 CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chips, live
 CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
 CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title of the greeting, live (swaps the greeting if still on it)
-CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text after the bold title, live
+CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text on the line below, live
 ```
 
 Calling `init()` again replaces the widget with the new config.
@@ -204,5 +204,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-1.3.0.js`, so a new release never
+`https://chat.csnitalia.com/widget-1.3.1.js`, so a new release never
 changes your site without you deploying it.

@@ -388,12 +388,16 @@ export class Widget {
 
   // Welcome message, in two parts: the title is shown bold, the message
   // as normal text after it — exactly like the original default
-  // ("Welcome to CSN Assistant" bold, then "👋 I can help you…").
+  // ("Welcome to CSN Assistant 👋" bold, then "I can help you…" below it).
   // Either part can be replaced per host; an unset part keeps its default.
+  // The line break below the title is built in — a host never needs to
+  // put `\n` in the title (or at the start of the message) to get it.
   greetingMessage() {
+    const title = this.config.theme?.welcomeMessageTitle ?? this.t.greetingStrong;
+    const body = (this.config.theme?.welcomeMessage ?? this.t.greetingRest).replace(/^\s+/, '');
     return {
-      strong: this.config.theme?.welcomeMessageTitle ?? this.t.greetingStrong,
-      rest: this.config.theme?.welcomeMessage ?? this.t.greetingRest,
+      strong: title,
+      rest: title && body ? `\n${body}` : body,
     };
   }
 

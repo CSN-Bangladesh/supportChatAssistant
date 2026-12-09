@@ -8,8 +8,8 @@ export const STRINGS = {
     title: 'CSN Assistant',
     subtitle: 'Here 24/7 for your services',
     helpBubble: 'Do you need help?',
-    greetingStrong: 'Welcome to CSN Assistant',
-    greetingRest: ' 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
+    greetingStrong: 'Welcome to CSN Assistant 👋',
+    greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
     suggestions: [
       'What service do I need?',
       'What documents do I need to prepare?',
@@ -47,8 +47,8 @@ export const STRINGS = {
     title: 'CSN Assistant',
     subtitle: 'Here 24/7 for your services',
     helpBubble: 'Do you need help?',
-    greetingStrong: 'Welcome to CSN Assistant',
-    greetingRest: ' 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
+    greetingStrong: 'Welcome to CSN Assistant 👋',
+    greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
     suggestions: [
       'আমার কোন পরিষেবা দরকার?',
       'কোন নথি প্রস্তুত করতে হবে?',
@@ -86,8 +86,8 @@ export const STRINGS = {
     title: 'CSN Assistant',
     subtitle: 'Here 24/7 for your services',
     helpBubble: 'Do you need help?',
-    greetingStrong: 'Welcome to CSN Assistant',
-    greetingRest: ' 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
+    greetingStrong: 'Welcome to CSN Assistant 👋',
+    greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
     suggestions: [
       'Di quale servizio ho bisogno?',
       'Quali documenti devo preparare?',
