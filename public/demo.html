@@ -27,13 +27,13 @@
     </p>
 
     <h2>Try another config</h2>
-    <p>Re-init the widget with a different chat type, colour and title:</p>
+    <p>Re-init the widget with a different chat type and colour (title and texts come from the language strings, not the theme):</p>
     <button id="config-affiliate" type="button">Affiliate (default teal)</button>
     <button id="config-customer" type="button" class="secondary">Customer (green)</button>
     <button id="config-open" type="button" class="secondary">Open the chat</button>
 
     <h2>Try suggestions &amp; bubble text</h2>
-    <p>Custom quick replies, show/hide them, and the floating button text — all live, chat is kept:</p>
+    <p>Custom quick replies, show/hide them, and the floating button text — all from the language strings, live, chat is kept:</p>
     <button id="config-suggestions-show" type="button">Show suggestions</button>
     <button id="config-suggestions-hide" type="button" class="secondary">Hide suggestions</button>
     <button id="config-suggestions-custom" type="button" class="secondary">Custom suggestions</button>
@@ -49,6 +49,18 @@
     <label for="welcome-message">Welcome message:</label>
     <input id="welcome-message" type="text" value="I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
+
+    <h2>Try another position</h2>
+    <p>Move the bubble and panel to another corner, with a custom distance from the edge — all live, chat is kept:</p>
+    <button id="config-pos-bottom-right" type="button">Bottom-right (default)</button>
+    <button id="config-pos-top-right" type="button" class="secondary">Top-right, 100px down</button>
+    <button id="config-pos-top-left" type="button" class="secondary">Top-left, 60px down</button>
+    <button id="config-pos-bottom-left" type="button" class="secondary">Bottom-left, 5rem up</button>
+
+    <h2>Try another language</h2>
+    <p>Add Italian strings live, then switch to Italian — the greeting, suggestions and bubble text change, the chat is kept:</p>
+    <button id="config-lang-it" type="button">Italiano (it)</button>
+    <button id="config-lang-en" type="button" class="secondary">English (en)</button>
 
     <h2>Try another socket URL</h2>
     <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
@@ -74,21 +86,13 @@
         type: 'affiliate',
         apiUrl: 'https://helpdesk.test/api',
         headers: { 'X-Site-Key': 'demo-site' },
+        // Title, subtitle, bubble text, welcome message and suggestions
+        // come from the language strings (en defaults here) — theme is
+        // visual only: logo, colour, position.
         theme: {
           logo: '/images/chat-avatar.png',
           color: '#237697',
           position: 'bottom-right',
-          title: 'CSN Assistant',
-          subtitle: 'Here 24/7 for your services',
-          bubbleText: 'Do you need help?',
-          welcomeMessageTitle: 'Welcome to CSN Assistant 👋',
-          welcomeMessage: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
-          isSuggestionsShow: true,
-          suggestions: [
-            'What service do I need?',
-            'What documents do I need to prepare?',
-            'I want to speak to an operator',
-          ],
         },
       });
 
@@ -98,7 +102,7 @@
           type: 'affiliate',
           apiUrl: 'https://helpdesk.test/api',
           headers: { 'X-Site-Key': 'demo-site' },
-          theme: { color: '#237697', title: 'CSN Assistant' },
+          theme: { color: '#237697' },
         });
       });
 
@@ -108,41 +112,80 @@
           type: 'customer',
           apiUrl: 'https://helpdesk.test/api',
           headers: { 'X-Site-Key': 'demo-site', 'X-Project-Id': 'demo-123' },
-          theme: { color: '#2e7d32', title: 'CSN Support', subtitle: 'We are here to help' },
+          theme: { color: '#2e7d32' },
         });
       });
 
       document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
 
       document.getElementById('config-suggestions-show').addEventListener('click', () => {
-        CSNAssistant.setTheme({ isSuggestionsShow: true });
+        CSNAssistant.setShowSuggestions(true);
       });
 
       document.getElementById('config-suggestions-hide').addEventListener('click', () => {
-        CSNAssistant.setTheme({ isSuggestionsShow: false });
+        CSNAssistant.setShowSuggestions(false);
       });
 
       document.getElementById('config-suggestions-custom').addEventListener('click', () => {
-        CSNAssistant.setTheme({
-          isSuggestionsShow: true,
-          suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'],
+        CSNAssistant.setShowSuggestions(true);
+        CSNAssistant.setConfig({
+          en: { suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'] },
         });
       });
 
       document.getElementById('config-bubble').addEventListener('click', () => {
-        CSNAssistant.setTheme({ bubbleText: document.getElementById('bubble-text').value });
+        CSNAssistant.setConfig({ en: { helpBubble: document.getElementById('bubble-text').value } });
       });
 
       document.getElementById('config-welcome-title').addEventListener('click', () => {
-        CSNAssistant.setTheme({ welcomeMessageTitle: document.getElementById('welcome-title').value });
+        CSNAssistant.setConfig({ en: { greetingStrong: document.getElementById('welcome-title').value } });
       });
 
       document.getElementById('config-welcome').addEventListener('click', () => {
-        CSNAssistant.setTheme({ welcomeMessage: document.getElementById('welcome-message').value });
+        CSNAssistant.setConfig({ en: { greetingRest: document.getElementById('welcome-message').value } });
+      });
+
+      document.getElementById('config-pos-bottom-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-right', bottom: 24, right: 16 });
+      });
+
+      document.getElementById('config-pos-top-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-right', top: 100 });
+      });
+
+      document.getElementById('config-pos-top-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-left', top: 60 });
+      });
+
+      document.getElementById('config-pos-bottom-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 });
       });
 
       document.getElementById('config-socket').addEventListener('click', () => {
         CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
+      });
+
+      document.getElementById('config-lang-it').addEventListener('click', () => {
+        CSNAssistant.setConfig({
+          it: {
+            title: 'CSN Assistant',
+            subtitle: 'Here 24/7 for your services',
+            helpBubble: 'Do you need help?',
+            greetingStrong: 'Welcome to CSN Assistant 👋',
+            greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
+            suggestions: [
+              'Di quale servizio ho bisogno?',
+              'Quali documenti devo preparare?',
+              'Voglio parlare con un operatore',
+            ],
+            composerPlaceholder: 'Start conversation…',
+          },
+        });
+        CSNAssistant.setLocale('it');
+      });
+
+      document.getElementById('config-lang-en').addEventListener('click', () => {
+        CSNAssistant.setLocale('en');
       });
     </script>
   </body>

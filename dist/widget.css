@@ -31,8 +31,8 @@ button {
 
 .csn-bubble {
   position: fixed;
-  bottom: 24px;
-  right: 16px;
+  bottom: var(--csn-offset-bottom, 24px);
+  right: var(--csn-offset-right, 16px);
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -59,16 +59,34 @@ button {
 
 :host([data-position='bottom-left']) .csn-bubble {
   right: auto;
-  left: 16px;
+  left: var(--csn-offset-left, 16px);
+}
+
+/* Top positions: the bubble hangs from the top edge instead of the
+   bottom one — `theme.top` sets how far down, `theme.bottom` is ignored. */
+:host([data-position='top-right']) .csn-bubble {
+  bottom: auto;
+  top: var(--csn-offset-top, 24px);
+}
+
+:host([data-position='top-left']) .csn-bubble {
+  bottom: auto;
+  top: var(--csn-offset-top, 24px);
+  right: auto;
+  left: var(--csn-offset-left, 16px);
 }
 
 @media (min-width: 640px) {
   .csn-bubble {
-    right: 24px;
+    right: var(--csn-offset-right, 24px);
   }
 
   :host([data-position='bottom-left']) .csn-bubble {
-    left: 24px;
+    left: var(--csn-offset-left, 24px);
+  }
+
+  :host([data-position='top-left']) .csn-bubble {
+    left: var(--csn-offset-left, 24px);
   }
 }
 
@@ -94,11 +112,19 @@ button {
   transform-origin: bottom left;
 }
 
+:host([data-position='top-right']) .csn-panel {
+  transform-origin: top right;
+}
+
+:host([data-position='top-left']) .csn-panel {
+  transform-origin: top left;
+}
+
 @media (min-width: 640px) {
   .csn-panel {
     inset: auto;
-    right: 20px;
-    bottom: 20px;
+    right: var(--csn-offset-right, 20px);
+    bottom: var(--csn-offset-bottom, 20px);
     width: 480px;
     height: min(720px, calc(100% - 40px));
     border-radius: 22px;
@@ -112,13 +138,42 @@ button {
 
   :host([data-position='bottom-left']) .csn-panel {
     right: auto;
-    left: 20px;
+    left: var(--csn-offset-left, 20px);
+  }
+
+  /* Top positions: the panel hangs from the top edge — `theme.top`
+     sets how far down it starts, and its height leaves the same
+     distance at the bottom as a bottom panel would. */
+  :host([data-position='top-right']) .csn-panel {
+    bottom: auto;
+    top: var(--csn-offset-top, 20px);
+    height: min(720px, calc(100% - var(--csn-offset-top, 20px) - 20px));
+  }
+
+  :host([data-position='top-right']) .csn-panel.csn-expanded {
+    height: calc(100% - var(--csn-offset-top, 20px) - 20px);
+  }
+
+  :host([data-position='top-left']) .csn-panel {
+    bottom: auto;
+    top: var(--csn-offset-top, 20px);
+    right: auto;
+    left: var(--csn-offset-left, 20px);
+    height: min(720px, calc(100% - var(--csn-offset-top, 20px) - 20px));
+  }
+
+  :host([data-position='top-left']) .csn-panel.csn-expanded {
+    height: calc(100% - var(--csn-offset-top, 20px) - 20px);
   }
 }
 
 .csn-panel.csn-entering {
   opacity: 0;
   transform: translateY(12px) scale(0.95);
+}
+
+:host([data-position^='top-']) .csn-panel.csn-entering {
+  transform: translateY(-12px) scale(0.95);
 }
 
 /* ---------- Header ---------- */
