@@ -121,85 +121,85 @@ First, please share your `,
   },
   bn: {
     title: "CSN Assistant",
-    subtitle: "Here 24/7 for your services",
-    helpBubble: "Do you need help?",
-    greetingStrong: "Welcome to CSN Assistant 👋",
-    greetingRest: "I can help you find a service, understand the requirements, or know what documents to prepare.",
+    subtitle: "আপনার সেবায় ২৪/৭",
+    helpBubble: "আপনার কি কোনো সাহায্য প্রয়োজন?",
+    greetingStrong: "হ্যালো, স্বাগতম! 👋",
+    greetingRest: "আমি আপনাকে প্রয়োজনীয় সেবা খুঁজে পেতে, সেবার শর্তাবলি বুঝতে এবং কী কী ডকুমেন্ট প্রস্তুত করতে হবে তা জানতে সাহায্য করতে পারি।",
     suggestions: [
-      "আমার কোন পরিষেবা দরকার?",
-      "কোন নথি প্রস্তুত করতে হবে?",
+      "আমার কোন সেবাটি প্রয়োজন?",
+      "আমাকে কী কী ডকুমেন্ট প্রস্তুত করতে হবে?",
       "আমি একজন অপারেটরের সাথে কথা বলতে চাই"
     ],
-    askPhoneText: `Thanks for your message! 😊
+    askPhoneText: `আপনার মেসেজের জন্য ধন্যবাদ! 😊
 
-First, please share your `,
-    askPhoneStrong: "mobile number",
-    askPhoneRest: " so I can pass your request to our team and they can get in touch with you. 📱",
+প্রথমে, আপনার `,
+    askPhoneStrong: "মোবাইল নম্বর",
+    askPhoneRest: " টি দিন, যাতে আমি আপনার অনুরোধটি আমাদের টিমের কাছে পৌঁছে দিতে পারি এবং তারা আপনার সাথে যোগাযোগ করতে পারে। 📱",
     phonePlaceholder: "333 123 4567",
     phoneAriaLabel: "Italian mobile number",
-    phonePrivacy: "🔒 Private & secure. We’ll only use it to reply to you, never to share or spam.",
-    phoneLandlineError: "That looks like a landline. Please enter an Italian mobile number starting with 3.",
-    phoneInvalidError: "Please enter a valid Italian mobile number, e.g. 333 123 4567",
-    phoneContinue: "Continue",
-    askNameText: "Thank you! And how should we call you?",
-    askNameNote: "Optional — you can skip this.",
-    namePlaceholder: "Your name",
-    nameSkip: "Skip for now",
-    composerPlaceholder: "Start conversation…",
-    composerLockedPlaceholder: "Enter your number above…",
-    loadFailed: "Your chat couldn’t be loaded. Please try again later.",
-    genericError: "Something went wrong. Please try again.",
-    keepWritingNote: "You can keep writing here in the meantime.",
-    greetingService: "Tell me a bit about your situation (e.g. tax return, ISEE, residence permit) and I’ll suggest the right service.",
-    greetingDocuments: "Which service are you interested in? I’ll list the documents to prepare.",
-    greetingOperator: "Your request is registered. An operator will message you on ",
-    greetingOperatorRest: " (Mon–Fri, 9:00–18:00).",
-    greetingDefault: "I’ve passed your message to our team. They’ll reply on ",
-    greetingDefaultRest: ".",
-    perfectWithName: (s) => `Perfect, ${s}! ✅ `,
-    perfectWithoutName: "Perfect! ✅ ",
-    skipForNow: "Skip for now"
+    phonePrivacy: "🔒 ব্যক্তিগত ও নিরাপদ। আমরা শুধু আপনাকে উত্তর দিতে এটি ব্যবহার করব, কখনো শেয়ার বা স্প্যাম করব না।",
+    phoneLandlineError: "এটি ল্যান্ডলাইন নম্বর বলে মনে হচ্ছে। 3 দিয়ে শুরু হওয়া একটি ইতালিয়ান মোবাইল নম্বর দিন।",
+    phoneInvalidError: "একটি সঠিক ইতালিয়ান মোবাইল নম্বর দিন, যেমন 333 123 4567",
+    phoneContinue: "চালিয়ে যান",
+    askNameText: "ধন্যবাদ! আপনাকে কী নামে ডাকব?",
+    askNameNote: "ঐচ্ছিক — আপনি এড়িয়ে যেতে পারেন।",
+    namePlaceholder: "আপনার নাম",
+    nameSkip: "এখন এড়িয়ে যান",
+    composerPlaceholder: "কথোপকথন শুরু করুন…",
+    composerLockedPlaceholder: "উপরে আপনার নম্বর দিন…",
+    loadFailed: "আপনার চ্যাট লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+    genericError: "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    keepWritingNote: "এর মধ্যে আপনি এখানে লিখতে থাকতে পারেন।",
+    greetingService: "আপনার পরিস্থিতি সম্পর্কে একটু বলুন (যেমন ট্যাক্স রিটার্ন, ISEE, রেসিডেন্স পারমিট), আমি সঠিক সেবাটি সাজেস্ট করব।",
+    greetingDocuments: "আপনি কোন সেবায় আগ্রহী? আমি প্রস্তুত করার ডকুমেন্টগুলোর তালিকা দেব।",
+    greetingOperator: "আপনার অনুরোধটি নিবন্ধিত হয়েছে। একজন অপারেটর আপনাকে মেসেজ করবেন ",
+    greetingOperatorRest: " (সোম–শুক্র, ৯:০০–১৮:০০)।",
+    greetingDefault: "আমি আপনার মেসেজটি আমাদের টিমের কাছে পৌঁছে দিয়েছি। তারা উত্তর দেবে ",
+    greetingDefaultRest: "।",
+    perfectWithName: (s) => `দারুণ, ${s}! ✅ `,
+    perfectWithoutName: "দারুণ! ✅ ",
+    skipForNow: "এখন এড়িয়ে যান"
   },
   it: {
     title: "CSN Assistant",
-    subtitle: "Here 24/7 for your services",
-    helpBubble: "Do you need help?",
-    greetingStrong: "Welcome to CSN Assistant 👋",
-    greetingRest: "I can help you find a service, understand the requirements, or know what documents to prepare.",
+    subtitle: "Qui per te 24/7",
+    helpBubble: "Hai bisogno di aiuto?",
+    greetingStrong: "Ciao, benvenuto! 👋",
+    greetingRest: "Posso aiutarti a trovare un servizio, capire i requisiti o sapere quali documenti preparare.",
     suggestions: [
       "Di quale servizio ho bisogno?",
       "Quali documenti devo preparare?",
-      "Voglio parlare con un operatore"
+      "Vorrei parlare con un operatore"
     ],
-    askPhoneText: `Thanks for your message! 😊
+    askPhoneText: `Grazie per il tuo messaggio! 😊
 
-First, please share your `,
-    askPhoneStrong: "mobile number",
-    askPhoneRest: " so I can pass your request to our team and they can get in touch with you. 📱",
+Per prima cosa, condividi il tuo `,
+    askPhoneStrong: "numero di cellulare",
+    askPhoneRest: " così posso inoltrare la tua richiesta al nostro team e loro potranno contattarti. 📱",
     phonePlaceholder: "333 123 4567",
     phoneAriaLabel: "Italian mobile number",
-    phonePrivacy: "🔒 Private & secure. We’ll only use it to reply to you, never to share or spam.",
-    phoneLandlineError: "That looks like a landline. Please enter an Italian mobile number starting with 3.",
-    phoneInvalidError: "Please enter a valid Italian mobile number, e.g. 333 123 4567",
-    phoneContinue: "Continue",
-    askNameText: "Thank you! And how should we call you?",
-    askNameNote: "Optional — you can skip this.",
-    namePlaceholder: "Your name",
-    nameSkip: "Skip for now",
-    composerPlaceholder: "Start conversation…",
-    composerLockedPlaceholder: "Enter your number above…",
-    loadFailed: "Your chat couldn’t be loaded. Please try again later.",
-    genericError: "Something went wrong. Please try again.",
-    keepWritingNote: "You can keep writing here in the meantime.",
-    greetingService: "Tell me a bit about your situation (e.g. tax return, ISEE, residence permit) and I’ll suggest the right service.",
-    greetingDocuments: "Which service are you interested in? I’ll list the documents to prepare.",
-    greetingOperator: "Your request is registered. An operator will message you on ",
-    greetingOperatorRest: " (Mon–Fri, 9:00–18:00).",
-    greetingDefault: "I’ve passed your message to our team. They’ll reply on ",
+    phonePrivacy: "🔒 Privato e sicuro. Lo useremo solo per risponderti, mai per condividerlo o inviarti spam.",
+    phoneLandlineError: "Sembra un numero fisso. Inserisci un numero di cellulare italiano che inizia con 3.",
+    phoneInvalidError: "Inserisci un numero di cellulare italiano valido, ad es. 333 123 4567",
+    phoneContinue: "Continua",
+    askNameText: "Grazie! Come dobbiamo chiamarti?",
+    askNameNote: "Facoltativo — puoi saltare questo passaggio.",
+    namePlaceholder: "Il tuo nome",
+    nameSkip: "Salta per ora",
+    composerPlaceholder: "Inizia la conversazione…",
+    composerLockedPlaceholder: "Inserisci il tuo numero qui sopra…",
+    loadFailed: "Non è stato possibile caricare la chat. Riprova più tardi.",
+    genericError: "Qualcosa è andato storto. Riprova.",
+    keepWritingNote: "Nel frattempo puoi continuare a scrivere qui.",
+    greetingService: "Raccontami un po’ della tua situazione (ad es. dichiarazione dei redditi, ISEE, permesso di soggiorno) e ti suggerirò il servizio giusto.",
+    greetingDocuments: "A quale servizio sei interessato? Ti elencherò i documenti da preparare.",
+    greetingOperator: "La tua richiesta è stata registrata. Un operatore ti scriverà su ",
+    greetingOperatorRest: " (lun–ven, 9:00–18:00).",
+    greetingDefault: "Ho inoltrato il tuo messaggio al nostro team. Ti risponderanno su ",
     greetingDefaultRest: ".",
-    perfectWithName: (s) => `Perfect, ${s}! ✅ `,
-    perfectWithoutName: "Perfect! ✅ ",
-    skipForNow: "Skip for now"
+    perfectWithName: (s) => `Perfetto, ${s}! ✅ `,
+    perfectWithoutName: "Perfetto! ✅ ",
+    skipForNow: "Salta per ora"
   }
 };
 function se(s, e) {
@@ -225,7 +225,7 @@ const N = /* @__PURE__ */ Object.create(null);
 Object.keys(b).forEach((s) => {
   N[b[s]] = s;
 });
-const $ = { type: "error", data: "parser error" }, he = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", le = typeof ArrayBuffer == "function", pe = (s) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(s) : s && s.buffer instanceof ArrayBuffer, z = ({ type: s, data: e }, t, n) => he && e instanceof Blob ? t ? n(e) : ne(e, n) : le && (e instanceof ArrayBuffer || pe(e)) ? t ? n(e) : ne(new Blob([e]), n) : n(b[s] + (e || "")), ne = (s, e) => {
+const $ = { type: "error", data: "parser error" }, he = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", le = typeof ArrayBuffer == "function", pe = (s) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(s) : s && s.buffer instanceof ArrayBuffer, W = ({ type: s, data: e }, t, n) => he && e instanceof Blob ? t ? n(e) : ne(e, n) : le && (e instanceof ArrayBuffer || pe(e)) ? t ? n(e) : ne(new Blob([e]), n) : n(b[s] + (e || "")), ne = (s, e) => {
   const t = new FileReader();
   return t.onload = function() {
     const n = t.result.split(",")[1];
@@ -235,14 +235,14 @@ const $ = { type: "error", data: "parser error" }, he = typeof Blob == "function
 function ie(s) {
   return s instanceof Uint8Array ? s : s instanceof ArrayBuffer ? new Uint8Array(s) : new Uint8Array(s.buffer, s.byteOffset, s.byteLength);
 }
-let q;
+let I;
 function Ce(s, e) {
   if (he && s.data instanceof Blob)
     return s.data.arrayBuffer().then(ie).then(e);
   if (le && (s.data instanceof ArrayBuffer || pe(s.data)))
     return e(ie(s.data));
-  z(s, !1, (t) => {
-    q || (q = new TextEncoder()), e(q.encode(t));
+  W(s, !1, (t) => {
+    I || (I = new TextEncoder()), e(I.encode(t));
   });
 }
 const re = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", _ = typeof Uint8Array > "u" ? [] : new Uint8Array(256);
@@ -289,7 +289,7 @@ const Te = (s) => {
   const t = s.length, n = new Array(t);
   let i = 0;
   s.forEach((r, o) => {
-    z(r, !1, (a) => {
+    W(r, !1, (a) => {
       n[o] = a, ++i === t && e(n.join(de));
     });
   });
@@ -302,7 +302,7 @@ const Te = (s) => {
   }
   return n;
 };
-function Pe() {
+function Le() {
   return new TransformStream({
     transform(s, e) {
       Ce(s, (t) => {
@@ -324,7 +324,7 @@ function Pe() {
     }
   });
 }
-let M;
+let U;
 function C(s) {
   return s.reduce((e, t) => e + t.length, 0);
 }
@@ -337,8 +337,8 @@ function T(s, e) {
     t[i] = s[0][n++], n === s[0].length && (s.shift(), n = 0);
   return s.length && n < s[0].length && (s[0] = s[0].slice(n)), t;
 }
-function Le(s, e) {
-  M || (M = new TextDecoder());
+function Be(s, e) {
+  U || (U = new TextDecoder());
   const t = [];
   let n = 0, i = -1, r = !1;
   return new TransformStream({
@@ -367,7 +367,7 @@ function Le(s, e) {
           if (C(t) < i)
             break;
           const c = T(t, i);
-          a.enqueue(Y(r ? c : M.decode(c), e)), n = 0;
+          a.enqueue(Y(r ? c : U.decode(c), e)), n = 0;
         }
         if (i === 0 || i > s) {
           a.enqueue($);
@@ -379,9 +379,9 @@ function Le(s, e) {
 }
 const fe = 4;
 function p(s) {
-  if (s) return Be(s);
+  if (s) return Pe(s);
 }
-function Be(s) {
+function Pe(s) {
   for (var e in p.prototype)
     s[e] = p.prototype[e];
   return s;
@@ -427,17 +427,17 @@ p.prototype.listeners = function(s) {
 p.prototype.hasListeners = function(s) {
   return !!this.listeners(s).length;
 };
-const B = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), f = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), Ie = "arraybuffer";
+const P = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), f = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), qe = "arraybuffer";
 function ge(s, ...e) {
   return e.reduce((t, n) => (s.hasOwnProperty(n) && (t[n] = s[n]), t), {});
 }
-const qe = f.setTimeout, Me = f.clearTimeout;
-function I(s, e) {
-  e.useNativeTimers ? (s.setTimeoutFn = qe.bind(f), s.clearTimeoutFn = Me.bind(f)) : (s.setTimeoutFn = f.setTimeout.bind(f), s.clearTimeoutFn = f.clearTimeout.bind(f));
+const Ie = f.setTimeout, Ue = f.clearTimeout;
+function q(s, e) {
+  e.useNativeTimers ? (s.setTimeoutFn = Ie.bind(f), s.clearTimeoutFn = Ue.bind(f)) : (s.setTimeoutFn = f.setTimeout.bind(f), s.clearTimeoutFn = f.clearTimeout.bind(f));
 }
-const Ue = 1.33;
+const Me = 1.33;
 function De(s) {
-  return typeof s == "string" ? Fe(s) : Math.ceil((s.byteLength || s.size) * Ue);
+  return typeof s == "string" ? Fe(s) : Math.ceil((s.byteLength || s.size) * Me);
 }
 function Fe(s) {
   let e = 0, t = 0;
@@ -454,7 +454,7 @@ function $e(s) {
     s.hasOwnProperty(t) && (e.length && (e += "&"), e += encodeURIComponent(t) + "=" + encodeURIComponent(s[t]));
   return e;
 }
-function We(s) {
+function ze(s) {
   let e = {}, t = s.split("&");
   for (let n = 0, i = t.length; n < i; n++) {
     let r = t[n].split("=");
@@ -475,7 +475,7 @@ class J extends p {
    * @protected
    */
   constructor(e) {
-    super(), this.writable = !1, I(this, e), this.opts = e, this.query = e.query, this.socket = e.socket, this.supportsBinary = !e.forceBase64;
+    super(), this.writable = !1, q(this, e), this.opts = e, this.query = e.query, this.socket = e.socket, this.supportsBinary = !e.forceBase64;
   }
   /**
    * Emits an error.
@@ -663,7 +663,7 @@ try {
 } catch {
 }
 const Ve = ye;
-function ze() {
+function We() {
 }
 class Ye extends Ke {
   /**
@@ -715,7 +715,7 @@ class y extends p {
    * @package
    */
   constructor(e, t, n) {
-    super(), this.createRequest = e, I(this, n), this._opts = n, this._method = n.method || "GET", this._uri = t, this._data = n.data !== void 0 ? n.data : null, this._create();
+    super(), this.createRequest = e, q(this, n), this._opts = n, this._method = n.method || "GET", this._uri = t, this._data = n.data !== void 0 ? n.data : null, this._create();
   }
   /**
    * Creates the XHR object and sends the request.
@@ -778,7 +778,7 @@ class y extends p {
    */
   _cleanup(e) {
     if (!(typeof this._xhr > "u" || this._xhr === null)) {
-      if (this._xhr.onreadystatechange = ze, e)
+      if (this._xhr.onreadystatechange = We, e)
         try {
           this._xhr.abort();
         } catch {
@@ -879,12 +879,12 @@ class Xe extends J {
     this.writable = !1;
     for (let t = 0; t < e.length; t++) {
       const n = e[t], i = t === e.length - 1;
-      z(n, this.supportsBinary, (r) => {
+      W(n, this.supportsBinary, (r) => {
         try {
           this.doWrite(n, r);
         } catch {
         }
-        i && B(() => {
+        i && P(() => {
           this.writable = !0, this.emitReserved("drain");
         }, this.setTimeoutFn);
       });
@@ -904,10 +904,10 @@ class Xe extends J {
     return this.opts.timestampRequests && (t[this.opts.timestampParam] = me()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
   }
 }
-const U = f.WebSocket || f.MozWebSocket;
+const M = f.WebSocket || f.MozWebSocket;
 class Qe extends Xe {
   createSocket(e, t, n) {
-    return ve ? new U(e, t, n) : t ? new U(e, t) : new U(e);
+    return ve ? new M(e, t, n) : t ? new M(e, t) : new M(e);
   }
   doWrite(e, t) {
     this.ws.send(t);
@@ -929,7 +929,7 @@ class Ge extends J {
       this.onError("webtransport error", e);
     }), this._transport.ready.then(() => {
       this._transport.createBidirectionalStream().then((e) => {
-        const t = Le(Number.MAX_SAFE_INTEGER, this.socket.binaryType), n = e.readable.pipeThrough(t).getReader(), i = Pe();
+        const t = Be(Number.MAX_SAFE_INTEGER, this.socket.binaryType), n = e.readable.pipeThrough(t).getReader(), i = Le();
         i.readable.pipeTo(e.writable), this._writer = i.writable.getWriter();
         const r = () => {
           n.read().then(({ done: a, value: c }) => {
@@ -948,7 +948,7 @@ class Ge extends J {
     for (let t = 0; t < e.length; t++) {
       const n = e[t], i = t === e.length - 1;
       this._writer.write(n).then(() => {
-        i && B(() => {
+        i && P(() => {
           this.writable = !0, this.emitReserved("drain");
         }, this.setTimeoutFn);
       });
@@ -979,7 +979,7 @@ const Ze = {
   "query",
   "anchor"
 ];
-function W(s) {
+function z(s) {
   if (s.length > 8e3)
     throw "URI too long";
   const e = s, t = s.indexOf("["), n = s.indexOf("]");
@@ -1003,14 +1003,14 @@ const H = typeof addEventListener == "function" && typeof removeEventListener ==
 H && addEventListener("offline", () => {
   O.forEach((s) => s());
 }, !1);
-let we = class w extends p {
+let xe = class x extends p {
   constructor(e, t = {}) {
     var n, i;
-    if (super(), this.binaryType = Ie, this.writeBuffer = [], this._prevBufferLen = 0, this._upgrades = [], this._pingInterval = -1, this._pingTimeout = -1, this._maxPayload = -1, this._pingTimeoutTime = 1 / 0, e && typeof e == "object" && (t = e, e = null), e) {
-      const r = W(e);
+    if (super(), this.binaryType = qe, this.writeBuffer = [], this._prevBufferLen = 0, this._upgrades = [], this._pingInterval = -1, this._pingTimeout = -1, this._maxPayload = -1, this._pingTimeoutTime = 1 / 0, e && typeof e == "object" && (t = e, e = null), e) {
+      const r = z(e);
       t.hostname = r.host, t.secure = r.protocol === "https" || r.protocol === "wss", t.port = r.port, r.query && (t.query = r.query);
-    } else t.host && (t.hostname = W(t.host).host);
-    if (I(this, t), this.secure = t.secure != null ? t.secure : typeof location < "u" && location.protocol === "https:", t.hostname && !t.port && (t.port = this.secure ? "443" : "80"), this.hostname = t.hostname || (typeof location < "u" ? location.hostname : "localhost"), this.port = t.port || (typeof location < "u" && location.port ? location.port : this.secure ? "443" : "80"), t.transportImplementations && t.transports)
+    } else t.host && (t.hostname = z(t.host).host);
+    if (q(this, t), this.secure = t.secure != null ? t.secure : typeof location < "u" && location.protocol === "https:", t.hostname && !t.port && (t.port = this.secure ? "443" : "80"), this.hostname = t.hostname || (typeof location < "u" ? location.hostname : "localhost"), this.port = t.port || (typeof location < "u" && location.port ? location.port : this.secure ? "443" : "80"), t.transportImplementations && t.transports)
       throw new Error("specifying both 'transportImplementations' and 'transports' options is not supported");
     t.transportImplementations || !((n = t.transports) === null || n === void 0) && n.length && typeof t.transports[0] == "function" ? (this.transports = [], this._transportsByName = /* @__PURE__ */ Object.create(null), ((i = t.transportImplementations) !== null && i !== void 0 ? i : t.transports).forEach((r) => {
       const o = r.prototype.name;
@@ -1029,7 +1029,7 @@ let we = class w extends p {
       },
       transportOptions: {},
       closeOnBeforeunload: !1
-    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = We(this.opts.query)), H && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
+    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = ze(this.opts.query)), H && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
       this.transport && (this.transport.removeAllListeners(), this.transport.close());
     }, addEventListener("beforeunload", this._beforeunloadEventListener, !1)), this.hostname !== "localhost" && (this._offlineEventListener = () => {
       this._onClose("transport close", {
@@ -1068,7 +1068,7 @@ let we = class w extends p {
       }, 0);
       return;
     }
-    const e = this.opts.rememberUpgrade && w.priorWebsocketSuccess && this.transports.indexOf("websocket") !== -1 ? "websocket" : this.transports[0];
+    const e = this.opts.rememberUpgrade && x.priorWebsocketSuccess && this.transports.indexOf("websocket") !== -1 ? "websocket" : this.transports[0];
     this.readyState = "opening";
     const t = this.createTransport(e);
     t.open(), this.setTransport(t);
@@ -1089,14 +1089,14 @@ let we = class w extends p {
    */
   _probe(e) {
     let t = this.createTransport(e), n = !1;
-    w.priorWebsocketSuccess = !1;
+    x.priorWebsocketSuccess = !1;
     const i = () => {
       n || (t.send([{ type: "ping", data: "probe" }]), t.once("packet", (g) => {
         if (!n)
           if (g.type === "pong" && g.data === "probe") {
             if (this.upgrading = !0, this.emitReserved("upgrading", t), !t)
               return;
-            w.priorWebsocketSuccess = t.name === "websocket", this.transport.pause(() => {
+            x.priorWebsocketSuccess = t.name === "websocket", this.transport.pause(() => {
               n || this.readyState !== "closed" && (u(), this.setTransport(t), t.send([{ type: "upgrade" }]), this.emitReserved("upgrade", t), t = null, this.upgrading = !1, this.flush());
             });
           } else {
@@ -1134,7 +1134,7 @@ let we = class w extends p {
    * @private
    */
   onOpen() {
-    if (this.readyState = "open", w.priorWebsocketSuccess = this.transport.name === "websocket", this.emitReserved("open"), this.flush(), this.readyState === "open" && this.opts.upgrade)
+    if (this.readyState = "open", x.priorWebsocketSuccess = this.transport.name === "websocket", this.emitReserved("open"), this.flush(), this.readyState === "open" && this.opts.upgrade)
       for (let e = 0; e < this._upgrades.length; e++)
         this._probe(this._upgrades[e]);
   }
@@ -1233,7 +1233,7 @@ let we = class w extends p {
     if (!this._pingTimeoutTime)
       return !0;
     const e = Date.now() > this._pingTimeoutTime;
-    return e && (this._pingTimeoutTime = 0, B(() => {
+    return e && (this._pingTimeoutTime = 0, P(() => {
       this._onClose("ping timeout");
     }, this.setTimeoutFn)), e;
   }
@@ -1300,7 +1300,7 @@ let we = class w extends p {
    * @private
    */
   _onError(e) {
-    if (w.priorWebsocketSuccess = !1, this.opts.tryAllTransports && this.transports.length > 1 && this.readyState === "opening")
+    if (x.priorWebsocketSuccess = !1, this.opts.tryAllTransports && this.transports.length > 1 && this.readyState === "opening")
       return this.transports.shift(), this._open();
     this.emitReserved("error", e), this._onClose("transport error", e);
   }
@@ -1331,10 +1331,10 @@ let we = class w extends p {
     return t;
   }
 };
-we.protocol = fe;
+xe.protocol = fe;
 function it(s, e = "", t) {
   let n = s;
-  t = t || typeof location < "u" && location, s == null && (s = t.protocol + "//" + t.host), typeof s == "string" && (s.charAt(0) === "/" && (s.charAt(1) === "/" ? s = t.protocol + s : s = t.host + s), /^(https?|wss?):\/\//.test(s) || (typeof t < "u" ? s = t.protocol + "//" + s : s = "https://" + s), n = W(s)), n.port || (/^(http|ws)$/.test(n.protocol) ? n.port = "80" : /^(http|ws)s$/.test(n.protocol) && (n.port = "443")), n.path = n.path || "/";
+  t = t || typeof location < "u" && location, s == null && (s = t.protocol + "//" + t.host), typeof s == "string" && (s.charAt(0) === "/" && (s.charAt(1) === "/" ? s = t.protocol + s : s = t.host + s), /^(https?|wss?):\/\//.test(s) || (typeof t < "u" ? s = t.protocol + "//" + s : s = "https://" + s), n = z(s)), n.port || (/^(http|ws)$/.test(n.protocol) ? n.port = "80" : /^(http|ws)s$/.test(n.protocol) && (n.port = "443")), n.path = n.path || "/";
   const r = n.host.indexOf(":") !== -1 ? "[" + n.host + "]" : n.host;
   return n.id = n.protocol + "://" + r + ":" + n.port + e, n.href = n.protocol + "://" + r + (t && t.port === n.port ? "" : ":" + n.port), n;
 }
@@ -1362,9 +1362,9 @@ function R(s, e) {
 }
 function ht(s) {
   const e = [], t = s.data, n = s;
-  return n.data = P(t, e), n.attachments = e.length, { packet: n, buffers: e };
+  return n.data = L(t, e), n.attachments = e.length, { packet: n, buffers: e };
 }
-function P(s, e, t) {
+function L(s, e, t) {
   if (!s)
     return s;
   if (j(s)) {
@@ -1373,14 +1373,14 @@ function P(s, e, t) {
   } else if (Array.isArray(s)) {
     const n = new Array(s.length);
     for (let i = 0; i < s.length; i++)
-      n[i] = P(s[i], e);
+      n[i] = L(s[i], e);
     return n;
   } else if (typeof s == "object" && !(s instanceof Date)) {
     if (s.toJSON && typeof s.toJSON == "function" && !t)
-      return P(s.toJSON(), e, !0);
+      return L(s.toJSON(), e, !0);
     const n = {};
     for (const i in s)
-      Object.prototype.hasOwnProperty.call(s, i) && (n[i] = P(s[i], e));
+      Object.prototype.hasOwnProperty.call(s, i) && (n[i] = L(s[i], e));
     return n;
   }
   return s;
@@ -1633,7 +1633,7 @@ const mt = Object.freeze({
   newListener: 1,
   removeListener: 1
 });
-class xe extends p {
+class we extends p {
   /**
    * `Socket` constructor.
    */
@@ -2251,7 +2251,7 @@ k.prototype.setJitter = function(s) {
 class V extends p {
   constructor(e, t) {
     var n;
-    super(), this.nsps = {}, this.subs = [], e && typeof e == "object" && (t = e, e = void 0), t = t || {}, t.path = t.path || "/socket.io", this.opts = t, I(this, t), this.reconnection(t.reconnection !== !1), this.reconnectionAttempts(t.reconnectionAttempts || 1 / 0), this.reconnectionDelay(t.reconnectionDelay || 1e3), this.reconnectionDelayMax(t.reconnectionDelayMax || 5e3), this.randomizationFactor((n = t.randomizationFactor) !== null && n !== void 0 ? n : 0.5), this.backoff = new k({
+    super(), this.nsps = {}, this.subs = [], e && typeof e == "object" && (t = e, e = void 0), t = t || {}, t.path = t.path || "/socket.io", this.opts = t, q(this, t), this.reconnection(t.reconnection !== !1), this.reconnectionAttempts(t.reconnectionAttempts || 1 / 0), this.reconnectionDelay(t.reconnectionDelay || 1e3), this.reconnectionDelayMax(t.reconnectionDelayMax || 5e3), this.randomizationFactor((n = t.randomizationFactor) !== null && n !== void 0 ? n : 0.5), this.backoff = new k({
       min: this.reconnectionDelay(),
       max: this.reconnectionDelayMax(),
       jitter: this.randomizationFactor()
@@ -2299,7 +2299,7 @@ class V extends p {
   open(e) {
     if (~this._readyState.indexOf("open"))
       return this;
-    this.engine = new we(this.uri, this.opts);
+    this.engine = new xe(this.uri, this.opts);
     const t = this.engine, n = this;
     this._readyState = "opening", this.skipReconnect = !1;
     const i = m(t, "open", function() {
@@ -2369,7 +2369,7 @@ class V extends p {
    * @private
    */
   ondecoded(e) {
-    B(() => {
+    P(() => {
       this.emitReserved("packet", e);
     }, this.setTimeoutFn);
   }
@@ -2389,7 +2389,7 @@ class V extends p {
    */
   socket(e, t) {
     let n = this.nsps[e];
-    return n ? this._autoConnect && !n.active && n.connect() : (n = new xe(this, e, t), this.nsps[e] = n), n;
+    return n ? this._autoConnect && !n.active && n.connect() : (n = new we(this, e, t), this.nsps[e] = n), n;
   }
   /**
    * Called upon a socket close.
@@ -2486,18 +2486,18 @@ class V extends p {
     this._reconnecting = !1, this.backoff.reset(), this.emitReserved("reconnect", e);
   }
 }
-const x = {};
-function L(s, e) {
+const w = {};
+function B(s, e) {
   typeof s == "object" && (e = s, s = void 0), e = e || {};
-  const t = it(s, e.path || "/socket.io"), n = t.source, i = t.id, r = t.path, o = x[i] && r in x[i].nsps, a = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
+  const t = it(s, e.path || "/socket.io"), n = t.source, i = t.id, r = t.path, o = w[i] && r in w[i].nsps, a = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
   let c;
-  return a ? c = new V(n, e) : (x[i] || (x[i] = new V(n, e)), c = x[i]), t.query && !e.query && (e.query = t.queryKey), c.socket(t.path, e);
+  return a ? c = new V(n, e) : (w[i] || (w[i] = new V(n, e)), c = w[i]), t.query && !e.query && (e.query = t.queryKey), c.socket(t.path, e);
 }
-Object.assign(L, {
+Object.assign(B, {
   Manager: V,
-  Socket: xe,
-  io: L,
-  connect: L
+  Socket: we,
+  io: B,
+  connect: B
 });
 class yt {
   constructor({ socketUrl: e, headers: t = {} }) {
@@ -2514,7 +2514,7 @@ class yt {
     return !!this.socket;
   }
   connect({ identifier: e, token: t, siteKey: n, type: i }) {
-    return this.socket || !e || !this.socketUrl ? this.socket : (this.socket = L(this.socketUrl, {
+    return this.socket || !e || !this.socketUrl ? this.socket : (this.socket = B(this.socketUrl, {
       query: { user_id: e },
       auth: { token: t, siteKey: n, type: i, ...this.headers },
       reconnection: !0,
@@ -2543,7 +2543,7 @@ class yt {
     (e = this.socket) == null || e.disconnect(), this.socket = null;
   }
 }
-const bt = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:480px;height:min(720px,calc(100% - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100% - 40px));height:calc(100% - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-expand-btn{display:none}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message a{display:block;margin-top:4px;color:inherit}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}', vt = 700, wt = 5e3, kt = {
+const bt = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:480px;height:min(720px,calc(100% - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100% - 40px));height:calc(100% - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-expand-btn{display:none}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message a{display:block;margin-top:4px;color:inherit}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}', vt = 700, xt = 5e3, kt = {
   "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
   "maximize-2": '<path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" />',
@@ -2562,7 +2562,7 @@ function ce(s) {
   }
   return null;
 }
-const xt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', _t = `
+const wt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', _t = `
   <button type="button" class="csn-bubble" part="bubble"></button>
   <section class="csn-panel" role="dialog" aria-label="CSN Assistant" hidden>
     <header class="csn-header">
@@ -2797,7 +2797,7 @@ ${t}` : t
     const i = t ? this.t.perfectWithName(t) : this.t.perfectWithoutName, r = `+39 ${this.phone}`, o = this.t.keepWritingNote;
     /service/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingService}`, note: o }) : /documents/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingDocuments}`, note: o }) : /operator/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingOperator}`, strong: r, rest: this.t.greetingOperatorRest, note: o }) : await this.botSay({ text: `${i}${this.t.greetingDefault}`, strong: r, rest: this.t.greetingDefaultRest, note: o }), this.step = "chat", this.render(), this.focus(this.composer);
     try {
-      await this.connect(), await this.socket.connected(wt);
+      await this.connect(), await this.socket.connected(xt);
     } catch {
     }
     n === this.run && this.post(this.firstMessage);
@@ -2925,7 +2925,7 @@ ${e}` : (this.firstMessage = e, this.askPhone());
       const i = document.createElement("img");
       i.src = e.avatarUrl, i.alt = "", n.appendChild(i);
     } else
-      n.innerHTML = xt;
+      n.innerHTML = wt;
     this.shadow.querySelector(".csn-header-text h2").textContent = this.t.title, this.shadow.querySelector(".csn-header-text p").textContent = this.t.subtitle;
   }
   destroy() {

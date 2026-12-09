@@ -174,7 +174,8 @@ language the same way, by passing its strings and setting `locale` to its
 code.
 
 Defaults — kept in `en` (copy this block to change only what you need;
-`it` / `bn` keep the same texts, only the suggestions are translated):
+`it` and `bn` are fully translated too — every string, not just the
+suggestions):
 
 ```js
 config: {
@@ -333,7 +334,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.0.0.js`) and long cache headers.
+with a versioned filename (`widget-2.0.1.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
