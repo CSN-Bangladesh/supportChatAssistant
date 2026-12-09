@@ -173,6 +173,26 @@ the default. `locales`, `messages` and `i18n` are accepted as aliases for
 language the same way, by passing its strings and setting `locale` to its
 code.
 
+Defaults — kept in `en` (copy this block to change only what you need;
+`it` / `bn` keep the same texts, only the suggestions are translated):
+
+```js
+config: {
+  en: {
+    title: 'CSN Assistant',
+    subtitle: 'Here 24/7 for your services',
+    helpBubble: 'Do you need help?',
+    greetingStrong: 'Welcome to CSN Assistant 👋',
+    greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
+    suggestions: [
+      'What service do I need?',
+      'What documents do I need to prepare?',
+      'I want to speak to an operator',
+    ],
+  },
+},
+```
+
 ```js
 CSNAssistant.init({
   siteKey: 'your-site',
