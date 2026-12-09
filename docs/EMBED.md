@@ -200,5 +200,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-1.0.0.js`, so a new release never
+`https://chat.csnitalia.com/widget-1.2.0.js`, so a new release never
 changes your site without you deploying it.
