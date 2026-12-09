@@ -47,8 +47,35 @@ export type AssistantLanguageConfig = Record<string, Partial<AssistantLocaleStri
 export interface AssistantTheme {
   /** Header / bubble colour. Default: '#237697'. */
   color?: string;
-  /** 'bottom-right' (default) or 'bottom-left'. */
-  position?: 'bottom-right' | 'bottom-left';
+  /**
+   * Which corner the bubble and panel sit in. Default: 'bottom-right'.
+   * 'top-right' / 'top-left' hang the widget from the top edge instead.
+   */
+  position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+  /**
+   * Distance from the top edge — only used with 'top-right' / 'top-left'.
+   * A number means pixels (80 -> '80px'), a string is a CSS length
+   * ('80px', '5rem'). Default: 24px. Ignored for bottom positions.
+   */
+  top?: number | string;
+  /**
+   * Distance from the bottom edge — only used with 'bottom-right' /
+   * 'bottom-left'. A number means pixels, a string is a CSS length.
+   * Default: 24px. Ignored for top positions.
+   */
+  bottom?: number | string;
+  /**
+   * Distance from the left edge — only used with 'bottom-left' /
+   * 'top-left'. A number means pixels, a string is a CSS length.
+   * Default: 16px. Ignored for right positions.
+   */
+  left?: number | string;
+  /**
+   * Distance from the right edge — only used with 'bottom-right' /
+   * 'top-right'. A number means pixels, a string is a CSS length.
+   * Default: 16px. Ignored for left positions.
+   */
+  right?: number | string;
   /** Header title. Default: 'CSN Assistant'. */
   title?: string;
   /** Header subtitle. Default: 'Here 24/7 for your services'. */

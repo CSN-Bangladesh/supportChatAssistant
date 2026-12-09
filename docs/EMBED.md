@@ -76,7 +76,10 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 built in), `data-config` (a JSON map of locale -> strings, e.g.
 `data-config='{"fr": {"title": "Assistant CSN"}}'`; invalid JSON is
 ignored with a warning), `data-color`,
-`data-position` (`bottom-right` / `bottom-left`), `data-title`,
+`data-position` (`bottom-right` / `bottom-left` / `top-right` / `top-left`),
+`data-top` / `data-bottom` / `data-left` / `data-right` (distance from that
+edge, e.g. `data-top="100"` for pixels or `data-top="5rem"` — `top` only
+applies to top positions, `bottom` only to bottom ones), `data-title`,
 `data-subtitle`, `data-avatar` / `data-logo` (logo image URL — aliases), `data-bubble-text`
 (floating button text), `data-suggestions` (a JSON array string),
 `data-is-suggestions-show="false"` (hide the quick-reply chips),
@@ -112,7 +115,9 @@ ignored with a warning), `data-color`,
     },
     theme: {
       color: '#237697',
-      position: 'bottom-right',
+      position: 'bottom-right', // bottom-right / bottom-left / top-right / top-left
+      top: 100, // distance from the top edge, only for top positions (number = pixels, '5rem' works too); default 24
+      bottom: 24, // distance from the bottom edge, only for bottom positions; default 24
       title: 'CSN Assistant',
       subtitle: 'Here 24/7 for your services',
       logo: '/images/logo-csn-white.png', // optional, header logo (alias: avatarUrl)
@@ -175,6 +180,8 @@ CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chip
 CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
 CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title of the greeting, live (swaps the greeting if still on it)
 CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text on the line below, live
+CSNAssistant.setTheme({ position: 'top-right', top: 100 }); // move to the top-right corner, 100px down, live
+CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 }); // bottom-left with custom offsets, live
 CSNAssistant.setConfig({ fr: { helpBubble: 'Besoin d’aide ?' } }); // merge new language strings live
 CSNAssistant.setLocale('fr'); // switch language live — greeting, suggestions and bubble text change, chat is kept
 CSNAssistant.setLocale('en'); // back to English
@@ -235,5 +242,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-1.4.0.js`, so a new release never
+`https://chat.csnitalia.com/widget-1.5.0.js`, so a new release never
 changes your site without you deploying it.

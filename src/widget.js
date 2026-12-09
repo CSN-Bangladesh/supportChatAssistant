@@ -34,6 +34,20 @@ function defaultSocketUrl(apiUrl) {
   }
 }
 
+// A position offset: a number means pixels (80 -> '80px'), a string is a
+// CSS length used as-is ('80px', '5rem'). Anything else is ignored and
+// the caller falls back to the default.
+function normaliseLength(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return `${value}px`;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^-?\d+(\.\d+)?(px|rem|em|%|vh|vw|vmin|vmax|ch|pt|cm|mm|in|pc)?$/i.test(trimmed) || trimmed === 'auto') {
+      return trimmed;
+    }
+  }
+  return null;
+}
+
 function normaliseConfig(config = {}) {
   const apiUrl = (config.apiUrl || DEFAULT_API_URL).replace(/\/$/, '');
   // The socket URL is dynamic per host project. No trailing slash, and when
@@ -66,9 +80,18 @@ function normaliseConfig(config = {}) {
     headers: { ...(config.headers || {}) },
     theme: {
       color: config.theme?.color || '#237697',
-      position: ['bottom-right', 'bottom-left'].includes(config.theme?.position)
+      position: ['bottom-right', 'bottom-left', 'top-right', 'top-left'].includes(config.theme?.position)
         ? config.theme.position
         : 'bottom-right',
+      // Distance from the screen edge for the chosen position: top-*
+      // positions use `top` (default 24px), bottom-* positions use
+      // `bottom` (default 24px); `left` / `right` the same way (16px).
+      // The offset for the other side is ignored for that position.
+      // A number means pixels, a string is a CSS length ('80px', '5rem').
+      top: normaliseLength(config.theme?.top),
+      bottom: normaliseLength(config.theme?.bottom),
+      left: normaliseLength(config.theme?.left),
+      right: normaliseLength(config.theme?.right),
       title: config.theme?.title || 'CSN Assistant',
       subtitle: config.theme?.subtitle || 'Here 24/7 for your services',
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
@@ -185,7 +208,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -239,6 +262,10 @@ function autoInitFromScriptTag() {
     theme: {
       color: data.color,
       position: data.position,
+      top: data.top,
+      bottom: data.bottom,
+      left: data.left,
+      right: data.right,
       title: data.title,
       subtitle: data.subtitle,
       avatarUrl: data.avatar || data.logo,

@@ -78,7 +78,9 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     theme: {
       logo: "/images/chat-avatar.png",
       color: "#237697",
-      position: "bottom-right",
+      position: "bottom-right", // bottom-right / bottom-left / top-right / top-left
+      top: 100, // distance from the top edge — only for top-right / top-left (a number is pixels, '5rem' works too); default 24
+      bottom: 24, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
       title: "CSN Assistant",
       subtitle: "Here 24/7 for your services",
       bubbleText: "Do you need help?", // floating button text, configurable per site
@@ -120,6 +122,20 @@ CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the chips
 CSNAssistant.setTheme({ bubbleText: 'Chat with us' });
 CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title only
 CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text only
+```
+
+### Position and offsets
+
+`theme.position` picks the corner: `bottom-right` (default), `bottom-left`,
+`top-right` or `top-left`. For the chosen corner, set how far the bubble
+and panel sit from the edge — `theme.top` for top corners, `theme.bottom`
+for bottom corners, `theme.left` / `theme.right` for the side (defaults
+24px from the top/bottom, 16px from the left/right; a number is pixels,
+a string is a CSS length). The offset for the other side is ignored.
+
+```js
+CSNAssistant.setTheme({ position: 'top-right', top: 100 }); // top-right, 100px down — live, chat is kept
+CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 });
 ```
 
 ### Customising language strings (config)
@@ -196,7 +212,11 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `config` / `locales` | `{}` | Language strings per locale, merged over the defaults — override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
-| `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
+| `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` / `top-right` / `top-left` — which corner the bubble and panel sit in |
+| `theme.top` | `24px` | Distance from the top edge, only for `top-right` / `top-left` — a number is pixels (`100`), a string is a CSS length (`'5rem'`); also live via `setTheme({ top })` |
+| `theme.bottom` | `24px` | Distance from the bottom edge, only for `bottom-right` / `bottom-left` — a number is pixels, a string is a CSS length; also live via `setTheme({ bottom })` |
+| `theme.left` | `16px` | Distance from the left edge, only for `bottom-left` / `top-left`; also live via `setTheme({ left })` |
+| `theme.right` | `16px` | Distance from the right edge, only for `bottom-right` / `top-right`; also live via `setTheme({ right })` |
 | `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Header title / subtitle, per site |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
 | `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text — configurable per site, also live via `setTheme({ bubbleText })` |
@@ -276,7 +296,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-1.4.0.js`) and long cache headers.
+with a versioned filename (`widget-1.5.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

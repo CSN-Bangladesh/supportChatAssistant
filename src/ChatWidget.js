@@ -26,6 +26,20 @@ function icon(name, size = 18) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
+// Same rule as widget.js normaliseLength: a number means pixels, a
+// string is a CSS length used as-is. Kept here so setTheme() (which
+// merges raw values, bypassing normaliseConfig) still gets clean values.
+function toLength(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return `${value}px`;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^-?\d+(\.\d+)?(px|rem|em|%|vh|vw|vmin|vmax|ch|pt|cm|mm|in|pc)?$/i.test(trimmed) || trimmed === 'auto') {
+      return trimmed;
+    }
+  }
+  return null;
+}
+
 // The assistant avatar. The original csnItalia widget used
 // /images/chatbot-icon.png; a standalone widget cannot rely on the host
 // having that file, so the bot face is an inline SVG. A host can pass
@@ -799,11 +813,25 @@ export class Widget {
 
   applyTheme() {
     const theme = this.config.theme;
-    this.host.setAttribute(
-      'data-position',
-      theme.position === 'bottom-left' ? 'bottom-left' : 'bottom-right',
-    );
+    const position = ['bottom-right', 'bottom-left', 'top-right', 'top-left'].includes(theme.position)
+      ? theme.position
+      : 'bottom-right';
+    this.host.setAttribute('data-position', position);
     this.host.style.setProperty('--csn-brand', theme.color);
+    // Position offsets — only the sides the host actually passed get a
+    // CSS variable; the rest fall back to the CSS defaults (bubble 24px
+    // from the top/bottom, 16px from the left/right; panel 20px). The
+    // variables are re-set from scratch on every call, so switching
+    // position (e.g. top-right -> bottom-right) never leaves a stale
+    // offset behind.
+    for (const side of ['top', 'bottom', 'left', 'right']) {
+      const value = toLength(theme[side]);
+      if (value) {
+        this.host.style.setProperty(`--csn-offset-${side}`, value);
+      } else {
+        this.host.style.removeProperty(`--csn-offset-${side}`);
+      }
+    }
     this.bubble.querySelector('span').textContent = theme.bubbleText || this.t.helpBubble;
     this.panel.setAttribute('aria-label', theme.title);
 

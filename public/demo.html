@@ -50,6 +50,13 @@
     <input id="welcome-message" type="text" value="I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
 
+    <h2>Try another position</h2>
+    <p>Move the bubble and panel to another corner, with a custom distance from the edge — all live, chat is kept:</p>
+    <button id="config-pos-bottom-right" type="button">Bottom-right (default)</button>
+    <button id="config-pos-top-right" type="button" class="secondary">Top-right, 100px down</button>
+    <button id="config-pos-top-left" type="button" class="secondary">Top-left, 60px down</button>
+    <button id="config-pos-bottom-left" type="button" class="secondary">Bottom-left, 5rem up</button>
+
     <h2>Try another language</h2>
     <p>Add French strings live, then switch to French — the greeting, suggestions and bubble text change, the chat is kept:</p>
     <button id="config-lang-fr" type="button">Français (fr)</button>
@@ -144,6 +151,22 @@
 
       document.getElementById('config-welcome').addEventListener('click', () => {
         CSNAssistant.setTheme({ welcomeMessage: document.getElementById('welcome-message').value });
+      });
+
+      document.getElementById('config-pos-bottom-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-right', bottom: 24, right: 16 });
+      });
+
+      document.getElementById('config-pos-top-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-right', top: 100 });
+      });
+
+      document.getElementById('config-pos-top-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-left', top: 60 });
+      });
+
+      document.getElementById('config-pos-bottom-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 });
       });
 
       document.getElementById('config-socket').addEventListener('click', () => {
