@@ -73,6 +73,13 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     locale: 'en', // en | bn | it built in, or any language you add in config
     isSuggestionsShow: true, // show the quick-reply chips (false hides them, list is kept)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
+    theme: { // visual only: logo, colour, position, offsets
+      logo: "/images/chat-avatar.png",
+      color: "#237697",
+      position: "bottom-left", // bottom-right / bottom-left / top-right / top-left
+      bottom: 30, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
+      left: 20, // distance from the left edge — only for bottom-left / top-left; default 16
+    },
     config: { // language strings — title, subtitle, bubble text, welcome message, suggestions; the rest stays default
       // English strings — pass only the keys you want to change.
       en: {
@@ -102,13 +109,6 @@ Full init — every option in one place (copy it, delete the lines you do not ne
           'Voglio parlare con un operatore',
         ],
       },
-    },
-    theme: { // visual only: logo, colour, position, offsets
-      logo: "/images/chat-avatar.png",
-      color: "#237697",
-      position: "bottom-left", // bottom-right / bottom-left / top-right / top-left
-      bottom: 30, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
-      left: 20, // distance from the left edge — only for bottom-left / top-left; default 16
     },
   });
 </script>
