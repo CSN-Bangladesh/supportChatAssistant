@@ -19,8 +19,23 @@ export interface AssistantTheme {
   logo?: string | null;
   /** Floating chat button text. Default: the locale's "Do you need help?". */
   bubbleText?: string | null;
-  /** Quick-reply chips under the greeting. Default: the locale's. */
+  /** Quick-reply chips under the greeting. Default: the locale's. An explicit empty array means no chips. */
   suggestions?: string[] | null;
+  /**
+   * Show the quick-reply chips. Default: true — set false to hide them
+   * (the list in `suggestions` is kept, so turning it back on restores them).
+   */
+  isSuggestionsShow?: boolean;
+  /** Alias for `isSuggestionsShow`. */
+  showSuggestions?: boolean;
+  /**
+   * Welcome message shown on first open. Default: the locale's
+   * "Welcome to CSN Assistant 👋 I can help you find a service…".
+   * Pass a full string to replace it.
+   */
+  welcomeMessage?: string | null;
+  /** Alias for `welcomeMessage`. */
+  greeting?: string | null;
 }
 
 export interface AssistantConfig {
@@ -65,7 +80,7 @@ export interface CSNAssistantAPI {
   setHeaders(headers: Record<string, string>): void;
   /** Switch the socket.io server live — the open chat is kept. */
   setSocketUrl(url: string): void;
-  /** Change the theme live — title, subtitle, logo, colour, bubble text, quick replies. */
+  /** Change the theme live — title, subtitle, logo, colour, bubble text, welcome message, quick replies, show/hide quick replies. */
   setTheme(theme: AssistantTheme): void;
 }
 

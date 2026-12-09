@@ -98,10 +98,32 @@ placeholder. Set the real Helpdesk URL before going live.
         position: "bottom-right",
         title: "CSN Assistant",
         subtitle: "Here 24/7 for your services",
+        bubbleText: "Do you need help?", // floating button text — dynamic per site
+        welcomeMessage: "Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.", // optional — default is this same text
+        isSuggestionsShow: true, // false hides the quick-reply chips
+        suggestions: [
+            "What service do I need?",
+            "What documents do I need to prepare?",
+            "I want to speak to an operator",
+        ],
     },
   });
 </script>
 ```
+
+Suggestions and the bubble text are fully dynamic per host project:
+pass your own `suggestions` in `init()`, change them live with
+`CSNAssistant.setTheme({ suggestions: [...] })`, or hide the chips with
+`CSNAssistant.setTheme({ isSuggestionsShow: false })` — the list is kept,
+so turning it back on restores them. An empty `suggestions: []` also
+means "no chips". The floating button text is `theme.bubbleText`
+(default: the locale's "Do you need help?"), changeable live the same way.
+
+The welcome message is dynamic the same way: pass
+`theme.welcomeMessage` in `init()` (or `CSNAssistant.setTheme({ welcomeMessage: '...' })`
+live) and that text shows instead. Without it, the default shows:
+"Welcome to CSN Assistant 👋 I can help you find a service, understand
+the requirements, or know what documents to prepare."
 
 ```js
 CSNAssistant.open();
@@ -112,6 +134,10 @@ CSNAssistant.setType('customer');
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
 CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
 CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat is kept
+CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the quick-reply chips, live
+CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chips, live
+CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
+CSNAssistant.setTheme({ welcomeMessage: 'Hello! How can I help you today?' }); // welcome message, live
 ```
 
 | Option | Default | Notes |
@@ -126,8 +152,10 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
 | `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Header title / subtitle, per site |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
-| `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text |
-| `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` |
+| `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text — dynamic per site, also live via `setTheme({ bubbleText })` |
+| `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` — dynamic per site; `[]` means none |
+| `theme.isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); also live via `setTheme({ isSuggestionsShow })` |
+| `theme.welcomeMessage` | locale's "Welcome to CSN Assistant 👋…" | Full welcome message — dynamic per site, also live via `setTheme({ welcomeMessage })` |
 | `autoOpen` | `false` | Open the panel on load |
 
 ## Develop

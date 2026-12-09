@@ -73,10 +73,13 @@ export class Widget {
     this.step = 'greet';
     this.messages = [];
     // A host can pass its own quick replies in theme.suggestions; otherwise
-    // the locale's defaults are used.
-    this.suggestions = this.config.theme.suggestions?.length
+    // the locale's defaults are used. An explicit empty array means none.
+    this.suggestions = Array.isArray(this.config.theme.suggestions)
       ? [...this.config.theme.suggestions]
       : [...this.t.suggestions];
+    // Whether the quick-reply chips show at all — dynamic per host via
+    // theme.isSuggestionsShow (default true).
+    this.showSuggestions = this.config.theme?.isSuggestionsShow !== false;
     this.typing = false;
     this.replying = false;
     this.expanded = false;
@@ -244,8 +247,9 @@ export class Widget {
       if (this.step === 'name') this.messagesEl.append(this.nameForm());
     }
 
-    // Quick-reply chips, only on the greeting step.
-    const showSuggestions = this.step === 'greet' && !this.typing && this.suggestions.length > 0;
+    // Quick-reply chips, only on the greeting step — and only when the
+    // host has not turned them off with theme.isSuggestionsShow: false.
+    const showSuggestions = this.showSuggestions && this.step === 'greet' && !this.typing && this.suggestions.length > 0;
     this.suggestionsEl.hidden = !showSuggestions;
     if (showSuggestions) {
       this.suggestionsEl.replaceChildren();
@@ -382,6 +386,13 @@ export class Widget {
 
   // ---------- conversation flow ----------
 
+  // Welcome message: the host's theme.welcomeMessage when given,
+  // otherwise the locale default ("Welcome to CSN Assistant 👋 …").
+  greetingMessage() {
+    if (this.config.theme?.welcomeMessage) return { text: this.config.theme.welcomeMessage };
+    return { strong: this.t.greetingStrong, rest: this.t.greetingRest };
+  }
+
   start() {
     this.run++;
     this.messages = [];
@@ -393,7 +404,7 @@ export class Widget {
     this.name = '';
     this.firstMessage = '';
 
-    this.botSay({ strong: this.t.greetingStrong, rest: this.t.greetingRest });
+    this.botSay(this.greetingMessage());
   }
 
   // A returning visitor, still signed in to Helpdesk: their chat so far,
@@ -412,7 +423,7 @@ export class Widget {
       if (current !== this.run) return;
 
       for (const message of messages) this.pushMessage(this.fromApi(message));
-      if (!messages.length) this.pushMessage({ from: 'bot', strong: this.t.greetingStrong, rest: this.t.greetingRest });
+      if (!messages.length) this.pushMessage({ from: 'bot', ...this.greetingMessage() });
     } catch (error) {
       if (current !== this.run) return;
 
@@ -686,16 +697,32 @@ export class Widget {
   }
 
   // Live theme change — title / subtitle / logo / colour / bubble text /
-  // quick replies — without re-creating the widget or losing the chat.
+  // quick replies / show-or-hide quick replies — without re-creating the
+  // widget or losing the chat.
   setTheme(theme = {}) {
     // `logo` is an alias for `avatarUrl` — keep them in sync so a live
     // logo change works whichever key the host used.
     const next = { ...theme };
     if (next.logo && !next.avatarUrl) next.avatarUrl = next.logo;
     if (next.avatarUrl) next.logo = next.avatarUrl;
+    // `showSuggestions` is an alias for `isSuggestionsShow`.
+    if (next.isSuggestionsShow === undefined && next.showSuggestions !== undefined) {
+      next.isSuggestionsShow = next.showSuggestions;
+    }
+    // `greeting` is an alias for `welcomeMessage`.
+    if (next.welcomeMessage === undefined && next.greeting !== undefined) {
+      next.welcomeMessage = next.greeting;
+    }
     this.config.theme = { ...this.config.theme, ...next };
     if (Array.isArray(next.suggestions)) {
       this.suggestions = [...next.suggestions];
+    }
+    if (next.isSuggestionsShow !== undefined) {
+      this.showSuggestions = next.isSuggestionsShow !== false;
+    }
+    if (next.welcomeMessage !== undefined && this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
+      // Still on the greeting: swap the shown welcome message live.
+      this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
     }
     this.applyTheme();
     this.render();

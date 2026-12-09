@@ -24,6 +24,9 @@ That is the whole config. Everything else has a default:
 | `headers` | No | `X-Site-Key` is added from `siteKey` automatically |
 | `theme` | No | teal `#237697`, title `CSN Assistant` |
 | `suggestions` | No | the locale's quick replies |
+| `isSuggestionsShow` | No | `true` — `false` hides the quick-reply chips |
+| `bubbleText` | No | the locale's "Do you need help?" — floating button text |
+| `welcomeMessage` | No | the locale's "Welcome to CSN Assistant 👋…" — full welcome message |
 
 No config file to edit, no build step on the host site. The big
 `dist/widget.js` file is the **built bundle** (widget code + socket.io
@@ -71,6 +74,8 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
 `data-position` (`bottom-right` / `bottom-left`), `data-title`,
 `data-subtitle`, `data-avatar` / `data-logo` (logo image URL — aliases), `data-bubble-text`
 (floating button text), `data-suggestions` (a JSON array string),
+`data-is-suggestions-show="false"` (hide the quick-reply chips),
+`data-welcome-message` (welcome message text),
 `data-auto-open="true"`, `data-headers` (a JSON string).
 
 ## Option B — JS init (needed for custom headers)
@@ -96,7 +101,9 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
       subtitle: 'Here 24/7 for your services',
       logo: '/images/logo-csn-white.png', // optional, header logo (alias: avatarUrl)
       bubbleText: 'Chat with us', // floating button text (default: locale's "Do you need help?")
-      suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's)
+      welcomeMessage: 'Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.', // optional — default is this same text
+      isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
+      suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's; [] = none)
     },
     onReady: () => console.log('chat ready'),
     onMessage: (msg) => console.log('message', msg),
@@ -146,6 +153,10 @@ CSNAssistant.setType('customer'); // switch chat type (restarts the chat)
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
 CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
 CSNAssistant.setTheme({ title: 'CSN Support', subtitle: 'We are here to help', color: '#2e7d32', bubbleText: 'Need help?' }); // live, chat is kept
+CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the quick-reply chips, live (list is kept)
+CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chips, live
+CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
+CSNAssistant.setTheme({ welcomeMessage: 'Hello! How can I help you today?' }); // welcome message, live (swaps the greeting if still on it)
 ```
 
 Calling `init()` again replaces the widget with the new config.

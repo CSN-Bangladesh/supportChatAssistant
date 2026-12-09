@@ -32,6 +32,20 @@
     <button id="config-customer" type="button" class="secondary">Customer (green)</button>
     <button id="config-open" type="button" class="secondary">Open the chat</button>
 
+    <h2>Try suggestions &amp; bubble text</h2>
+    <p>Custom quick replies, show/hide them, and the floating button text — all live, chat is kept:</p>
+    <button id="config-suggestions-show" type="button">Show suggestions</button>
+    <button id="config-suggestions-hide" type="button" class="secondary">Hide suggestions</button>
+    <button id="config-suggestions-custom" type="button" class="secondary">Custom suggestions</button>
+    <br />
+    <label for="bubble-text">Bubble text:</label>
+    <input id="bubble-text" type="text" value="Do you need help?" style="width: 220px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-bubble" type="button" class="secondary">Apply bubble text</button>
+    <br />
+    <label for="welcome-message">Welcome message:</label>
+    <input id="welcome-message" type="text" value="Hello! How can I help you today?" style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
+
     <h2>Try another socket URL</h2>
     <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
     <label for="socket-url">Socket URL:</label>
@@ -56,6 +70,21 @@
         type: 'affiliate',
         apiUrl: 'https://helpdesk.test/api',
         headers: { 'X-Site-Key': 'demo-site' },
+        theme: {
+          logo: '/images/chat-avatar.png',
+          color: '#237697',
+          position: 'bottom-right',
+          title: 'CSN Assistant',
+          subtitle: 'Here 24/7 for your services',
+          bubbleText: 'Do you need help?',
+          welcomeMessage: 'Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
+          isSuggestionsShow: true,
+          suggestions: [
+            'What service do I need?',
+            'What documents do I need to prepare?',
+            'I want to speak to an operator',
+          ],
+        },
       });
 
       document.getElementById('config-affiliate').addEventListener('click', () => {
@@ -79,6 +108,29 @@
       });
 
       document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
+
+      document.getElementById('config-suggestions-show').addEventListener('click', () => {
+        CSNAssistant.setTheme({ isSuggestionsShow: true });
+      });
+
+      document.getElementById('config-suggestions-hide').addEventListener('click', () => {
+        CSNAssistant.setTheme({ isSuggestionsShow: false });
+      });
+
+      document.getElementById('config-suggestions-custom').addEventListener('click', () => {
+        CSNAssistant.setTheme({
+          isSuggestionsShow: true,
+          suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'],
+        });
+      });
+
+      document.getElementById('config-bubble').addEventListener('click', () => {
+        CSNAssistant.setTheme({ bubbleText: document.getElementById('bubble-text').value });
+      });
+
+      document.getElementById('config-welcome').addEventListener('click', () => {
+        CSNAssistant.setTheme({ welcomeMessage: document.getElementById('welcome-message').value });
+      });
 
       document.getElementById('config-socket').addEventListener('click', () => {
         CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
