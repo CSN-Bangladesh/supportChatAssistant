@@ -386,11 +386,19 @@ export class Widget {
 
   // ---------- conversation flow ----------
 
-  // Welcome message: the host's theme.welcomeMessage when given,
-  // otherwise the locale default ("Welcome to CSN Assistant 👋 …").
+  // Welcome message, in two parts: the title is shown bold, the message
+  // as normal text after it — exactly like the original default
+  // ("Welcome to CSN Assistant 👋" bold, then "I can help you…" below it).
+  // Either part can be replaced per host; an unset part keeps its default.
+  // The line break below the title is built in — a host never needs to
+  // put `\n` in the title (or at the start of the message) to get it.
   greetingMessage() {
-    if (this.config.theme?.welcomeMessage) return { text: this.config.theme.welcomeMessage };
-    return { strong: this.t.greetingStrong, rest: this.t.greetingRest };
+    const title = this.config.theme?.welcomeMessageTitle ?? this.t.greetingStrong;
+    const body = (this.config.theme?.welcomeMessage ?? this.t.greetingRest).replace(/^\s+/, '');
+    return {
+      strong: title,
+      rest: title && body ? `\n${body}` : body,
+    };
   }
 
   start() {
@@ -709,9 +717,17 @@ export class Widget {
     if (next.isSuggestionsShow === undefined && next.showSuggestions !== undefined) {
       next.isSuggestionsShow = next.showSuggestions;
     }
-    // `greeting` is an alias for `welcomeMessage`.
+    // `greeting` is an alias for `welcomeMessage` (the normal text).
     if (next.welcomeMessage === undefined && next.greeting !== undefined) {
       next.welcomeMessage = next.greeting;
+    }
+    // `welcomeTitle` / `greetingStrong` are aliases for
+    // `welcomeMessageTitle` (the bold title).
+    if (next.welcomeMessageTitle === undefined && next.welcomeTitle !== undefined) {
+      next.welcomeMessageTitle = next.welcomeTitle;
+    }
+    if (next.welcomeMessageTitle === undefined && next.greetingStrong !== undefined) {
+      next.welcomeMessageTitle = next.greetingStrong;
     }
     this.config.theme = { ...this.config.theme, ...next };
     if (Array.isArray(next.suggestions)) {
@@ -720,7 +736,7 @@ export class Widget {
     if (next.isSuggestionsShow !== undefined) {
       this.showSuggestions = next.isSuggestionsShow !== false;
     }
-    if (next.welcomeMessage !== undefined && this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
+    if ((next.welcomeMessage !== undefined || next.welcomeMessageTitle !== undefined) && this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
       // Still on the greeting: swap the shown welcome message live.
       this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
     }
