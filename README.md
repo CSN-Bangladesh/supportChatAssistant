@@ -54,7 +54,7 @@ builds `dist/` for you).
 - **Shadow DOM.** The panel and the floating bubble render inside a shadow
   root, so host CSS/JS can never break the widget and the widget's CSS can
   never leak out.
-- **Same design as csnItalia, same-to-same:** teal `#237697` header,
+- **Same design as csnItalia, identical:** teal `#237697` header,
   "CSN Assistant" + "Here 24/7 for your services", cream user bubbles
   (`#fbf1de`), light-blue bot bubbles (`#e5f7ff`), typing dots, expand
   (480px → 880px on desktop), full-screen on mobile.
@@ -92,9 +92,46 @@ placeholder. Set the real Helpdesk URL before going live.
     socketUrl: 'https://helpdesk.example.com',
     locale: 'en', // en | bn | it
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
-    theme: { color: '#237697', position: 'bottom-right' },
+    theme: {
+      logo: "/images/chat-avatar.png",
+      color: "#237697",
+      position: "bottom-right",
+      title: "CSN Assistant",
+      subtitle: "Here 24/7 for your services",
+      bubbleText: "Do you need help?", // floating button text, configurable per site
+      welcomeMessage: "Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.", // optional, this is also the default
+      isSuggestionsShow: true, // set to false to hide the quick-reply chips
+      suggestions: [
+        "What service do I need?",
+        "What documents do I need to prepare?",
+        "I want to speak to an operator",
+      ],
+    },
   });
 </script>
+```
+
+### Customising suggestions, bubble text and the welcome message
+
+All three are configurable per host project, in `init()` and live with
+`setTheme()` — the open chat is kept.
+
+- **Suggestions** — pass your own list in `theme.suggestions`. Hide the
+  chips with `theme.isSuggestionsShow: false`; the list is kept, so
+  setting it back to `true` restores them. An empty list
+  (`suggestions: []`) also means no chips.
+- **Bubble text** — `theme.bubbleText` sets the text on the floating
+  button. The default is the locale's "Do you need help?".
+- **Welcome message** — `theme.welcomeMessage` replaces the full greeting
+  shown when the chat first opens. If it is not set, the default is
+  shown: "Welcome to CSN Assistant 👋 I can help you find a service,
+  understand the requirements, or know what documents to prepare."
+
+```js
+CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] });
+CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the chips
+CSNAssistant.setTheme({ bubbleText: 'Chat with us' });
+CSNAssistant.setTheme({ welcomeMessage: 'Hello! How can I help you today?' });
 ```
 
 ```js
@@ -120,8 +157,10 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
 | `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Header title / subtitle, per site |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
-| `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text |
-| `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` |
+| `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text — configurable per site, also live via `setTheme({ bubbleText })` |
+| `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` — configurable per site; `[]` means none |
+| `theme.isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); also live via `setTheme({ isSuggestionsShow })` |
+| `theme.welcomeMessage` | locale's "Welcome to CSN Assistant 👋…" | Full welcome message — configurable per site, also live via `setTheme({ welcomeMessage })` |
 | `autoOpen` | `false` | Open the panel on load |
 
 ## Develop
@@ -154,8 +193,10 @@ docs/PLAN.md       # the full project plan
 ## Deploy
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-1.0.0.js`) and long cache headers.
-`dist/` is git-ignored — the build is reproducible from source.
+with a versioned filename (`widget-1.2.0.js`) and long cache headers.
+`dist/` is committed to the repository on purpose: the package is
+installed from GitHub, and its build tool (Vite) is a devDependency, so a
+consumer's `npm install` cannot build it.
 
 ## Security notes
 

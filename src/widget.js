@@ -61,8 +61,16 @@ function normaliseConfig(config = {}) {
       // "Do you need help?" when not given.
       bubbleText: config.theme?.bubbleText || null,
       // Quick-reply chips under the greeting — defaults to the locale's
-      // suggestions when not given (or not an array).
+      // suggestions when not given (or not an array). An empty array is
+      // honoured: it means "no suggestions", not "use the defaults".
       suggestions: Array.isArray(config.theme?.suggestions) ? config.theme.suggestions : null,
+      // Show / hide the quick-reply chips — dynamic per host project.
+      // Default true. `showSuggestions` is accepted as an alias.
+      isSuggestionsShow: config.theme?.isSuggestionsShow ?? config.theme?.showSuggestions ?? true,
+      // Welcome message — dynamic per host project. Default: the locale's
+      // "Welcome to CSN Assistant 👋 I can help you find a service…".
+      // `greeting` is accepted as an alias. Pass a full string to replace it.
+      welcomeMessage: config.theme?.welcomeMessage || config.theme?.greeting || null,
     },
     autoOpen: Boolean(config.autoOpen),
     onReady: config.onReady || null,
@@ -146,7 +154,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessage', 'greeting', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -170,6 +178,13 @@ function autoInitFromScriptTag() {
     }
   }
 
+  // data-is-suggestions-show="false" hides the chips; anything else (or
+  // absent) leaves them on. `data-show-suggestions` is an alias.
+  const isSuggestionsShowRaw = data.isSuggestionsShow ?? data.showSuggestions;
+  const isSuggestionsShow = isSuggestionsShowRaw === undefined
+    ? undefined
+    : isSuggestionsShowRaw !== 'false';
+
   CSNAssistant.init({
     siteKey: data.siteKey,
     type: data.type,
@@ -186,6 +201,8 @@ function autoInitFromScriptTag() {
       logo: data.logo || data.avatar,
       bubbleText: data.bubbleText,
       suggestions,
+      isSuggestionsShow,
+      welcomeMessage: data.welcomeMessage || data.greeting || undefined,
     },
     autoOpen: data.autoOpen === 'true',
   });
