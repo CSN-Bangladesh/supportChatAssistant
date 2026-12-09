@@ -1,6 +1,6 @@
 import { HelpdeskApi } from './api.js';
 import { readToken, writeToken } from './auth.js';
-import { stringsFor } from './i18n.js';
+import { stringsFor, mergeStrings } from './i18n.js';
 import { ChatSocket } from './socket.js';
 import cssText from './styles.css?inline';
 
@@ -64,7 +64,12 @@ const SHELL_HTML = `
 export class Widget {
   constructor(config) {
     this.config = config;
-    this.t = stringsFor(config.locale);
+    // Merged language strings: built-in defaults + the host's `config`
+    // overrides (normaliseConfig builds this map). A locale the host
+    // added (e.g. 'fr') is just another key in it.
+    this.strings = config.strings || mergeStrings({});
+    this.customStrings = { ...(config.customStrings || {}) };
+    this.t = stringsFor(config.locale, this.strings);
     this.api = new HelpdeskApi(config);
     this.socket = new ChatSocket(config);
     this.token = readToken(config.siteKey, config.type);
@@ -74,7 +79,10 @@ export class Widget {
     this.messages = [];
     // A host can pass its own quick replies in theme.suggestions; otherwise
     // the locale's defaults are used. An explicit empty array means none.
-    this.suggestions = Array.isArray(this.config.theme.suggestions)
+    // Remember whether the chips came from the host, so a live language
+    // switch only refreshes them from the new locale when it did not.
+    this.hasCustomSuggestions = Array.isArray(this.config.theme.suggestions);
+    this.suggestions = this.hasCustomSuggestions
       ? [...this.config.theme.suggestions]
       : [...this.t.suggestions];
     // Whether the quick-reply chips show at all — dynamic per host via
@@ -732,6 +740,12 @@ export class Widget {
     this.config.theme = { ...this.config.theme, ...next };
     if (Array.isArray(next.suggestions)) {
       this.suggestions = [...next.suggestions];
+      this.hasCustomSuggestions = true;
+    } else if (next.suggestions === null) {
+      // Back to the locale's quick replies (e.g. after a live language
+      // switch cleared the host's own list).
+      this.hasCustomSuggestions = false;
+      this.suggestions = [...this.t.suggestions];
     }
     if (next.isSuggestionsShow !== undefined) {
       this.showSuggestions = next.isSuggestionsShow !== false;
@@ -742,6 +756,45 @@ export class Widget {
     }
     this.applyTheme();
     this.render();
+  }
+
+  // Switch language live — the open chat is kept. Strings, bubble text,
+  // quick replies (unless the host passed its own theme.suggestions) and
+  // the greeting swap to the new locale, exactly like setTheme() swaps
+  // the greeting when it is still the only message shown.
+  setLocale(locale) {
+    const next = locale && this.strings[locale] ? locale : 'en';
+    if (next === this.config.locale) return;
+    this.applyLocale(next);
+  }
+
+  applyLocale(locale) {
+    this.config.locale = locale;
+    this.t = stringsFor(locale, this.strings);
+    if (!this.hasCustomSuggestions) {
+      this.suggestions = [...this.t.suggestions];
+    }
+    if (this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
+      // Still on the greeting: swap the shown welcome message live.
+      this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
+    }
+    this.applyTheme();
+    this.render();
+  }
+
+  // Merge new language strings live — same merge as init: each locale's
+  // new keys go over its current strings, anything not passed is kept.
+  // If the current locale got new strings, it is re-applied right away.
+  setConfig(custom) {
+    if (!custom || typeof custom !== 'object') return;
+    let touchedCurrent = false;
+    for (const [locale, strings] of Object.entries(custom)) {
+      if (!strings || typeof strings !== 'object') continue;
+      this.customStrings[locale] = { ...(this.customStrings[locale] || {}), ...strings };
+      if (locale === this.config.locale) touchedCurrent = true;
+    }
+    this.strings = mergeStrings(this.customStrings);
+    if (touchedCurrent) this.applyLocale(this.config.locale);
   }
 
   applyTheme() {

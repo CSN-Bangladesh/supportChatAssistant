@@ -139,6 +139,59 @@ CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title only
 CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text only
 ```
 
+### Customising language strings (config)
+
+The widget's texts — title, greeting, suggestions, phone/name prompts,
+placeholders, errors — are configurable per host project, in `init()` and
+live with `setConfig()` / `setLocale()`. Pass `config` as a map of locale
+code to strings; each locale's keys are merged over its built-in defaults
+(or English, for a brand-new language), so anything you do not pass keeps
+the default. `locales`, `messages` and `i18n` are accepted as aliases for
+`config`. The built-in languages are `en`, `bn` and `it` — add any other
+language the same way, by passing its strings and setting `locale` to its
+code.
+
+```js
+CSNAssistant.init({
+  siteKey: 'your-site',
+  apiUrl: 'https://helpdesk.example.com/api',
+  locale: 'fr',
+  config: {
+    // Override one English string — the rest of `en` stays as it is.
+    en: { greetingStrong: 'Hello, welcome! 👋' },
+    // A whole new language: only the keys you pass are custom, the rest
+    // fall back to the English defaults.
+    fr: {
+      title: 'Assistant CSN',
+      subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
+      helpBubble: 'Besoin d’aide ?',
+      greetingStrong: 'Bienvenue chez CSN Assistant 👋',
+      greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+      suggestions: [
+        'De quel service ai-je besoin ?',
+        'Quels documents dois-je préparer ?',
+        'Je veux parler à un opérateur',
+      ],
+      composerPlaceholder: 'Commencer la conversation…',
+    },
+  },
+});
+```
+
+Live, without re-creating the widget or losing the chat:
+
+```js
+CSNAssistant.setConfig({ fr: { helpBubble: 'Besoin d’aide ?' } }); // merge new strings in
+CSNAssistant.setLocale('fr'); // switch language live — greeting, suggestions and bubble text change
+CSNAssistant.setLocale('en'); // back to English
+```
+
+A script tag can do the same with `data-locale` and a JSON `data-config`
+attribute: `data-config='{"fr": {"title": "Assistant CSN"}}'` (invalid
+JSON is ignored with a warning). Note the greeting and suggestions follow
+the locale unless the host passed its own `theme.welcomeMessageTitle` /
+`theme.welcomeMessage` / `theme.suggestions` — those always win.
+
 ```js
 CSNAssistant.open();
 CSNAssistant.close();
@@ -156,7 +209,8 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `type` | `'affiliate'` | Passed to sign-up / messages / send-message |
 | `apiUrl` | `https://helpdesk.test/api` | Helpdesk REST base |
 | `socketUrl` | origin of `apiUrl` | socket.io server — dynamic per host project: pass it in `init()`, as `data-socket-url`, or change it live with `CSNAssistant.setSocketUrl(url)` |
-| `locale` | `'en'` | `en` / `bn` / `it` — suggestions and prompts |
+| `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
+| `config` / `locales` | `{}` | Language strings per locale, merged over the defaults — override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` |
@@ -199,7 +253,7 @@ docs/PLAN.md       # the full project plan
 ## Deploy
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-1.3.1.js`) and long cache headers.
+with a versioned filename (`widget-1.4.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

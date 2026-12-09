@@ -50,6 +50,11 @@
     <input id="welcome-message" type="text" value="I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
 
+    <h2>Try another language</h2>
+    <p>Add French strings live, then switch to French — the greeting, suggestions and bubble text change, the chat is kept:</p>
+    <button id="config-lang-fr" type="button">Français (fr)</button>
+    <button id="config-lang-en" type="button" class="secondary">English (en)</button>
+
     <h2>Try another socket URL</h2>
     <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
     <label for="socket-url">Socket URL:</label>
@@ -143,6 +148,32 @@
 
       document.getElementById('config-socket').addEventListener('click', () => {
         CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
+      });
+
+      document.getElementById('config-lang-fr').addEventListener('click', () => {
+        // Clear the demo's own theme overrides first, so the French
+        // strings show (theme values always win over the locale).
+        CSNAssistant.setTheme({ bubbleText: null, welcomeMessageTitle: null, welcomeMessage: null, suggestions: null });
+        CSNAssistant.setConfig({
+          fr: {
+            title: 'Assistant CSN',
+            subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
+            helpBubble: 'Besoin d’aide ?',
+            greetingStrong: 'Bienvenue chez CSN Assistant 👋',
+            greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+            suggestions: [
+              'De quel service ai-je besoin ?',
+              'Quels documents dois-je préparer ?',
+              'Je veux parler à un opérateur',
+            ],
+            composerPlaceholder: 'Commencer la conversation…',
+          },
+        });
+        CSNAssistant.setLocale('fr');
+      });
+
+      document.getElementById('config-lang-en').addEventListener('click', () => {
+        CSNAssistant.setLocale('en');
       });
     </script>
   </body>

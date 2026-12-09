@@ -20,7 +20,8 @@ That is the whole config. Everything else has a default:
 | `apiUrl` | Yes — your Helpdesk URL | `https://helpdesk.test/api` (placeholder) |
 | `socketUrl` | No | origin of `apiUrl` |
 | `type` | No | `'affiliate'` |
-| `locale` | No | `'en'` |
+| `locale` | No | `'en'` — `en` / `bn` / `it` built in, or any locale added via `config` |
+| `config` | No | `{}` — language strings per locale, merged over the defaults |
 | `headers` | No | `X-Site-Key` is added from `siteKey` automatically |
 | `theme` | No | teal `#237697`, title `CSN Assistant` |
 | `suggestions` | No | the locale's quick replies |
@@ -71,7 +72,10 @@ for a plain `<script>` tag), `dist/widget.esm.js` (ESM) and `dist/widget.cjs`
 ```
 
 Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
-`data-socket-url`, `data-locale` (`en` / `bn` / `it`), `data-color`,
+`data-socket-url`, `data-locale` (any locale code — `en` / `bn` / `it` are
+built in), `data-config` (a JSON map of locale -> strings, e.g.
+`data-config='{"fr": {"title": "Assistant CSN"}}'`; invalid JSON is
+ignored with a warning), `data-color`,
 `data-position` (`bottom-right` / `bottom-left`), `data-title`,
 `data-subtitle`, `data-avatar` / `data-logo` (logo image URL — aliases), `data-bubble-text`
 (floating button text), `data-suggestions` (a JSON array string),
@@ -90,7 +94,17 @@ Supported `data-*` attributes: `data-site-key`, `data-type`, `data-api-url`,
     type: 'affiliate',                  // chat type: affiliate | customer | support | ...
     apiUrl: 'https://helpdesk.example.com/api',
     socketUrl: 'https://helpdesk.example.com',
-    locale: 'en',                       // en | bn | it
+    locale: 'en',                       // en | bn | it built in, or any locale added via `config`
+    config: {                            // language strings, merged over the defaults
+      en: { greetingStrong: 'Hello, welcome! 👋' }, // override one string, the rest stays
+      fr: {                              // a new language — unpassed keys fall back to English
+        title: 'Assistant CSN',
+        helpBubble: 'Besoin d’aide ?',
+        greetingStrong: 'Bienvenue chez CSN Assistant 👋',
+        greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+        suggestions: ['De quel service ai-je besoin ?', 'Quels documents dois-je préparer ?', 'Je veux parler à un opérateur'],
+      },
+    },
     headers: {                          // sent on every REST call + socket auth
       'X-Site-Key': 'your-site',
       'Authorization': 'Bearer <token>', // only if your site already has one
@@ -161,7 +175,24 @@ CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chip
 CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
 CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title of the greeting, live (swaps the greeting if still on it)
 CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text on the line below, live
+CSNAssistant.setConfig({ fr: { helpBubble: 'Besoin d’aide ?' } }); // merge new language strings live
+CSNAssistant.setLocale('fr'); // switch language live — greeting, suggestions and bubble text change, chat is kept
+CSNAssistant.setLocale('en'); // back to English
 ```
+
+## Customising language strings (config)
+
+All texts — title, greeting, suggestions, phone/name prompts, placeholders,
+errors — are configurable per host project. Pass `config` in `init()` as a
+map of locale code to strings; each locale's keys are merged over its
+built-in defaults (or English, for a brand-new language), so anything you
+do not pass keeps the default. `locales`, `messages` and `i18n` are
+accepted as aliases. The built-in languages are `en`, `bn` and `it` — add
+any other language the same way, by passing its strings and setting
+`locale` to its code. A script tag can do the same with `data-locale` and
+a JSON `data-config` attribute. The greeting and suggestions follow the
+locale unless the host passed its own `theme.welcomeMessageTitle` /
+`theme.welcomeMessage` / `theme.suggestions` — those always win.
 
 Calling `init()` again replaces the widget with the new config.
 
@@ -204,5 +235,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-1.3.1.js`, so a new release never
+`https://chat.csnitalia.com/widget-1.4.0.js`, so a new release never
 changes your site without you deploying it.

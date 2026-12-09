@@ -4,6 +4,46 @@
 
 export type ChatType = string;
 
+/** All user-facing strings for one language — same keys as the built-in en / bn / it. */
+export interface AssistantLocaleStrings {
+  title?: string;
+  subtitle?: string;
+  helpBubble?: string;
+  greetingStrong?: string;
+  greetingRest?: string;
+  suggestions?: string[];
+  askPhoneText?: string;
+  askPhoneStrong?: string;
+  askPhoneRest?: string;
+  phonePlaceholder?: string;
+  phoneAriaLabel?: string;
+  phonePrivacy?: string;
+  phoneLandlineError?: string;
+  phoneInvalidError?: string;
+  phoneContinue?: string;
+  askNameText?: string;
+  askNameNote?: string;
+  namePlaceholder?: string;
+  nameSkip?: string;
+  composerPlaceholder?: string;
+  composerLockedPlaceholder?: string;
+  loadFailed?: string;
+  genericError?: string;
+  keepWritingNote?: string;
+  greetingService?: string;
+  greetingDocuments?: string;
+  greetingOperator?: string;
+  greetingOperatorRest?: string;
+  greetingDefault?: string;
+  greetingDefaultRest?: string;
+  perfectWithName?: (name: string) => string;
+  perfectWithoutName?: string;
+  skipForNow?: string;
+}
+
+/** Map of locale code -> that language's strings. */
+export type AssistantLanguageConfig = Record<string, Partial<AssistantLocaleStrings>>;
+
 export interface AssistantTheme {
   /** Header / bubble colour. Default: '#237697'. */
   color?: string;
@@ -60,8 +100,23 @@ export interface AssistantConfig {
    * of `apiUrl`. Can also be changed live with `setSocketUrl()`.
    */
   socketUrl?: string;
-  /** 'en' (default) | 'bn' | 'it'. */
-  locale?: 'en' | 'bn' | 'it';
+  /** Language code — 'en' (default) | 'bn' | 'it', or any locale added via `config`. */
+  locale?: string;
+  /**
+   * Custom language strings, per locale. Each locale's keys are merged
+   * over its built-in defaults (or English, for a brand-new language) —
+   * anything not passed keeps the default. Add a whole new language by
+   * passing its strings and setting `locale` to its code, e.g.
+   * `config: { fr: { title: 'Assistant CSN', … } }` + `locale: 'fr'`.
+   * `locales`, `messages` and `i18n` are aliases for this.
+   */
+  config?: AssistantLanguageConfig;
+  /** Alias for `config`. */
+  locales?: AssistantLanguageConfig;
+  /** Alias for `config`. */
+  messages?: AssistantLanguageConfig;
+  /** Alias for `config`. */
+  i18n?: AssistantLanguageConfig;
   /** Custom headers — sent on every REST call and as socket `auth`. */
   headers?: Record<string, string>;
   theme?: AssistantTheme;
@@ -92,6 +147,10 @@ export interface CSNAssistantAPI {
   setSocketUrl(url: string): void;
   /** Change the theme live — title, subtitle, logo, colour, bubble text, welcome message, quick replies, show/hide quick replies. */
   setTheme(theme: AssistantTheme): void;
+  /** Switch language live — strings, bubble text, quick replies and the greeting change; the open chat is kept. Falls back to 'en' for an unknown locale. */
+  setLocale(locale: string): void;
+  /** Merge new language strings live — same merge as `config` in init(); if the current locale is included, it is re-applied right away. */
+  setConfig(config: AssistantLanguageConfig): void;
 }
 
 declare const CSNAssistant: CSNAssistantAPI;

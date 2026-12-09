@@ -1,4 +1,5 @@
 import { Widget } from './ChatWidget.js';
+import { mergeStrings } from './i18n.js';
 
 // CSN Assistant — standalone embeddable chat widget.
 //
@@ -39,12 +40,29 @@ function normaliseConfig(config = {}) {
   // the host does not pass one, the origin of apiUrl is used.
   const socketUrl = (config.socketUrl || defaultSocketUrl(apiUrl) || '').replace(/\/$/, '');
 
+  // Language strings are dynamic per host project: `config` is the primary
+  // key, `locales` / `messages` / `i18n` are aliases. A locale's custom
+  // strings are merged over that locale's built-in defaults (or English,
+  // for a brand-new language) — anything not passed keeps the default.
+  const customStrings = {
+    ...(config.messages || {}),
+    ...(config.i18n || {}),
+    ...(config.locales || {}),
+    ...(config.config || {}),
+  };
+  const strings = mergeStrings(customStrings);
+  // Any locale string is accepted — 'en' / 'bn' / 'it' are just the
+  // built-in ones. An unknown locale falls back to English at lookup time.
+  const locale = typeof config.locale === 'string' && config.locale ? config.locale : 'en';
+
   return {
     siteKey: config.siteKey || 'default',
     type: config.type || 'affiliate',
     apiUrl,
     socketUrl: socketUrl || undefined,
-    locale: ['en', 'bn', 'it'].includes(config.locale) ? config.locale : 'en',
+    locale,
+    strings,
+    customStrings,
     headers: { ...(config.headers || {}) },
     theme: {
       color: config.theme?.color || '#237697',
@@ -148,6 +166,14 @@ const CSNAssistant = {
   setTheme(theme) {
     instance?.setTheme(theme);
   },
+
+  setLocale(locale) {
+    instance?.setLocale(locale);
+  },
+
+  setConfig(config) {
+    instance?.setConfig(config);
+  },
 };
 
 // Auto-init: only when the <script> tag itself carries configuration. A
@@ -159,7 +185,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -170,6 +196,18 @@ function autoInitFromScriptTag() {
       headers = JSON.parse(data.headers);
     } catch {
       console.warn('[CSN Assistant] data-headers is not valid JSON — ignoring it.');
+    }
+  }
+
+  // data-config is a JSON map of locale -> strings, e.g.
+  // data-config='{"fr": {"title": "Assistant CSN", "helpBubble": "Besoin d’aide ?"}}'
+  let customConfig = {};
+  if (data.config) {
+    try {
+      const parsed = JSON.parse(data.config);
+      if (parsed && typeof parsed === 'object') customConfig = parsed;
+    } catch {
+      console.warn('[CSN Assistant] data-config is not valid JSON — ignoring it.');
     }
   }
 
@@ -196,6 +234,7 @@ function autoInitFromScriptTag() {
     apiUrl: data.apiUrl,
     socketUrl: data.socketUrl,
     locale: data.locale,
+    config: customConfig,
     headers,
     theme: {
       color: data.color,

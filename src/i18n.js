@@ -123,6 +123,25 @@ export const STRINGS = {
   },
 };
 
-export function stringsFor(locale) {
-  return STRINGS[locale] || STRINGS.en;
+export function stringsFor(locale, stringsMap) {
+  const map = stringsMap || STRINGS;
+  return map[locale] || map.en || STRINGS.en;
+}
+
+// Merge host-provided language strings over the built-in defaults.
+// `custom` is a map of locale -> partial strings, e.g.
+//   { en: { greetingStrong: 'Hello!' }, fr: { title: 'Assistant CSN', ... } }
+// For each locale, start from that locale's built-in strings if it exists,
+// otherwise from the English defaults, then shallow-merge the host's keys
+// over it — anything the host does not pass keeps the default. A brand-new
+// language (fr, es, ar, …) works the same way, with English as its base.
+// Function values (e.g. perfectWithName) pass through untouched.
+export function mergeStrings(custom) {
+  const merged = { ...STRINGS };
+  if (!custom || typeof custom !== 'object') return merged;
+  for (const [locale, strings] of Object.entries(custom)) {
+    if (!strings || typeof strings !== 'object') continue;
+    merged[locale] = { ...(STRINGS[locale] || STRINGS.en), ...strings };
+  }
+  return merged;
 }
