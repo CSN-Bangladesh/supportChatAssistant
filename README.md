@@ -73,14 +73,30 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     locale: 'en', // en | bn | it built in, or any language you add in config
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
     config: { // language strings — override one, or add a whole new language; the rest stays default
-      fr: { title: 'Assistant CSN', greetingStrong: 'Bienvenue chez CSN Assistant 👋' },
+      // Override one English string — the rest of `en` stays as it is.
+      en: { greetingStrong: 'Hello, welcome! 👋' },
+      // A whole new language: only the keys you pass are custom, the rest
+      // fall back to the English defaults.
+      fr: {
+        title: 'Assistant CSN',
+        subtitle: 'Ici 24h/24 et 7j/7 pour vos services',
+        helpBubble: 'Besoin d’aide ?',
+        greetingStrong: 'Bienvenue chez CSN Assistant 👋',
+        greetingRest: 'Je peux vous aider à trouver un service, comprendre les démarches ou savoir quels documents préparer.',
+        suggestions: [
+          'De quel service ai-je besoin ?',
+          'Quels documents dois-je préparer ?',
+          'Je veux parler à un opérateur',
+        ],
+        composerPlaceholder: 'Commencer la conversation…',
+      },
     },
     theme: {
       logo: "/images/chat-avatar.png",
       color: "#237697",
-      position: "bottom-right", // bottom-right / bottom-left / top-right / top-left
-      top: 100, // distance from the top edge — only for top-right / top-left (a number is pixels, '5rem' works too); default 24
-      bottom: 24, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
+      position: "bottom-left", // bottom-right / bottom-left / top-right / top-left
+      bottom: 30, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
+      left: 20, // distance from the left edge — only for bottom-left / top-left; default 16
       title: "CSN Assistant",
       subtitle: "Here 24/7 for your services",
       bubbleText: "Do you need help?", // floating button text, configurable per site
