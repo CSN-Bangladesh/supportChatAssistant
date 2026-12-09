@@ -14,6 +14,7 @@ Full embed guide: [`docs/EMBED.md`](docs/EMBED.md). Full project plan:
 
 ## Install — use it in any project
 
+
 The widget is published as the npm package **`csn-assistant`**. Pick one:
 
 ```bash
@@ -45,42 +46,21 @@ No bundler? Use the script tag above, or a CDN once published:
 new version: `npm login` once, then `npm publish` (the `prepare` script
 builds `dist/` for you).
 
-## What it is
-
-- **Vanilla JS + Vite (IIFE library build).** One self-contained
-  `dist/widget.js` — the CSS is inlined, so a host loads a single file.
-  `dist/widget.css` is also emitted for hosts that prefer a separate
-  stylesheet.
-- **Shadow DOM.** The panel and the floating bubble render inside a shadow
-  root, so host CSS/JS can never break the widget and the widget's CSS can
-  never leak out.
-- **Same design as csnItalia, identical:** teal `#237697` header,
-  "CSN Assistant" + "Here 24/7 for your services", cream user bubbles
-  (`#fbf1de`), light-blue bot bubbles (`#e5f7ff`), typing dots, expand
-  (480px → 880px on desktop), full-screen on mobile.
-- **Same flow as the original:** greeting → first message → Italian
-  mobile (`+39`, starts with `3`) → name (optional, skippable) → Helpdesk
-  sign-up → chat, with live replies over socket.io.
-
-## Backend — Helpdesk, not the mock
-
-The widget talks to the **Helpdesk API** (REST + socket.io):
-
-- `POST /v1/chat-app/<type>/sign-up` — phone sign-up, returns access token
-- `GET /v1/chat-app/messages?type=<type>` — history + socket identifier
-- `POST /v1/chat-app/send-message` — send a message
-- socket.io `clientMessageReceived` — live replies, typing indicators
-
-It does **not** use csnItalia's local mock `POST /chat/message`
-(`ChatController.php`) — that endpoint only returns canned keyword replies
-and was never wired to the live widget. See `docs/PLAN.md` §5 for the
-small Helpdesk changes still needed (`type` generic, `siteKey` accepted,
-CORS allowlist).
-
-The default `apiUrl` is `https://helpdesk.test/api` — the original local
-placeholder. Set the real Helpdesk URL before going live.
-
 ## Use it
+
+**At a glance — 3 steps, nothing else to do:**
+
+1. **Install** — `npm install github:CSN-Bangladesh/supportChatAssistant` (or the one-line script tag below).
+2. **Init** — call `CSNAssistant.init()` with your `siteKey` + `apiUrl` (the only two required values).
+3. **Done** — the bubble appears bottom-right; everything else (language, theme, suggestions) already has a default, change only what you need.
+
+Simplest embed — one line, no JavaScript at all:
+
+```html
+<script src="https://chat.csnitalia.com/widget.js" data-site-key="your-site" data-api-url="https://helpdesk.example.com/api" defer></script>
+```
+
+Full init — every option in one place (copy it, delete the lines you do not need):
 
 ```html
 <script src="https://chat.csnitalia.com/widget.js"></script>
@@ -90,8 +70,11 @@ placeholder. Set the real Helpdesk URL before going live.
     type: 'affiliate', // custom type per site: affiliate | customer | support | ...
     apiUrl: 'https://helpdesk.example.com/api',
     socketUrl: 'https://helpdesk.example.com',
-    locale: 'en', // en | bn | it
+    locale: 'en', // en | bn | it built in, or any language you add in config
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
+    config: { // language strings — override one, or add a whole new language; the rest stays default
+      fr: { title: 'Assistant CSN', greetingStrong: 'Bienvenue chez CSN Assistant 👋' },
+    },
     theme: {
       logo: "/images/chat-avatar.png",
       color: "#237697",
@@ -223,7 +206,45 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.welcomeMessage` | locale's "I can help you find a service…" | Normal text on the line below the bold title — configurable per site, also live via `setTheme({ welcomeMessage })` |
 | `autoOpen` | `false` | Open the panel on load |
 
+## What it is
+
+
+- **Vanilla JS + Vite (IIFE library build).** One self-contained
+  `dist/widget.js` — the CSS is inlined, so a host loads a single file.
+  `dist/widget.css` is also emitted for hosts that prefer a separate
+  stylesheet.
+- **Shadow DOM.** The panel and the floating bubble render inside a shadow
+  root, so host CSS/JS can never break the widget and the widget's CSS can
+  never leak out.
+- **Same design as csnItalia, identical:** teal `#237697` header,
+  "CSN Assistant" + "Here 24/7 for your services", cream user bubbles
+  (`#fbf1de`), light-blue bot bubbles (`#e5f7ff`), typing dots, expand
+  (480px → 880px on desktop), full-screen on mobile.
+- **Same flow as the original:** greeting → first message → Italian
+  mobile (`+39`, starts with `3`) → name (optional, skippable) → Helpdesk
+  sign-up → chat, with live replies over socket.io.
+
+## Backend — Helpdesk, not the mock
+
+
+The widget talks to the **Helpdesk API** (REST + socket.io):
+
+- `POST /v1/chat-app/<type>/sign-up` — phone sign-up, returns access token
+- `GET /v1/chat-app/messages?type=<type>` — history + socket identifier
+- `POST /v1/chat-app/send-message` — send a message
+- socket.io `clientMessageReceived` — live replies, typing indicators
+
+It does **not** use csnItalia's local mock `POST /chat/message`
+(`ChatController.php`) — that endpoint only returns canned keyword replies
+and was never wired to the live widget. See `docs/PLAN.md` §5 for the
+small Helpdesk changes still needed (`type` generic, `siteKey` accepted,
+CORS allowlist).
+
+The default `apiUrl` is `https://helpdesk.test/api` — the original local
+placeholder. Set the real Helpdesk URL before going live.
+
 ## Develop
+
 
 ```bash
 npm install
@@ -234,6 +255,7 @@ npm run preview  # serves dist/ — open http://localhost:4173/demo.html
 `npm run dev` serves the source through Vite for development.
 
 ## Project layout
+
 
 ```
 src/
@@ -252,6 +274,7 @@ docs/PLAN.md       # the full project plan
 
 ## Deploy
 
+
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
 with a versioned filename (`widget-1.4.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
@@ -259,6 +282,7 @@ installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
 
 ## Security notes
+
 
 - `siteKey` is a public identifier, not a secret — never put secrets in
   the embed code.
