@@ -42,8 +42,12 @@
     <input id="bubble-text" type="text" value="Do you need help?" style="width: 220px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-bubble" type="button" class="secondary">Apply bubble text</button>
     <br />
+    <label for="welcome-title">Welcome title (bold):</label>
+    <input id="welcome-title" type="text" value="Welcome to CSN Assistant" style="width: 220px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-welcome-title" type="button" class="secondary">Apply title</button>
+    <br />
     <label for="welcome-message">Welcome message:</label>
-    <input id="welcome-message" type="text" value="Hello! How can I help you today?" style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <input id="welcome-message" type="text" value="👋 I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
 
     <h2>Try another socket URL</h2>
@@ -77,7 +81,8 @@
           title: 'CSN Assistant',
           subtitle: 'Here 24/7 for your services',
           bubbleText: 'Do you need help?',
-          welcomeMessage: 'Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
+          welcomeMessageTitle: 'Welcome to CSN Assistant',
+          welcomeMessage: '👋\nI can help you find a service, understand the requirements, or know what documents to prepare.',
           isSuggestionsShow: true,
           suggestions: [
             'What service do I need?',
@@ -126,6 +131,10 @@
 
       document.getElementById('config-bubble').addEventListener('click', () => {
         CSNAssistant.setTheme({ bubbleText: document.getElementById('bubble-text').value });
+      });
+
+      document.getElementById('config-welcome-title').addEventListener('click', () => {
+        CSNAssistant.setTheme({ welcomeMessageTitle: document.getElementById('welcome-title').value });
       });
 
       document.getElementById('config-welcome').addEventListener('click', () => {

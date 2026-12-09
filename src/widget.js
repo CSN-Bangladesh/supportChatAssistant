@@ -67,10 +67,14 @@ function normaliseConfig(config = {}) {
       // Show / hide the quick-reply chips — dynamic per host project.
       // Default true. `showSuggestions` is accepted as an alias.
       isSuggestionsShow: config.theme?.isSuggestionsShow ?? config.theme?.showSuggestions ?? true,
-      // Welcome message — dynamic per host project. Default: the locale's
-      // "Welcome to CSN Assistant 👋 I can help you find a service…".
-      // `greeting` is accepted as an alias. Pass a full string to replace it.
-      welcomeMessage: config.theme?.welcomeMessage || config.theme?.greeting || null,
+      // Welcome message — dynamic per host project, in two parts:
+      // `welcomeMessageTitle` is shown bold, `welcomeMessage` is shown
+      // as normal text after it. Defaults: title "Welcome to CSN
+      // Assistant", message "👋 I can help you find a service…".
+      // `welcomeTitle` / `greetingStrong` are aliases for the title,
+      // `greeting` is an alias for the message.
+      welcomeMessageTitle: config.theme?.welcomeMessageTitle ?? config.theme?.welcomeTitle ?? config.theme?.greetingStrong ?? null,
+      welcomeMessage: config.theme?.welcomeMessage ?? config.theme?.greeting ?? null,
     },
     autoOpen: Boolean(config.autoOpen),
     onReady: config.onReady || null,
@@ -154,7 +158,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessage', 'greeting', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'color', 'position', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -202,6 +206,7 @@ function autoInitFromScriptTag() {
       bubbleText: data.bubbleText,
       suggestions,
       isSuggestionsShow,
+      welcomeMessageTitle: data.welcomeMessageTitle || data.welcomeTitle || data.greetingStrong || undefined,
       welcomeMessage: data.welcomeMessage || data.greeting || undefined,
     },
     autoOpen: data.autoOpen === 'true',

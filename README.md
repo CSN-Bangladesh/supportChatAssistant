@@ -99,7 +99,8 @@ placeholder. Set the real Helpdesk URL before going live.
       title: "CSN Assistant",
       subtitle: "Here 24/7 for your services",
       bubbleText: "Do you need help?", // floating button text, configurable per site
-      welcomeMessage: "Welcome to CSN Assistant 👋\nI can help you find a service, understand the requirements, or know what documents to prepare.", // optional, this is also the default
+      welcomeMessageTitle: "Welcome to CSN Assistant", // bold title of the greeting
+      welcomeMessage: "👋\nI can help you find a service, understand the requirements, or know what documents to prepare.", // normal text after the bold title
       isSuggestionsShow: true, // set to false to hide the quick-reply chips
       suggestions: [
         "What service do I need?",
@@ -122,16 +123,19 @@ All three are configurable per host project, in `init()` and live with
   (`suggestions: []`) also means no chips.
 - **Bubble text** — `theme.bubbleText` sets the text on the floating
   button. The default is the locale's "Do you need help?".
-- **Welcome message** — `theme.welcomeMessage` replaces the full greeting
-  shown when the chat first opens. If it is not set, the default is
-  shown: "Welcome to CSN Assistant 👋 I can help you find a service,
-  understand the requirements, or know what documents to prepare."
+- **Welcome message** — two parts: `theme.welcomeMessageTitle` is the
+  bold title ("Welcome to CSN Assistant" by default) and
+  `theme.welcomeMessage` is the normal text after it ("👋 I can help you
+  find a service, understand the requirements, or know what documents to
+  prepare." by default). Change either part on its own; an unset part
+  keeps its default.
 
 ```js
 CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] });
 CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the chips
 CSNAssistant.setTheme({ bubbleText: 'Chat with us' });
-CSNAssistant.setTheme({ welcomeMessage: 'Hello! How can I help you today?' });
+CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title only
+CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text only
 ```
 
 ```js
@@ -160,7 +164,8 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text — configurable per site, also live via `setTheme({ bubbleText })` |
 | `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` — configurable per site; `[]` means none |
 | `theme.isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); also live via `setTheme({ isSuggestionsShow })` |
-| `theme.welcomeMessage` | locale's "Welcome to CSN Assistant 👋…" | Full welcome message — configurable per site, also live via `setTheme({ welcomeMessage })` |
+| `theme.welcomeMessageTitle` | "Welcome to CSN Assistant" | Bold title of the greeting — configurable per site, also live via `setTheme({ welcomeMessageTitle })` |
+| `theme.welcomeMessage` | locale's "👋 I can help you find a service…" | Normal text after the bold title — configurable per site, also live via `setTheme({ welcomeMessage })` |
 | `autoOpen` | `false` | Open the panel on load |
 
 ## Develop
@@ -193,7 +198,7 @@ docs/PLAN.md       # the full project plan
 ## Deploy
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-1.2.0.js`) and long cache headers.
+with a versioned filename (`widget-1.3.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
