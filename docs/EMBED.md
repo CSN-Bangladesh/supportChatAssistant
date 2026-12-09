@@ -23,12 +23,8 @@ That is the whole config. Everything else has a default:
 | `locale` | No | `'en'` — `en` / `bn` / `it` built in, or any locale added via `config` |
 | `config` | No | `{}` — language strings per locale, merged over the defaults |
 | `headers` | No | `X-Site-Key` is added from `siteKey` automatically |
-| `theme` | No | teal `#237697`, title `CSN Assistant` |
-| `suggestions` | No | the locale's quick replies |
+| `theme` | No | teal `#237697`, logo, position, offsets |
 | `isSuggestionsShow` | No | `true` — `false` hides the quick-reply chips |
-| `bubbleText` | No | the locale's "Do you need help?" — floating button text |
-| `welcomeMessageTitle` | No | "Welcome to CSN Assistant 👋" — bold title of the greeting |
-| `welcomeMessage` | No | the locale's "I can help you find a service…" — normal text on the line below the bold title |
 
 No config file to edit, no build step on the host site. The big
 `dist/widget.js` file is the **built bundle** (widget code + socket.io
@@ -79,12 +75,9 @@ ignored with a warning), `data-color`,
 `data-position` (`bottom-right` / `bottom-left` / `top-right` / `top-left`),
 `data-top` / `data-bottom` / `data-left` / `data-right` (distance from that
 edge, e.g. `data-top="100"` for pixels or `data-top="5rem"` — `top` only
-applies to top positions, `bottom` only to bottom ones), `data-title`,
-`data-subtitle`, `data-avatar` / `data-logo` (logo image URL — aliases), `data-bubble-text`
-(floating button text), `data-suggestions` (a JSON array string),
+applies to top positions, `bottom` only to bottom ones),
+`data-avatar` / `data-logo` (logo image URL — aliases),
 `data-is-suggestions-show="false"` (hide the quick-reply chips),
-`data-welcome-message-title` (bold title of the greeting),
-`data-welcome-message` (normal text after the bold title),
 `data-auto-open="true"`, `data-headers` (a JSON string).
 
 ## Option B — JS init (needed for custom headers)
@@ -113,19 +106,13 @@ applies to top positions, `bottom` only to bottom ones), `data-title`,
       'Authorization': 'Bearer <token>', // only if your site already has one
       'X-Project-Id': '123',
     },
-    theme: {
+    isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
+    theme: { // visual only: colour, position, offsets, logo
       color: '#237697',
       position: 'bottom-right', // bottom-right / bottom-left / top-right / top-left
       top: 100, // distance from the top edge, only for top positions (number = pixels, '5rem' works too); default 24
       bottom: 24, // distance from the bottom edge, only for bottom positions; default 24
-      title: 'CSN Assistant',
-      subtitle: 'Here 24/7 for your services',
       logo: '/images/logo-csn-white.png', // optional, header logo (alias: avatarUrl)
-      bubbleText: 'Chat with us', // floating button text (default: locale's "Do you need help?")
-      welcomeMessageTitle: 'Welcome to CSN Assistant 👋', // bold title of the greeting
-      welcomeMessage: 'I can help you find a service, understand the requirements, or know what documents to prepare.', // normal text on the line below, no \n needed
-      isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
-      suggestions: ['Tax return?', 'What documents do I need?'], // quick-reply chips (default: locale's; [] = none)
     },
     onReady: () => console.log('chat ready'),
     onMessage: (msg) => console.log('message', msg),
@@ -174,12 +161,12 @@ CSNAssistant.destroy();           // remove the widget from the page
 CSNAssistant.setType('customer'); // switch chat type (restarts the chat)
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
 CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
-CSNAssistant.setTheme({ title: 'CSN Support', subtitle: 'We are here to help', color: '#2e7d32', bubbleText: 'Need help?' }); // live, chat is kept
-CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the quick-reply chips, live (list is kept)
-CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] }); // custom chips, live
-CSNAssistant.setTheme({ bubbleText: 'Chat with us' }); // floating button text, live
-CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title of the greeting, live (swaps the greeting if still on it)
-CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text on the line below, live
+CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
+CSNAssistant.setShowSuggestions(false); // hide the quick-reply chips, live (list is kept)
+CSNAssistant.setConfig({ en: { suggestions: ['Tax return?', 'ISEE?'] } }); // custom chips, live
+CSNAssistant.setConfig({ en: { helpBubble: 'Chat with us' } }); // floating button text, live
+CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title of the greeting, live (swaps the greeting if still on it)
+CSNAssistant.setConfig({ en: { greetingRest: 'How can I help you today?' } }); // normal text on the line below, live
 CSNAssistant.setTheme({ position: 'top-right', top: 100 }); // move to the top-right corner, 100px down, live
 CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 }); // bottom-left with custom offsets, live
 CSNAssistant.setConfig({ it: { helpBubble: 'Hai bisogno di aiuto?' } }); // merge new language strings live
@@ -197,9 +184,9 @@ do not pass keeps the default. `locales`, `messages` and `i18n` are
 accepted as aliases. The built-in languages are `en`, `bn` and `it` — add
 any other language the same way, by passing its strings and setting
 `locale` to its code. A script tag can do the same with `data-locale` and
-a JSON `data-config` attribute. The greeting and suggestions follow the
-locale unless the host passed its own `theme.welcomeMessageTitle` /
-`theme.welcomeMessage` / `theme.suggestions` — those always win.
+a JSON `data-config` attribute. Title, subtitle, bubble text, welcome
+message and suggestions all come from these language strings — there is
+no second copy in `theme`.
 
 Calling `init()` again replaces the widget with the new config.
 
@@ -242,5 +229,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-1.5.0.js`, so a new release never
+`https://chat.csnitalia.com/widget-2.0.0.js`, so a new release never
 changes your site without you deploying it.

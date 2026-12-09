@@ -76,43 +76,14 @@ export interface AssistantTheme {
    * Default: 16px. Ignored for left positions.
    */
   right?: number | string;
-  /** Header title. Default: 'CSN Assistant'. */
-  title?: string;
-  /** Header subtitle. Default: 'Here 24/7 for your services'. */
-  subtitle?: string;
   /** Header logo — custom avatar image URL. Default: inline bot SVG. */
   avatarUrl?: string | null;
   /** Alias for `avatarUrl` — header logo image URL. Pass either one. */
   logo?: string | null;
-  /** Floating chat button text. Default: the locale's "Do you need help?". */
-  bubbleText?: string | null;
-  /** Quick-reply chips under the greeting. Default: the locale's. An explicit empty array means no chips. */
-  suggestions?: string[] | null;
-  /**
-   * Show the quick-reply chips. Default: true — set false to hide them
-   * (the list in `suggestions` is kept, so turning it back on restores them).
-   */
-  isSuggestionsShow?: boolean;
-  /** Alias for `isSuggestionsShow`. */
-  showSuggestions?: boolean;
-  /**
-   * Welcome message title, shown in bold. Default: the locale's
-   * "Welcome to CSN Assistant 👋". Set it to change only the bold title.
-   * No `\n` needed — the message below it always starts on a new line.
-   */
-  welcomeMessageTitle?: string | null;
-  /** Alias for `welcomeMessageTitle`. */
-  welcomeTitle?: string | null;
-  /** Alias for `welcomeMessageTitle`. */
-  greetingStrong?: string | null;
-  /**
-   * Welcome message text, shown in normal text on the line below the
-   * bold title. Default: the locale's "I can help you find a service,
-   * understand the requirements, or know what documents to prepare."
-   */
-  welcomeMessage?: string | null;
-  /** Alias for `welcomeMessage`. */
-  greeting?: string | null;
+  // NOTE: title, subtitle, bubble text, welcome message and suggestions
+  // are NOT theme fields. They are language strings, set per locale in
+  // `config` (see AssistantLocaleStrings) and changed live with
+  // `setConfig()` / `setLocale()`. Theme is visual only.
 }
 
 export interface AssistantConfig {
@@ -144,6 +115,14 @@ export interface AssistantConfig {
   messages?: AssistantLanguageConfig;
   /** Alias for `config`. */
   i18n?: AssistantLanguageConfig;
+  /**
+   * Show the quick-reply chips. Default: true — set false to hide them
+   * (the list in the locale's `suggestions` is kept, so turning it back
+   * on restores them). Live via `setShowSuggestions()`.
+   */
+  isSuggestionsShow?: boolean;
+  /** Alias for `isSuggestionsShow`. */
+  showSuggestions?: boolean;
   /** Custom headers — sent on every REST call and as socket `auth`. */
   headers?: Record<string, string>;
   theme?: AssistantTheme;
@@ -172,8 +151,10 @@ export interface CSNAssistantAPI {
   setHeaders(headers: Record<string, string>): void;
   /** Switch the socket.io server live — the open chat is kept. */
   setSocketUrl(url: string): void;
-  /** Change the theme live — title, subtitle, logo, colour, bubble text, welcome message, quick replies, show/hide quick replies. */
+  /** Change the theme live — logo, colour, position, offsets. The open chat is kept. */
   setTheme(theme: AssistantTheme): void;
+  /** Show / hide the quick-reply chips live — the list is kept. */
+  setShowSuggestions(value: boolean): void;
   /** Switch language live — strings, bubble text, quick replies and the greeting change; the open chat is kept. Falls back to 'en' for an unknown locale. */
   setLocale(locale: string): void;
   /** Merge new language strings live — same merge as `config` in init(); if the current locale is included, it is re-applied right away. */

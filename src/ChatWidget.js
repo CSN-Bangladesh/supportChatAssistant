@@ -91,17 +91,12 @@ export class Widget {
     // greet → phone → name → chat
     this.step = 'greet';
     this.messages = [];
-    // A host can pass its own quick replies in theme.suggestions; otherwise
-    // the locale's defaults are used. An explicit empty array means none.
-    // Remember whether the chips came from the host, so a live language
-    // switch only refreshes them from the new locale when it did not.
-    this.hasCustomSuggestions = Array.isArray(this.config.theme.suggestions);
-    this.suggestions = this.hasCustomSuggestions
-      ? [...this.config.theme.suggestions]
-      : [...this.t.suggestions];
-    // Whether the quick-reply chips show at all — dynamic per host via
-    // theme.isSuggestionsShow (default true).
-    this.showSuggestions = this.config.theme?.isSuggestionsShow !== false;
+    // Quick replies always come from the locale's strings — there is no
+    // second source. A language switch refreshes them from the new locale.
+    this.suggestions = [...this.t.suggestions];
+    // Whether the quick-reply chips show at all — a top-level flag
+    // (config.isSuggestionsShow, default true), not a language string.
+    this.showSuggestions = this.config.isSuggestionsShow !== false;
     this.typing = false;
     this.replying = false;
     this.expanded = false;
@@ -143,9 +138,9 @@ export class Widget {
 
     this.panel = this.shadow.querySelector('.csn-panel');
 
-    // Header title / subtitle / logo / colour / bubble text — everything the
-    // host can customise through theme, applied in one place so setTheme()
-    // can re-apply it live.
+    // Header (title / subtitle / bubble text come from the locale's
+    // strings; logo / colour / position come from theme), applied in one
+    // place so setTheme() / setLocale() can re-apply it live.
     this.applyTheme();
 
     this.expandBtn = this.shadow.querySelector('.csn-expand-btn');
@@ -270,7 +265,7 @@ export class Widget {
     }
 
     // Quick-reply chips, only on the greeting step — and only when the
-    // host has not turned them off with theme.isSuggestionsShow: false.
+    // host has not turned them off with isSuggestionsShow: false.
     const showSuggestions = this.showSuggestions && this.step === 'greet' && !this.typing && this.suggestions.length > 0;
     this.suggestionsEl.hidden = !showSuggestions;
     if (showSuggestions) {
@@ -408,15 +403,16 @@ export class Widget {
 
   // ---------- conversation flow ----------
 
-  // Welcome message, in two parts: the title is shown bold, the message
-  // as normal text after it — exactly like the original default
+  // Welcome message, in two parts from the locale's strings only: the
+  // title (greetingStrong) is shown bold, the message (greetingRest) as
+  // normal text after it — exactly like the original default
   // ("Welcome to CSN Assistant 👋" bold, then "I can help you…" below it).
-  // Either part can be replaced per host; an unset part keeps its default.
+  // A host changes either part through `config`, per locale.
   // The line break below the title is built in — a host never needs to
   // put `\n` in the title (or at the start of the message) to get it.
   greetingMessage() {
-    const title = this.config.theme?.welcomeMessageTitle ?? this.t.greetingStrong;
-    const body = (this.config.theme?.welcomeMessage ?? this.t.greetingRest).replace(/^\s+/, '');
+    const title = this.t.greetingStrong;
+    const body = this.t.greetingRest.replace(/^\s+/, '');
     return {
       strong: title,
       rest: title && body ? `\n${body}` : body,
@@ -726,56 +722,39 @@ export class Widget {
     if (this.socketIdentifier) this.listen(this.socketIdentifier);
   }
 
-  // Live theme change — title / subtitle / logo / colour / bubble text /
-  // quick replies / show-or-hide quick replies — without re-creating the
-  // widget or losing the chat.
+  // Live theme change — visual only: colour, position, offsets, logo —
+  // without re-creating the widget or losing the chat. Title, subtitle,
+  // bubble text, welcome message and suggestions are language strings,
+  // not theme: change them with setConfig() / setLocale(). Any of those
+  // fields passed here are ignored silently (no crash).
   setTheme(theme = {}) {
+    const next = {};
+    // Only visual keys are kept; everything else is dropped.
+    for (const key of ['color', 'position', 'top', 'bottom', 'left', 'right', 'logo', 'avatarUrl']) {
+      if (theme[key] !== undefined) next[key] = theme[key];
+    }
+    for (const side of ['top', 'bottom', 'left', 'right']) {
+      if (next[side] !== undefined) next[side] = toLength(next[side]);
+    }
     // `logo` is an alias for `avatarUrl` — keep them in sync so a live
     // logo change works whichever key the host used.
-    const next = { ...theme };
     if (next.logo && !next.avatarUrl) next.avatarUrl = next.logo;
     if (next.avatarUrl) next.logo = next.avatarUrl;
-    // `showSuggestions` is an alias for `isSuggestionsShow`.
-    if (next.isSuggestionsShow === undefined && next.showSuggestions !== undefined) {
-      next.isSuggestionsShow = next.showSuggestions;
-    }
-    // `greeting` is an alias for `welcomeMessage` (the normal text).
-    if (next.welcomeMessage === undefined && next.greeting !== undefined) {
-      next.welcomeMessage = next.greeting;
-    }
-    // `welcomeTitle` / `greetingStrong` are aliases for
-    // `welcomeMessageTitle` (the bold title).
-    if (next.welcomeMessageTitle === undefined && next.welcomeTitle !== undefined) {
-      next.welcomeMessageTitle = next.welcomeTitle;
-    }
-    if (next.welcomeMessageTitle === undefined && next.greetingStrong !== undefined) {
-      next.welcomeMessageTitle = next.greetingStrong;
-    }
     this.config.theme = { ...this.config.theme, ...next };
-    if (Array.isArray(next.suggestions)) {
-      this.suggestions = [...next.suggestions];
-      this.hasCustomSuggestions = true;
-    } else if (next.suggestions === null) {
-      // Back to the locale's quick replies (e.g. after a live language
-      // switch cleared the host's own list).
-      this.hasCustomSuggestions = false;
-      this.suggestions = [...this.t.suggestions];
-    }
-    if (next.isSuggestionsShow !== undefined) {
-      this.showSuggestions = next.isSuggestionsShow !== false;
-    }
-    if ((next.welcomeMessage !== undefined || next.welcomeMessageTitle !== undefined) && this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
-      // Still on the greeting: swap the shown welcome message live.
-      this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
-    }
     this.applyTheme();
     this.render();
   }
 
+  // Show / hide the quick-reply chips live — the list is kept, so turning
+  // them back on restores them. The open chat is kept.
+  setShowSuggestions(value) {
+    this.showSuggestions = value !== false;
+    this.render();
+  }
+
   // Switch language live — the open chat is kept. Strings, bubble text,
-  // quick replies (unless the host passed its own theme.suggestions) and
-  // the greeting swap to the new locale, exactly like setTheme() swaps
-  // the greeting when it is still the only message shown.
+  // quick replies and the greeting swap to the new locale (the greeting
+  // swaps when it is still the only message shown).
   setLocale(locale) {
     const next = locale && this.strings[locale] ? locale : 'en';
     if (next === this.config.locale) return;
@@ -785,9 +764,7 @@ export class Widget {
   applyLocale(locale) {
     this.config.locale = locale;
     this.t = stringsFor(locale, this.strings);
-    if (!this.hasCustomSuggestions) {
-      this.suggestions = [...this.t.suggestions];
-    }
+    this.suggestions = [...this.t.suggestions];
     if (this.step === 'greet' && this.messages.length === 1 && this.messages[0].from === 'bot') {
       // Still on the greeting: swap the shown welcome message live.
       this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
@@ -832,8 +809,8 @@ export class Widget {
         this.host.style.removeProperty(`--csn-offset-${side}`);
       }
     }
-    this.bubble.querySelector('span').textContent = theme.bubbleText || this.t.helpBubble;
-    this.panel.setAttribute('aria-label', theme.title);
+    this.bubble.querySelector('span').textContent = this.t.helpBubble;
+    this.panel.setAttribute('aria-label', this.t.title);
 
     const avatar = this.shadow.querySelector('.csn-avatar');
     avatar.replaceChildren();
@@ -846,8 +823,8 @@ export class Widget {
       avatar.innerHTML = BOT_AVATAR_SVG;
     }
 
-    this.shadow.querySelector('.csn-header-text h2').textContent = theme.title;
-    this.shadow.querySelector('.csn-header-text p').textContent = theme.subtitle;
+    this.shadow.querySelector('.csn-header-text h2').textContent = this.t.title;
+    this.shadow.querySelector('.csn-header-text p').textContent = this.t.subtitle;
   }
 
   destroy() {

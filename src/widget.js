@@ -68,6 +68,9 @@ function normaliseConfig(config = {}) {
   // Any locale string is accepted — 'en' / 'bn' / 'it' are just the
   // built-in ones. An unknown locale falls back to English at lookup time.
   const locale = typeof config.locale === 'string' && config.locale ? config.locale : 'en';
+  // Show / hide the quick-reply chips — a top-level flag, not a language
+  // string, so it lives here (default true). `showSuggestions` is an alias.
+  const isSuggestionsShow = config.isSuggestionsShow ?? config.showSuggestions ?? true;
 
   return {
     siteKey: config.siteKey || 'default',
@@ -77,6 +80,7 @@ function normaliseConfig(config = {}) {
     locale,
     strings,
     customStrings,
+    isSuggestionsShow,
     headers: { ...(config.headers || {}) },
     theme: {
       color: config.theme?.color || '#237697',
@@ -92,31 +96,14 @@ function normaliseConfig(config = {}) {
       bottom: normaliseLength(config.theme?.bottom),
       left: normaliseLength(config.theme?.left),
       right: normaliseLength(config.theme?.right),
-      title: config.theme?.title || 'CSN Assistant',
-      subtitle: config.theme?.subtitle || 'Here 24/7 for your services',
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
       // the same header image — pass either one, the other follows.
       logo: config.theme?.logo || config.theme?.avatarUrl || null,
       avatarUrl: config.theme?.avatarUrl || config.theme?.logo || null,
-      // Floating "chat menu" button text — defaults to the locale's
-      // "Do you need help?" when not given.
-      bubbleText: config.theme?.bubbleText || null,
-      // Quick-reply chips under the greeting — defaults to the locale's
-      // suggestions when not given (or not an array). An empty array is
-      // honoured: it means "no suggestions", not "use the defaults".
-      suggestions: Array.isArray(config.theme?.suggestions) ? config.theme.suggestions : null,
-      // Show / hide the quick-reply chips — dynamic per host project.
-      // Default true. `showSuggestions` is accepted as an alias.
-      isSuggestionsShow: config.theme?.isSuggestionsShow ?? config.theme?.showSuggestions ?? true,
-      // Welcome message — dynamic per host project, in two parts:
-      // `welcomeMessageTitle` is shown bold, `welcomeMessage` is shown
-      // as normal text on the line below it. Defaults: title "Welcome to
-      // CSN Assistant 👋", message "I can help you find a service…".
-      // The line break below the title is built in — no `\n` needed in
-      // either value. `welcomeTitle` / `greetingStrong` are aliases for
-      // the title, `greeting` is an alias for the message.
-      welcomeMessageTitle: config.theme?.welcomeMessageTitle ?? config.theme?.welcomeTitle ?? config.theme?.greetingStrong ?? null,
-      welcomeMessage: config.theme?.welcomeMessage ?? config.theme?.greeting ?? null,
+      // NOTE: title, subtitle, bubble text, welcome message and
+      // suggestions are NOT theme fields. They are language strings and
+      // come only from `config` (per locale) — see src/i18n.js. Theme is
+      // visual only: colour, position, offsets, logo.
     },
     autoOpen: Boolean(config.autoOpen),
     onReady: config.onReady || null,
@@ -190,6 +177,10 @@ const CSNAssistant = {
     instance?.setTheme(theme);
   },
 
+  setShowSuggestions(value) {
+    instance?.setShowSuggestions(value);
+  },
+
   setLocale(locale) {
     instance?.setLocale(locale);
   },
@@ -208,7 +199,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'title', 'subtitle', 'avatar', 'logo', 'bubbleText', 'suggestions', 'isSuggestionsShow', 'showSuggestions', 'welcomeMessageTitle', 'welcomeTitle', 'greetingStrong', 'welcomeMessage', 'greeting', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'avatar', 'logo', 'isSuggestionsShow', 'showSuggestions', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -223,7 +214,7 @@ function autoInitFromScriptTag() {
   }
 
   // data-config is a JSON map of locale -> strings, e.g.
-  // data-config='{"fr": {"title": "Assistant CSN", "helpBubble": "Besoin d’aide ?"}}'
+  // data-config='{"it": {"helpBubble": "Hai bisogno di aiuto?"}}'
   let customConfig = {};
   if (data.config) {
     try {
@@ -231,16 +222,6 @@ function autoInitFromScriptTag() {
       if (parsed && typeof parsed === 'object') customConfig = parsed;
     } catch {
       console.warn('[CSN Assistant] data-config is not valid JSON — ignoring it.');
-    }
-  }
-
-  let suggestions = null;
-  if (data.suggestions) {
-    try {
-      const parsed = JSON.parse(data.suggestions);
-      if (Array.isArray(parsed)) suggestions = parsed;
-    } catch {
-      console.warn('[CSN Assistant] data-suggestions is not valid JSON — ignoring it.');
     }
   }
 
@@ -258,6 +239,7 @@ function autoInitFromScriptTag() {
     socketUrl: data.socketUrl,
     locale: data.locale,
     config: customConfig,
+    isSuggestionsShow,
     headers,
     theme: {
       color: data.color,
@@ -266,15 +248,8 @@ function autoInitFromScriptTag() {
       bottom: data.bottom,
       left: data.left,
       right: data.right,
-      title: data.title,
-      subtitle: data.subtitle,
       avatarUrl: data.avatar || data.logo,
       logo: data.logo || data.avatar,
-      bubbleText: data.bubbleText,
-      suggestions,
-      isSuggestionsShow,
-      welcomeMessageTitle: data.welcomeMessageTitle || data.welcomeTitle || data.greetingStrong || undefined,
-      welcomeMessage: data.welcomeMessage || data.greeting || undefined,
     },
     autoOpen: data.autoOpen === 'true',
   });

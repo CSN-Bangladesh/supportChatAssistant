@@ -71,14 +71,25 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     apiUrl: 'https://helpdesk.example.com/api',
     socketUrl: 'https://helpdesk.example.com',
     locale: 'en', // en | bn | it built in, or any language you add in config
+    isSuggestionsShow: true, // show the quick-reply chips (false hides them, list is kept)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
-    config: { // language strings — override one, or add a whole new language; the rest stays default
-      // Override one English string — the rest of `en` stays as it is.
-      en: { greetingStrong: 'Hello, welcome! 👋' },
-      // A whole new language: only the keys you pass are custom, the rest
-      // fall back to the English defaults.
+    config: { // language strings — title, subtitle, bubble text, welcome message, suggestions; the rest stays default
+      // English strings — pass only the keys you want to change.
+      en: {
+        title: 'CSN Assistant',
+        subtitle: 'Here 24/7 for your services',
+        helpBubble: 'Do you need help?',
+        greetingStrong: 'Hello, welcome! 👋',
+        greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
+        suggestions: [
+          'What service do I need?',
+          'What documents do I need to prepare?',
+          'I want to speak to an operator',
+        ],
+      },
       // Italian strings — `it` is built in; pass only the keys you want to change,
-      // anything you do not pass keeps the default.
+      // anything you do not pass keeps the default. Any other language works
+      // the same way: pass its strings and set `locale` to its code.
       it: {
         title: 'CSN Assistant',
         subtitle: 'Here 24/7 for your services',
@@ -92,53 +103,48 @@ Full init — every option in one place (copy it, delete the lines you do not ne
         ],
       },
     },
-    theme: {
+    theme: { // visual only: logo, colour, position, offsets
       logo: "/images/chat-avatar.png",
       color: "#237697",
       position: "bottom-left", // bottom-right / bottom-left / top-right / top-left
       bottom: 30, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
       left: 20, // distance from the left edge — only for bottom-left / top-left; default 16
-      title: "CSN Assistant",
-      subtitle: "Here 24/7 for your services",
-      bubbleText: "Do you need help?", // floating button text, configurable per site
-      welcomeMessageTitle: "Welcome to CSN Assistant 👋", // bold title of the greeting
-      welcomeMessage: "I can help you find a service, understand the requirements, or know what documents to prepare.", // normal text on the line below the bold title, no \n needed
-      isSuggestionsShow: true, // set to false to hide the quick-reply chips
-      suggestions: [
-        "What service do I need?",
-        "What documents do I need to prepare?",
-        "I want to speak to an operator",
-      ],
     },
   });
 </script>
 ```
 
-### Customising suggestions, bubble text and the welcome message
+### Suggestions, bubble text and the welcome message
 
-All three are configurable per host project, in `init()` and live with
-`setTheme()` — the open chat is kept.
+These are language strings, not theme — they come only from `config`
+(per locale), so the same text never lives in two places. Change them
+in `init()` or live with `setConfig()` / `setLocale()` — the open chat
+is kept.
 
-- **Suggestions** — pass your own list in `theme.suggestions`. Hide the
-  chips with `theme.isSuggestionsShow: false`; the list is kept, so
-  setting it back to `true` restores them. An empty list
-  (`suggestions: []`) also means no chips.
-- **Bubble text** — `theme.bubbleText` sets the text on the floating
-  button. The default is the locale's "Do you need help?".
-- **Welcome message** — two parts: `theme.welcomeMessageTitle` is the
-  bold title ("Welcome to CSN Assistant 👋" by default) and
-  `theme.welcomeMessage` is the normal text on the line below it ("I can help you
+- **Suggestions** — the locale's `suggestions` list, e.g.
+  `config: { en: { suggestions: ['Tax return?', 'ISEE?'] } }`. An empty
+  list (`suggestions: []`) means no chips.
+- **Bubble text** — the locale's `helpBubble`, e.g.
+  `config: { en: { helpBubble: 'Chat with us' } }`. The default is
+  "Do you need help?".
+- **Welcome message** — two parts from the locale: `greetingStrong` is
+  the bold title ("Welcome to CSN Assistant 👋" by default) and
+  `greetingRest` is the normal text on the line below it ("I can help you
   find a service, understand the requirements, or know what documents to
   prepare." by default). Change either part on its own; an unset part
   keeps its default. The line break below the title is built in — no
   `\n` is needed in either value.
 
+Show / hide the chips is a separate top-level flag, not a string:
+`isSuggestionsShow` in `init()` (default `true`), live with
+`setShowSuggestions()`.
+
 ```js
-CSNAssistant.setTheme({ suggestions: ['Tax return?', 'ISEE?'] });
-CSNAssistant.setTheme({ isSuggestionsShow: false }); // hide the chips
-CSNAssistant.setTheme({ bubbleText: 'Chat with us' });
-CSNAssistant.setTheme({ welcomeMessageTitle: 'Hello!' }); // bold title only
-CSNAssistant.setTheme({ welcomeMessage: 'How can I help you today?' }); // normal text only
+CSNAssistant.setConfig({ en: { suggestions: ['Tax return?', 'ISEE?'] } });
+CSNAssistant.setShowSuggestions(false); // hide the chips (list is kept)
+CSNAssistant.setConfig({ en: { helpBubble: 'Chat with us' } });
+CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title only
+CSNAssistant.setConfig({ en: { greetingRest: 'How can I help you today?' } }); // normal text only
 ```
 
 ### Position and offsets
@@ -205,9 +211,7 @@ CSNAssistant.setLocale('en'); // back to English
 
 A script tag can do the same with `data-locale` and a JSON `data-config`
 attribute: `data-config='{"it": {"helpBubble": "Hai bisogno di aiuto?"}}'` (invalid
-JSON is ignored with a warning). Note the greeting and suggestions follow
-the locale unless the host passed its own `theme.welcomeMessageTitle` /
-`theme.welcomeMessage` / `theme.suggestions` — those always win.
+JSON is ignored with a warning).
 
 ```js
 CSNAssistant.open();
@@ -217,7 +221,7 @@ CSNAssistant.destroy();
 CSNAssistant.setType('customer');
 CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
 CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
-CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat is kept
+CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 ```
 
 | Option | Default | Notes |
@@ -227,7 +231,8 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `apiUrl` | `https://helpdesk.test/api` | Helpdesk REST base |
 | `socketUrl` | origin of `apiUrl` | socket.io server — dynamic per host project: pass it in `init()`, as `data-socket-url`, or change it live with `CSNAssistant.setSocketUrl(url)` |
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
-| `config` / `locales` | `{}` | Language strings per locale, merged over the defaults — override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
+| `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
+| `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` / `top-right` / `top-left` — which corner the bubble and panel sit in |
@@ -235,13 +240,7 @@ CSNAssistant.setTheme({ title: 'CSN Support', color: '#2e7d32' }); // live, chat
 | `theme.bottom` | `24px` | Distance from the bottom edge, only for `bottom-right` / `bottom-left` — a number is pixels, a string is a CSS length; also live via `setTheme({ bottom })` |
 | `theme.left` | `16px` | Distance from the left edge, only for `bottom-left` / `top-left`; also live via `setTheme({ left })` |
 | `theme.right` | `16px` | Distance from the right edge, only for `bottom-right` / `top-right`; also live via `setTheme({ right })` |
-| `theme.title` / `subtitle` | `CSN Assistant` / `Here 24/7…` | Header title / subtitle, per site |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
-| `theme.bubbleText` | locale's "Do you need help?" | Floating chat button text — configurable per site, also live via `setTheme({ bubbleText })` |
-| `theme.suggestions` | locale's quick replies | Quick-reply chips, e.g. `['Tax return?', 'ISEE?']` — configurable per site; `[]` means none |
-| `theme.isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); also live via `setTheme({ isSuggestionsShow })` |
-| `theme.welcomeMessageTitle` | "Welcome to CSN Assistant 👋" | Bold title of the greeting — configurable per site, also live via `setTheme({ welcomeMessageTitle })` |
-| `theme.welcomeMessage` | locale's "I can help you find a service…" | Normal text on the line below the bold title — configurable per site, also live via `setTheme({ welcomeMessage })` |
 | `autoOpen` | `false` | Open the panel on load |
 
 ## What it is
@@ -314,7 +313,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-1.5.0.js`) and long cache headers.
+with a versioned filename (`widget-2.0.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
