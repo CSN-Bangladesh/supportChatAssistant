@@ -30,6 +30,14 @@ export interface AssistantLocaleStrings {
   loadFailed?: string;
   genericError?: string;
   keepWritingNote?: string;
+  /**
+   * Words in the visitor's first message (anywhere in it, any case) that
+   * pick the reply after sign-up: greetingService, greetingDocuments or
+   * greetingOperator, in that order; with none of them, greetingDefault.
+   */
+  serviceWords?: string[];
+  documentsWords?: string[];
+  operatorWords?: string[];
   greetingService?: string;
   greetingDocuments?: string;
   greetingOperator?: string;

@@ -35,6 +35,12 @@ export const STRINGS = {
     loadFailed: 'Your chat couldn’t be loaded. Please try again later.',
     genericError: 'Something went wrong. Please try again.',
     keepWritingNote: 'You can keep writing here in the meantime.',
+    // Words in the visitor's first message that pick the reply after
+    // sign-up: greetingService, greetingDocuments or greetingOperator, in
+    // that order; with none of them, greetingDefault.
+    serviceWords: ['service'],
+    documentsWords: ['documents'],
+    operatorWords: ['operator'],
     greetingService: 'Tell me a bit about your situation (e.g. tax return, ISEE, residence permit) and I’ll suggest the right service.',
     greetingDocuments: 'Which service are you interested in? I’ll list the documents to prepare.',
     greetingOperator: 'Your request is registered. An operator will message you on ',
@@ -74,6 +80,9 @@ export const STRINGS = {
     loadFailed: 'আপনার চ্যাট লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
     genericError: 'কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
     keepWritingNote: 'এর মধ্যে আপনি এখানে লিখতে থাকতে পারেন।',
+    serviceWords: ['সেবা', 'service'],
+    documentsWords: ['ডকুমেন্ট', 'নথি', 'documents'],
+    operatorWords: ['অপারেটর', 'operator'],
     greetingService: 'আপনার পরিস্থিতি সম্পর্কে একটু বলুন (যেমন ট্যাক্স রিটার্ন, ISEE, রেসিডেন্স পারমিট), আমি সঠিক সেবাটি সাজেস্ট করব।',
     greetingDocuments: 'আপনি কোন সেবায় আগ্রহী? আমি প্রস্তুত করার ডকুমেন্টগুলোর তালিকা দেব।',
     greetingOperator: 'আপনার অনুরোধটি নিবন্ধিত হয়েছে। একজন অপারেটর আপনাকে মেসেজ করবেন ',
@@ -113,6 +122,11 @@ export const STRINGS = {
     loadFailed: 'Non è stato possibile caricare la chat. Riprova più tardi.',
     genericError: 'Qualcosa è andato storto. Riprova.',
     keepWritingNote: 'Nel frattempo puoi continuare a scrivere qui.',
+    // Stems: 'servizi' also finds servizio, 'document' documento / documenti
+    // and the English documents, 'operator' operatore / operatori.
+    serviceWords: ['servizi', 'service'],
+    documentsWords: ['document'],
+    operatorWords: ['operator'],
     greetingService: 'Raccontami un po’ della tua situazione (ad es. dichiarazione dei redditi, ISEE, permesso di soggiorno) e ti suggerirò il servizio giusto.',
     greetingDocuments: 'A quale servizio sei interessato? Ti elencherò i documenti da preparare.',
     greetingOperator: 'La tua richiesta è stata registrata. Un operatore ti scriverà su ',

@@ -109,6 +109,12 @@ First, please share your `,
     loadFailed: "Your chat couldn’t be loaded. Please try again later.",
     genericError: "Something went wrong. Please try again.",
     keepWritingNote: "You can keep writing here in the meantime.",
+    // Words in the visitor's first message that pick the reply after
+    // sign-up: greetingService, greetingDocuments or greetingOperator, in
+    // that order; with none of them, greetingDefault.
+    serviceWords: ["service"],
+    documentsWords: ["documents"],
+    operatorWords: ["operator"],
     greetingService: "Tell me a bit about your situation (e.g. tax return, ISEE, residence permit) and I’ll suggest the right service.",
     greetingDocuments: "Which service are you interested in? I’ll list the documents to prepare.",
     greetingOperator: "Your request is registered. An operator will message you on ",
@@ -150,6 +156,9 @@ First, please share your `,
     loadFailed: "আপনার চ্যাট লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
     genericError: "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
     keepWritingNote: "এর মধ্যে আপনি এখানে লিখতে থাকতে পারেন।",
+    serviceWords: ["সেবা", "service"],
+    documentsWords: ["ডকুমেন্ট", "নথি", "documents"],
+    operatorWords: ["অপারেটর", "operator"],
     greetingService: "আপনার পরিস্থিতি সম্পর্কে একটু বলুন (যেমন ট্যাক্স রিটার্ন, ISEE, রেসিডেন্স পারমিট), আমি সঠিক সেবাটি সাজেস্ট করব।",
     greetingDocuments: "আপনি কোন সেবায় আগ্রহী? আমি প্রস্তুত করার ডকুমেন্টগুলোর তালিকা দেব।",
     greetingOperator: "আপনার অনুরোধটি নিবন্ধিত হয়েছে। একজন অপারেটর আপনাকে মেসেজ করবেন ",
@@ -191,6 +200,11 @@ Per prima cosa, condividi il tuo `,
     loadFailed: "Non è stato possibile caricare la chat. Riprova più tardi.",
     genericError: "Qualcosa è andato storto. Riprova.",
     keepWritingNote: "Nel frattempo puoi continuare a scrivere qui.",
+    // Stems: 'servizi' also finds servizio, 'document' documento / documenti
+    // and the English documents, 'operator' operatore / operatori.
+    serviceWords: ["servizi", "service"],
+    documentsWords: ["document"],
+    operatorWords: ["operator"],
     greetingService: "Raccontami un po’ della tua situazione (ad es. dichiarazione dei redditi, ISEE, permesso di soggiorno) e ti suggerirò il servizio giusto.",
     greetingDocuments: "A quale servizio sei interessato? Ti elencherò i documenti da preparare.",
     greetingOperator: "La tua richiesta è stata registrata. Un operatore ti scriverà su ",
@@ -225,7 +239,7 @@ const N = /* @__PURE__ */ Object.create(null);
 Object.keys(b).forEach((s) => {
   N[b[s]] = s;
 });
-const $ = { type: "error", data: "parser error" }, he = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", le = typeof ArrayBuffer == "function", pe = (s) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(s) : s && s.buffer instanceof ArrayBuffer, W = ({ type: s, data: e }, t, n) => he && e instanceof Blob ? t ? n(e) : ne(e, n) : le && (e instanceof ArrayBuffer || pe(e)) ? t ? n(e) : ne(new Blob([e]), n) : n(b[s] + (e || "")), ne = (s, e) => {
+const $ = { type: "error", data: "parser error" }, he = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", le = typeof ArrayBuffer == "function", pe = (s) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(s) : s && s.buffer instanceof ArrayBuffer, V = ({ type: s, data: e }, t, n) => he && e instanceof Blob ? t ? n(e) : ne(e, n) : le && (e instanceof ArrayBuffer || pe(e)) ? t ? n(e) : ne(new Blob([e]), n) : n(b[s] + (e || "")), ne = (s, e) => {
   const t = new FileReader();
   return t.onload = function() {
     const n = t.result.split(",")[1];
@@ -241,7 +255,7 @@ function Ce(s, e) {
     return s.data.arrayBuffer().then(ie).then(e);
   if (le && (s.data instanceof ArrayBuffer || pe(s.data)))
     return e(ie(s.data));
-  W(s, !1, (t) => {
+  V(s, !1, (t) => {
     I || (I = new TextEncoder()), e(I.encode(t));
   });
 }
@@ -251,9 +265,9 @@ for (let s = 0; s < re.length; s++)
 const Te = (s) => {
   let e = s.length * 0.75, t = s.length, n, i = 0, r, o, a, c;
   s[s.length - 1] === "=" && (e--, s[s.length - 2] === "=" && e--);
-  const d = new ArrayBuffer(e), u = new Uint8Array(d);
+  const d = new ArrayBuffer(e), p = new Uint8Array(d);
   for (n = 0; n < t; n += 4)
-    r = _[s.charCodeAt(n)], o = _[s.charCodeAt(n + 1)], a = _[s.charCodeAt(n + 2)], c = _[s.charCodeAt(n + 3)], u[i++] = r << 2 | o >> 4, u[i++] = (o & 15) << 4 | a >> 2, u[i++] = (a & 3) << 6 | c & 63;
+    r = _[s.charCodeAt(n)], o = _[s.charCodeAt(n + 1)], a = _[s.charCodeAt(n + 2)], c = _[s.charCodeAt(n + 3)], p[i++] = r << 2 | o >> 4, p[i++] = (o & 15) << 4 | a >> 2, p[i++] = (a & 3) << 6 | c & 63;
   return d;
 }, Ae = typeof ArrayBuffer == "function", Y = (s, e) => {
   if (typeof s != "string")
@@ -289,7 +303,7 @@ const Te = (s) => {
   const t = s.length, n = new Array(t);
   let i = 0;
   s.forEach((r, o) => {
-    W(r, !1, (a) => {
+    V(r, !1, (a) => {
       n[o] = a, ++i === t && e(n.join(de));
     });
   });
@@ -357,12 +371,12 @@ function Be(s, e) {
         } else if (n === 2) {
           if (C(t) < 8)
             break;
-          const c = T(t, 8), d = new DataView(c.buffer, c.byteOffset, c.length), u = d.getUint32(0);
-          if (u > Math.pow(2, 21) - 1) {
+          const c = T(t, 8), d = new DataView(c.buffer, c.byteOffset, c.length), p = d.getUint32(0);
+          if (p > Math.pow(2, 21) - 1) {
             a.enqueue($);
             break;
           }
-          i = u * Math.pow(2, 32) + d.getUint32(4), n = 3;
+          i = p * Math.pow(2, 32) + d.getUint32(4), n = 3;
         } else {
           if (C(t) < i)
             break;
@@ -378,24 +392,24 @@ function Be(s, e) {
   });
 }
 const fe = 4;
-function p(s) {
+function u(s) {
   if (s) return Pe(s);
 }
 function Pe(s) {
-  for (var e in p.prototype)
-    s[e] = p.prototype[e];
+  for (var e in u.prototype)
+    s[e] = u.prototype[e];
   return s;
 }
-p.prototype.on = p.prototype.addEventListener = function(s, e) {
+u.prototype.on = u.prototype.addEventListener = function(s, e) {
   return this._callbacks = this._callbacks || {}, (this._callbacks["$" + s] = this._callbacks["$" + s] || []).push(e), this;
 };
-p.prototype.once = function(s, e) {
+u.prototype.once = function(s, e) {
   function t() {
     this.off(s, t), e.apply(this, arguments);
   }
   return t.fn = e, this.on(s, t), this;
 };
-p.prototype.off = p.prototype.removeListener = p.prototype.removeAllListeners = p.prototype.removeEventListener = function(s, e) {
+u.prototype.off = u.prototype.removeListener = u.prototype.removeAllListeners = u.prototype.removeEventListener = function(s, e) {
   if (this._callbacks = this._callbacks || {}, arguments.length == 0)
     return this._callbacks = {}, this;
   var t = this._callbacks["$" + s];
@@ -409,7 +423,7 @@ p.prototype.off = p.prototype.removeListener = p.prototype.removeAllListeners = 
     }
   return t.length === 0 && delete this._callbacks["$" + s], this;
 };
-p.prototype.emit = function(s) {
+u.prototype.emit = function(s) {
   this._callbacks = this._callbacks || {};
   for (var e = new Array(arguments.length - 1), t = this._callbacks["$" + s], n = 1; n < arguments.length; n++)
     e[n - 1] = arguments[n];
@@ -420,20 +434,20 @@ p.prototype.emit = function(s) {
   }
   return this;
 };
-p.prototype.emitReserved = p.prototype.emit;
-p.prototype.listeners = function(s) {
+u.prototype.emitReserved = u.prototype.emit;
+u.prototype.listeners = function(s) {
   return this._callbacks = this._callbacks || {}, this._callbacks["$" + s] || [];
 };
-p.prototype.hasListeners = function(s) {
+u.prototype.hasListeners = function(s) {
   return !!this.listeners(s).length;
 };
-const P = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), f = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), qe = "arraybuffer";
+const P = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), g = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), qe = "arraybuffer";
 function ge(s, ...e) {
   return e.reduce((t, n) => (s.hasOwnProperty(n) && (t[n] = s[n]), t), {});
 }
-const Ie = f.setTimeout, Ue = f.clearTimeout;
+const Ie = g.setTimeout, Ue = g.clearTimeout;
 function q(s, e) {
-  e.useNativeTimers ? (s.setTimeoutFn = Ie.bind(f), s.clearTimeoutFn = Ue.bind(f)) : (s.setTimeoutFn = f.setTimeout.bind(f), s.clearTimeoutFn = f.clearTimeout.bind(f));
+  e.useNativeTimers ? (s.setTimeoutFn = Ie.bind(g), s.clearTimeoutFn = Ue.bind(g)) : (s.setTimeoutFn = g.setTimeout.bind(g), s.clearTimeoutFn = g.clearTimeout.bind(g));
 }
 const Me = 1.33;
 function De(s) {
@@ -454,7 +468,7 @@ function $e(s) {
     s.hasOwnProperty(t) && (e.length && (e += "&"), e += encodeURIComponent(t) + "=" + encodeURIComponent(s[t]));
   return e;
 }
-function ze(s) {
+function We(s) {
   let e = {}, t = s.split("&");
   for (let n = 0, i = t.length; n < i; n++) {
     let r = t[n].split("=");
@@ -462,12 +476,12 @@ function ze(s) {
   }
   return e;
 }
-class He extends Error {
+class ze extends Error {
   constructor(e, t, n) {
     super(e), this.description = t, this.context = n, this.type = "TransportError";
   }
 }
-class J extends p {
+class J extends u {
   /**
    * Transport abstract constructor.
    *
@@ -487,7 +501,7 @@ class J extends p {
    * @protected
    */
   onError(e, t, n) {
-    return super.emitReserved("error", new He(e, t, n)), this;
+    return super.emitReserved("error", new ze(e, t, n)), this;
   }
   /**
    * Opens the transport.
@@ -565,7 +579,7 @@ class J extends p {
     return t.length ? "?" + t : "";
   }
 }
-class Ke extends J {
+class He extends J {
   constructor() {
     super(...arguments), this._polling = !1;
   }
@@ -662,10 +676,10 @@ try {
   ye = typeof XMLHttpRequest < "u" && "withCredentials" in new XMLHttpRequest();
 } catch {
 }
-const Ve = ye;
-function We() {
+const Ke = ye;
+function Ve() {
 }
-class Ye extends Ke {
+class Ye extends He {
   /**
    * XHR Polling constructor.
    *
@@ -707,7 +721,7 @@ class Ye extends Ke {
     }), this.pollXhr = e;
   }
 }
-class y extends p {
+class y extends u {
   /**
    * Request constructor
    *
@@ -778,7 +792,7 @@ class y extends p {
    */
   _cleanup(e) {
     if (!(typeof this._xhr > "u" || this._xhr === null)) {
-      if (this._xhr.onreadystatechange = We, e)
+      if (this._xhr.onreadystatechange = Ve, e)
         try {
           this._xhr.abort();
         } catch {
@@ -810,7 +824,7 @@ if (typeof document < "u") {
   if (typeof attachEvent == "function")
     attachEvent("onunload", oe);
   else if (typeof addEventListener == "function") {
-    const s = "onpagehide" in f ? "pagehide" : "unload";
+    const s = "onpagehide" in g ? "pagehide" : "unload";
     addEventListener(s, oe, !1);
   }
 }
@@ -837,13 +851,13 @@ class je extends Ye {
 function be(s) {
   const e = s.xdomain;
   try {
-    if (typeof XMLHttpRequest < "u" && (!e || Ve))
+    if (typeof XMLHttpRequest < "u" && (!e || Ke))
       return new XMLHttpRequest();
   } catch {
   }
   if (!e)
     try {
-      return new f[["Active"].concat("Object").join("X")]("Microsoft.XMLHTTP");
+      return new g[["Active"].concat("Object").join("X")]("Microsoft.XMLHTTP");
     } catch {
     }
 }
@@ -879,7 +893,7 @@ class Xe extends J {
     this.writable = !1;
     for (let t = 0; t < e.length; t++) {
       const n = e[t], i = t === e.length - 1;
-      W(n, this.supportsBinary, (r) => {
+      V(n, this.supportsBinary, (r) => {
         try {
           this.doWrite(n, r);
         } catch {
@@ -904,7 +918,7 @@ class Xe extends J {
     return this.opts.timestampRequests && (t[this.opts.timestampParam] = me()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
   }
 }
-const M = f.WebSocket || f.MozWebSocket;
+const M = g.WebSocket || g.MozWebSocket;
 class Qe extends Xe {
   createSocket(e, t, n) {
     return ve ? new M(e, t, n) : t ? new M(e, t) : new M(e);
@@ -979,7 +993,7 @@ const Ze = {
   "query",
   "anchor"
 ];
-function z(s) {
+function W(s) {
   if (s.length > 8e3)
     throw "URI too long";
   const e = s, t = s.indexOf("["), n = s.indexOf("]");
@@ -999,17 +1013,17 @@ function nt(s, e) {
     i && (t[i] = r);
   }), t;
 }
-const H = typeof addEventListener == "function" && typeof removeEventListener == "function", O = [];
-H && addEventListener("offline", () => {
+const z = typeof addEventListener == "function" && typeof removeEventListener == "function", O = [];
+z && addEventListener("offline", () => {
   O.forEach((s) => s());
 }, !1);
-let xe = class x extends p {
+let xe = class x extends u {
   constructor(e, t = {}) {
     var n, i;
     if (super(), this.binaryType = qe, this.writeBuffer = [], this._prevBufferLen = 0, this._upgrades = [], this._pingInterval = -1, this._pingTimeout = -1, this._maxPayload = -1, this._pingTimeoutTime = 1 / 0, e && typeof e == "object" && (t = e, e = null), e) {
-      const r = z(e);
+      const r = W(e);
       t.hostname = r.host, t.secure = r.protocol === "https" || r.protocol === "wss", t.port = r.port, r.query && (t.query = r.query);
-    } else t.host && (t.hostname = z(t.host).host);
+    } else t.host && (t.hostname = W(t.host).host);
     if (q(this, t), this.secure = t.secure != null ? t.secure : typeof location < "u" && location.protocol === "https:", t.hostname && !t.port && (t.port = this.secure ? "443" : "80"), this.hostname = t.hostname || (typeof location < "u" ? location.hostname : "localhost"), this.port = t.port || (typeof location < "u" && location.port ? location.port : this.secure ? "443" : "80"), t.transportImplementations && t.transports)
       throw new Error("specifying both 'transportImplementations' and 'transports' options is not supported");
     t.transportImplementations || !((n = t.transports) === null || n === void 0) && n.length && typeof t.transports[0] == "function" ? (this.transports = [], this._transportsByName = /* @__PURE__ */ Object.create(null), ((i = t.transportImplementations) !== null && i !== void 0 ? i : t.transports).forEach((r) => {
@@ -1029,7 +1043,7 @@ let xe = class x extends p {
       },
       transportOptions: {},
       closeOnBeforeunload: !1
-    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = ze(this.opts.query)), H && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
+    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = We(this.opts.query)), z && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
       this.transport && (this.transport.removeAllListeners(), this.transport.close());
     }, addEventListener("beforeunload", this._beforeunloadEventListener, !1)), this.hostname !== "localhost" && (this._offlineEventListener = () => {
       this._onClose("transport close", {
@@ -1091,13 +1105,13 @@ let xe = class x extends p {
     let t = this.createTransport(e), n = !1;
     x.priorWebsocketSuccess = !1;
     const i = () => {
-      n || (t.send([{ type: "ping", data: "probe" }]), t.once("packet", (g) => {
+      n || (t.send([{ type: "ping", data: "probe" }]), t.once("packet", (f) => {
         if (!n)
-          if (g.type === "pong" && g.data === "probe") {
+          if (f.type === "pong" && f.data === "probe") {
             if (this.upgrading = !0, this.emitReserved("upgrading", t), !t)
               return;
             x.priorWebsocketSuccess = t.name === "websocket", this.transport.pause(() => {
-              n || this.readyState !== "closed" && (u(), this.setTransport(t), t.send([{ type: "upgrade" }]), this.emitReserved("upgrade", t), t = null, this.upgrading = !1, this.flush());
+              n || this.readyState !== "closed" && (p(), this.setTransport(t), t.send([{ type: "upgrade" }]), this.emitReserved("upgrade", t), t = null, this.upgrading = !1, this.flush());
             });
           } else {
             const v = new Error("probe error");
@@ -1106,10 +1120,10 @@ let xe = class x extends p {
       }));
     };
     function r() {
-      n || (n = !0, u(), t.close(), t = null);
+      n || (n = !0, p(), t.close(), t = null);
     }
-    const o = (g) => {
-      const v = new Error("probe error: " + g);
+    const o = (f) => {
+      const v = new Error("probe error: " + f);
       v.transport = t.name, r(), this.emitReserved("upgradeError", v);
     };
     function a() {
@@ -1118,10 +1132,10 @@ let xe = class x extends p {
     function c() {
       o("socket closed");
     }
-    function d(g) {
-      t && g.name !== t.name && r();
+    function d(f) {
+      t && f.name !== t.name && r();
     }
-    const u = () => {
+    const p = () => {
       t.removeListener("open", i), t.removeListener("error", o), t.removeListener("close", a), this.off("close", c), this.off("upgrading", d);
     };
     t.once("open", i), t.once("error", o), t.once("close", a), this.once("close", c), this.once("upgrading", d), this._upgrades.indexOf("webtransport") !== -1 && e !== "webtransport" ? this.setTimeoutFn(() => {
@@ -1311,7 +1325,7 @@ let xe = class x extends p {
    */
   _onClose(e, t) {
     if (this.readyState === "opening" || this.readyState === "open" || this.readyState === "closing") {
-      if (this.clearTimeoutFn(this._pingTimeoutTimer), this.transport.removeAllListeners("close"), this.transport.close(), this.transport.removeAllListeners(), H && (this._beforeunloadEventListener && removeEventListener("beforeunload", this._beforeunloadEventListener, !1), this._offlineEventListener)) {
+      if (this.clearTimeoutFn(this._pingTimeoutTimer), this.transport.removeAllListeners("close"), this.transport.close(), this.transport.removeAllListeners(), z && (this._beforeunloadEventListener && removeEventListener("beforeunload", this._beforeunloadEventListener, !1), this._offlineEventListener)) {
         const n = O.indexOf(this._offlineEventListener);
         n !== -1 && O.splice(n, 1);
       }
@@ -1334,7 +1348,7 @@ let xe = class x extends p {
 xe.protocol = fe;
 function it(s, e = "", t) {
   let n = s;
-  t = t || typeof location < "u" && location, s == null && (s = t.protocol + "//" + t.host), typeof s == "string" && (s.charAt(0) === "/" && (s.charAt(1) === "/" ? s = t.protocol + s : s = t.host + s), /^(https?|wss?):\/\//.test(s) || (typeof t < "u" ? s = t.protocol + "//" + s : s = "https://" + s), n = z(s)), n.port || (/^(http|ws)$/.test(n.protocol) ? n.port = "80" : /^(http|ws)s$/.test(n.protocol) && (n.port = "443")), n.path = n.path || "/";
+  t = t || typeof location < "u" && location, s == null && (s = t.protocol + "//" + t.host), typeof s == "string" && (s.charAt(0) === "/" && (s.charAt(1) === "/" ? s = t.protocol + s : s = t.host + s), /^(https?|wss?):\/\//.test(s) || (typeof t < "u" ? s = t.protocol + "//" + s : s = "https://" + s), n = W(s)), n.port || (/^(http|ws)$/.test(n.protocol) ? n.port = "80" : /^(http|ws)s$/.test(n.protocol) && (n.port = "443")), n.path = n.path || "/";
   const r = n.host.indexOf(":") !== -1 ? "[" + n.host + "]" : n.host;
   return n.id = n.protocol + "://" + r + ":" + n.port + e, n.href = n.protocol + "://" + r + (t && t.port === n.port ? "" : ":" + n.port), n;
 }
@@ -1386,9 +1400,9 @@ function L(s, e, t) {
   return s;
 }
 function lt(s, e) {
-  return s.data = K(s.data, e), delete s.attachments, s;
+  return s.data = H(s.data, e), delete s.attachments, s;
 }
-function K(s, e) {
+function H(s, e) {
   if (!s)
     return s;
   if (s && s._placeholder === !0) {
@@ -1397,10 +1411,10 @@ function K(s, e) {
     throw new Error("illegal attachments");
   } else if (Array.isArray(s))
     for (let t = 0; t < s.length; t++)
-      s[t] = K(s[t], e);
+      s[t] = H(s[t], e);
   else if (typeof s == "object")
     for (const t in s)
-      Object.prototype.hasOwnProperty.call(s, t) && (s[t] = K(s[t], e));
+      Object.prototype.hasOwnProperty.call(s, t) && (s[t] = H(s[t], e));
   return s;
 }
 const pt = [
@@ -1461,7 +1475,7 @@ class ut {
     return i.unshift(n), i;
   }
 }
-class X extends p {
+class X extends u {
   /**
    * Decoder constructor
    */
@@ -1633,7 +1647,7 @@ const mt = Object.freeze({
   newListener: 1,
   removeListener: 1
 });
-class we extends p {
+class we extends u {
   /**
    * `Socket` constructor.
    */
@@ -1758,8 +1772,8 @@ class we extends p {
       data: t
     };
     if (o.options = {}, o.options.compress = this.flags.compress !== !1, typeof t[t.length - 1] == "function") {
-      const u = this.ids++, g = t.pop();
-      this._registerAckCallback(u, g), o.id = u;
+      const p = this.ids++, f = t.pop();
+      this._registerAckCallback(p, f), o.id = p;
     }
     const a = (i = (n = this.io.engine) === null || n === void 0 ? void 0 : n.transport) === null || i === void 0 ? void 0 : i.writable, c = this.connected && !(!((r = this.io.engine) === null || r === void 0) && r._hasPingExpired());
     return this.flags.volatile && !a || (c ? (this.notifyOutgoingListeners(o), this.packet(o)) : this.sendBuffer.push(o)), this.flags = {}, this;
@@ -2248,7 +2262,7 @@ k.prototype.setMax = function(s) {
 k.prototype.setJitter = function(s) {
   this.jitter = s;
 };
-class V extends p {
+class K extends u {
   constructor(e, t) {
     var n;
     super(), this.nsps = {}, this.subs = [], e && typeof e == "object" && (t = e, e = void 0), t = t || {}, t.path = t.path || "/socket.io", this.opts = t, q(this, t), this.reconnection(t.reconnection !== !1), this.reconnectionAttempts(t.reconnectionAttempts || 1 / 0), this.reconnectionDelay(t.reconnectionDelay || 1e3), this.reconnectionDelayMax(t.reconnectionDelayMax || 5e3), this.randomizationFactor((n = t.randomizationFactor) !== null && n !== void 0 ? n : 0.5), this.backoff = new k({
@@ -2491,10 +2505,10 @@ function B(s, e) {
   typeof s == "object" && (e = s, s = void 0), e = e || {};
   const t = it(s, e.path || "/socket.io"), n = t.source, i = t.id, r = t.path, o = w[i] && r in w[i].nsps, a = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
   let c;
-  return a ? c = new V(n, e) : (w[i] || (w[i] = new V(n, e)), c = w[i]), t.query && !e.query && (e.query = t.queryKey), c.socket(t.path, e);
+  return a ? c = new K(n, e) : (w[i] || (w[i] = new K(n, e)), c = w[i]), t.query && !e.query && (e.query = t.queryKey), c.socket(t.path, e);
 }
 Object.assign(B, {
-  Manager: V,
+  Manager: K,
   Socket: we,
   io: B,
   connect: B
@@ -2780,7 +2794,7 @@ ${t}` : t
     this.step = "name", this.pushMessage({ from: "user", text: `+39 ${this.phone}` }), await this.botSay({ text: this.t.askNameText, note: this.t.askNameNote }), this.focus(this.nameField);
   }
   async submitName(e) {
-    var a;
+    var d;
     const t = e.trim(), n = this.run;
     this.name = t, this.pushMessage({ from: "user", text: t || this.t.skipForNow }), this.typing = !0, this.render();
     try {
@@ -2789,13 +2803,13 @@ ${t}` : t
         firstName: t || null
       }), n !== this.run) return;
       te(this.config.siteKey, this.config.type, this.token);
-    } catch (c) {
+    } catch (p) {
       if (n !== this.run) return;
-      this.typing = !1, this.step = "phone", this.phoneError = ((a = c.data) == null ? void 0 : a.message) ?? c.message ?? this.t.genericError, this.render(), this.focus(this.phoneField);
+      this.typing = !1, this.step = "phone", this.phoneError = ((d = p.data) == null ? void 0 : d.message) ?? p.message ?? this.t.genericError, this.render(), this.focus(this.phoneField);
       return;
     }
-    const i = t ? this.t.perfectWithName(t) : this.t.perfectWithoutName, r = `+39 ${this.phone}`, o = this.t.keepWritingNote;
-    /service/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingService}`, note: o }) : /documents/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingDocuments}`, note: o }) : /operator/i.test(this.firstMessage) ? await this.botSay({ text: `${i}${this.t.greetingOperator}`, strong: r, rest: this.t.greetingOperatorRest, note: o }) : await this.botSay({ text: `${i}${this.t.greetingDefault}`, strong: r, rest: this.t.greetingDefaultRest, note: o }), this.step = "chat", this.render(), this.focus(this.composer);
+    const i = t ? this.t.perfectWithName(t) : this.t.perfectWithoutName, r = `+39 ${this.phone}`, o = this.t.keepWritingNote, a = this.firstMessage.toLowerCase(), c = (p) => p.some((f) => a.includes(f.toLowerCase()));
+    c(this.t.serviceWords) ? await this.botSay({ text: `${i}${this.t.greetingService}`, note: o }) : c(this.t.documentsWords) ? await this.botSay({ text: `${i}${this.t.greetingDocuments}`, note: o }) : c(this.t.operatorWords) ? await this.botSay({ text: `${i}${this.t.greetingOperator}`, strong: r, rest: this.t.greetingOperatorRest, note: o }) : await this.botSay({ text: `${i}${this.t.greetingDefault}`, strong: r, rest: this.t.greetingDefaultRest, note: o }), this.step = "chat", this.render(), this.focus(this.composer);
     try {
       await this.connect(), await this.socket.connected(xt);
     } catch {
@@ -2950,7 +2964,7 @@ function A(s) {
   return null;
 }
 function Tt(s = {}) {
-  var a, c, d, u, g, v, Q, G, Z, ee;
+  var a, c, d, p, f, v, Q, G, Z, ee;
   const e = (s.apiUrl || St).replace(/\/$/, ""), t = (s.socketUrl || Ct(e) || "").replace(/\/$/, ""), n = {
     ...s.messages || {},
     ...s.i18n || {},
@@ -2976,8 +2990,8 @@ function Tt(s = {}) {
       // The offset for the other side is ignored for that position.
       // A number means pixels, a string is a CSS length ('80px', '5rem').
       top: A((d = s.theme) == null ? void 0 : d.top),
-      bottom: A((u = s.theme) == null ? void 0 : u.bottom),
-      left: A((g = s.theme) == null ? void 0 : g.left),
+      bottom: A((p = s.theme) == null ? void 0 : p.bottom),
+      left: A((f = s.theme) == null ? void 0 : f.left),
       right: A((v = s.theme) == null ? void 0 : v.right),
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
       // the same header image — pass either one, the other follows.
