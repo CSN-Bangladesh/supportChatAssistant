@@ -197,6 +197,9 @@ Calling `init()` again replaces the widget with the new config.
    9–10 digits; landlines starting with `0` are rejected).
 3. It asks for a name (optional — "Skip for now" works).
 4. It signs the visitor up with the Helpdesk API and the chat starts.
+   Its first reply follows what the first message was about — a service,
+   documents or an operator — from the locale's `serviceWords`,
+   `documentsWords` and `operatorWords`.
    Live operator replies arrive over socket.io. Returning visitors resume
    their chat from the token stored in `localStorage`
    (`csn.chat.token:<siteKey>:<type>`).
@@ -229,5 +232,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-2.0.1.js`, so a new release never
+`https://chat.csnitalia.com/widget-2.1.0.js`, so a new release never
 changes your site without you deploying it.

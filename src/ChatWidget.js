@@ -569,12 +569,16 @@ export class Widget {
     const greeting = given ? this.t.perfectWithName(given) : this.t.perfectWithoutName;
     const number = `+39 ${this.phone}`;
     const note = this.t.keepWritingNote;
+    // What the first message was about, from the locale's words for it:
+    // any one of them, anywhere in the message, in any case.
+    const firstMessage = this.firstMessage.toLowerCase();
+    const isAbout = (words) => words.some((word) => firstMessage.includes(word.toLowerCase()));
 
-    if (/service/i.test(this.firstMessage)) {
+    if (isAbout(this.t.serviceWords)) {
       await this.botSay({ text: `${greeting}${this.t.greetingService}`, note });
-    } else if (/documents/i.test(this.firstMessage)) {
+    } else if (isAbout(this.t.documentsWords)) {
       await this.botSay({ text: `${greeting}${this.t.greetingDocuments}`, note });
-    } else if (/operator/i.test(this.firstMessage)) {
+    } else if (isAbout(this.t.operatorWords)) {
       await this.botSay({ text: `${greeting}${this.t.greetingOperator}`, strong: number, rest: this.t.greetingOperatorRest, note });
     } else {
       await this.botSay({ text: `${greeting}${this.t.greetingDefault}`, strong: number, rest: this.t.greetingDefaultRest, note });
