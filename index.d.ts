@@ -27,6 +27,11 @@ export interface AssistantLocaleStrings {
   nameSkip?: string;
   composerPlaceholder?: string;
   composerLockedPlaceholder?: string;
+  attachFile?: string;
+  removeAttachment?: string;
+  attachmentTooLarge?: string;
+  attachmentTooMany?: string;
+  attachmentTypeNotAllowed?: string;
   loadFailed?: string;
   genericError?: string;
   keepWritingNote?: string;
@@ -134,6 +139,16 @@ export interface AssistantConfig {
    * Script-tag embed: `data-link-preview-url`.
    */
   linkPreviewUrl?: string;
+  /**
+   * Let visitors attach files (images, videos, PDFs, documents) to a
+   * message. Default: false — no attach button is shown. With true, a
+   * paperclip button appears in the composer; picked files preview as
+   * chips and are sent as multipart `attachments[]` to the same
+   * send-message endpoint (max 5 files, 10 MB each). Helpdesk must
+   * accept that multipart field for the files to arrive. Live via
+   * `setAttachment()`. Script-tag embed: `data-attachment="true"`.
+   */
+  attachment?: boolean;
   /** Custom headers — sent on every REST call and as socket `auth`. */
   headers?: Record<string, string>;
   theme?: AssistantTheme;
@@ -166,6 +181,8 @@ export interface CSNAssistantAPI {
   setTheme(theme: AssistantTheme): void;
   /** Show / hide the quick-reply chips live — the list is kept. */
   setShowSuggestions(value: boolean): void;
+  /** Turn visitor file attachments on/off live — the open chat is kept; turning it off drops picked-but-unsent files. */
+  setAttachment(value: boolean): void;
   /** Switch language live — strings, bubble text, quick replies and the greeting change; the open chat is kept. Falls back to 'en' for an unknown locale. */
   setLocale(locale: string): void;
   /** Merge new language strings live — same merge as `config` in init(); if the current locale is included, it is re-applied right away. */

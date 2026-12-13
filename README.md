@@ -73,6 +73,7 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     locale: 'en', // en | bn | it built in, or any language you add in config
     isSuggestionsShow: true, // show the quick-reply chips (false hides them, list is kept)
     linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards (see below)
+    attachment: false, // visitor file attachments — true shows the attach button (see below)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
     theme: { // visual only: logo, colour, position, offsets
       logo: "",
@@ -195,6 +196,33 @@ bar links to the PDF in a new tab. Other attachments keep the plain
 `https://example.com/form.pdf`) also shows inline instead of a link
 preview card; the link in the text stays clickable.
 
+### Attachments (file input)
+
+Visitor file attachments are **opt-in and off by default**. Pass
+`attachment: true` in `init()` and a paperclip button appears in the
+composer; without it (or with `attachment: false`) the widget is
+exactly as before — no attach button. A script tag can turn it on with
+`data-attachment="true"`, and it can be switched live with
+`CSNAssistant.setAttachment(true/false)` (turning it off drops any
+picked-but-unsent files; the open chat is kept).
+
+Visitors can attach images, videos, PDFs and common documents
+(`.doc`, `.docx`, `.xls`, `.xlsx`, `.txt`, `.zip`) — up to **5 files**
+per message, **10 MB** each. Picked files preview as chips above the
+composer (image thumbnail, otherwise file name + size) and can be
+removed before sending. A message can be files only, text only, or
+both; the sent files show in the visitor's bubble with the same inline
+image/video/PDF preview as team attachments.
+
+**Backend contract:** a message with files is posted as
+`multipart/form-data` to the same `POST /v1/chat-app/send-message`
+endpoint, with fields `message` (may be empty), `type`, `site_key` and
+each file as `attachments[]`. Helpdesk must accept that multipart field
+(e.g. Laravel `$request->file('attachments')`) and return the stored
+files in the message `attachments` array for them to survive a reload.
+Until Helpdesk does, file sends fail with a visible error in the chat;
+text-only chat is unaffected.
+
 ### Position and offsets
 
 `theme.position` picks the corner: `bottom-right` (default), `bottom-left`,
@@ -251,6 +279,11 @@ config: {
     nameSkip: 'Skip for now',
     composerPlaceholder: 'Start conversation…',
     composerLockedPlaceholder: 'Enter your number above…',
+    attachFile: 'Attach a file',
+    removeAttachment: 'Remove attachment',
+    attachmentTooLarge: 'That file is too large. Please choose a file up to 10 MB.',
+    attachmentTooMany: 'You can attach up to 5 files at a time.',
+    attachmentTypeNotAllowed: 'That file type is not supported. Please choose an image, video, PDF or document.',
     loadFailed: 'Your chat couldn’t be loaded. Please try again later.',
     genericError: 'Something went wrong. Please try again.',
     keepWritingNote: 'You can keep writing here in the meantime.',
@@ -290,6 +323,11 @@ config: {
     nameSkip: 'এখন এড়িয়ে যান',
     composerPlaceholder: 'কথোপকথন শুরু করুন…',
     composerLockedPlaceholder: 'উপরে আপনার নম্বর দিন…',
+    attachFile: 'ফাইল সংযুক্ত করুন',
+    removeAttachment: 'সংযুক্তি সরান',
+    attachmentTooLarge: 'ফাইলটি অনেক বড়। অনুগ্রহ করে সর্বোচ্চ ১০ MB-এর ফাইল বেছে নিন।',
+    attachmentTooMany: 'একবারে সর্বোচ্চ ৫টি ফাইল সংযুক্ত করতে পারবেন।',
+    attachmentTypeNotAllowed: 'এই ধরনের ফাইল সমর্থিত নয়। অনুগ্রহ করে ছবি, ভিডিও, PDF বা ডকুমেন্ট বেছে নিন।',
     loadFailed: 'আপনার চ্যাট লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
     genericError: 'কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
     keepWritingNote: 'এর মধ্যে আপনি এখানে লিখতে থাকতে পারেন।',
@@ -329,6 +367,11 @@ config: {
     nameSkip: 'Salta per ora',
     composerPlaceholder: 'Inizia la conversazione…',
     composerLockedPlaceholder: 'Inserisci il tuo numero qui sopra…',
+    attachFile: 'Allega un file',
+    removeAttachment: 'Rimuovi allegato',
+    attachmentTooLarge: 'Il file è troppo grande. Scegli un file fino a 10 MB.',
+    attachmentTooMany: 'Puoi allegare fino a 5 file alla volta.',
+    attachmentTypeNotAllowed: 'Questo tipo di file non è supportato. Scegli un’immagine, un video, un PDF o un documento.',
     loadFailed: 'Non è stato possibile caricare la chat. Riprova più tardi.',
     genericError: 'Qualcosa è andato storto. Riprova.',
     keepWritingNote: 'Nel frattempo puoi continuare a scrivere qui.',
@@ -405,6 +448,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
 | `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
+| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `attachments[]` to send-message — Helpdesk must accept that field; live via `setAttachment()`; script tag: `data-attachment="true"` |
 | `linkPreviewUrl` | — | Optional host endpoint for link preview cards: `GET ${linkPreviewUrl}?url=<encoded>` returning JSON `{ title, description, image, siteName }`; without it the widget tries a direct fetch of the linked page, which many sites block with CORS (links stay clickable either way); script tag: `data-link-preview-url` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
@@ -487,7 +531,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.4.1.js`) and long cache headers.
+with a versioned filename (`widget-2.5.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
