@@ -72,8 +72,6 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     socketUrl: 'https://helpdesk.example.com',
     locale: 'en', // en | bn | it built in, or any language you add in config
     isSuggestionsShow: true, // show the quick-reply chips (false hides them, list is kept)
-    linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards (see below)
-    attachment: false, // visitor file attachments — true shows the attach button (see below)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
     theme: { // visual only: logo, colour, position, offsets
       logo: "",
