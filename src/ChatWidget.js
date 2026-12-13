@@ -11,6 +11,11 @@ const BOT_DELAY = 700;
 // never holds it up for good.
 const SOCKET_WAIT = 5000;
 
+// Lightbox fade/zoom duration — keep in step with the .csn-lightbox
+// transition in styles.css. The close fallback timer waits a little
+// longer, in case transitionend never fires.
+const LIGHTBOX_MS = 220;
+
 const ICONS = {
   'message-circle':
     '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
@@ -298,6 +303,14 @@ export class Widget {
     // The lightbox's return-focus target, so closing the preview puts
     // the visitor back on the thumbnail / PDF box they opened it from.
     this.lightboxReturnFocus = null;
+    // Lightbox fade state: closing waits for the fade-out before the
+    // overlay is actually hidden, and a reopen during that wait cancels
+    // the pending hide. The sequence number stops a stale animation
+    // frame from re-adding the open class after a close.
+    this.lightboxClosing = false;
+    this.lightboxCloseTimer = null;
+    this.lightboxFinishClose = null;
+    this.lightboxSeq = 0;
     this.onDocumentKeydown = (event) => {
       if (event.key === 'Escape' && this.lightbox && !this.lightbox.hidden) {
         event.preventDefault();
@@ -359,6 +372,13 @@ export class Widget {
       if (event.target === this.lightbox) this.closeLightbox();
     });
     this.lightboxCloseBtn.addEventListener('click', () => this.closeLightbox());
+    // The backdrop's own fade-out finishing ends the close; a timer in
+    // closeLightbox() covers browsers where transitionend never fires.
+    this.lightbox.addEventListener('transitionend', (event) => {
+      if (event.target === this.lightbox && event.propertyName === 'opacity') {
+        this.lightboxFinishClose?.();
+      }
+    });
     document.addEventListener('keydown', this.onDocumentKeydown);
 
     this.bubble.addEventListener('click', () => this.openChat());
@@ -668,20 +688,68 @@ export class Widget {
       this.lightboxCloseBtn.setAttribute('aria-label', 'Close image preview');
     }
 
+    // Reopening while a close fade is still running cancels the pending
+    // hide, so the preview simply fades back in.
+    this.cancelLightboxClose();
+    const seq = ++this.lightboxSeq;
     this.lightbox.hidden = false;
     this.lightboxCloseBtn.focus();
+    // Shown first without the open class (faded out, slightly scaled
+    // down), then the class lands next frame so the transition runs —
+    // the same pattern as the panel's csn-entering animation.
+    requestAnimationFrame(() => {
+      if (seq === this.lightboxSeq && !this.lightbox.hidden && !this.lightboxClosing) {
+        this.lightbox.classList.add('csn-lightbox-open');
+      }
+    });
+  }
+
+  // Visitors who ask their system for reduced motion get the preview
+  // instantly, with no fade or zoom.
+  prefersReducedMotion() {
+    try {
+      return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  }
+
+  cancelLightboxClose() {
+    if (this.lightboxCloseTimer) clearTimeout(this.lightboxCloseTimer);
+    this.lightboxCloseTimer = null;
+    this.lightboxFinishClose = null;
+    this.lightboxClosing = false;
   }
 
   closeLightbox() {
-    if (!this.lightbox || this.lightbox.hidden) return;
-    this.lightbox.hidden = true;
-    this.lightboxImage.removeAttribute('src');
-    this.lightboxImage.alt = '';
-    this.lightboxPdf.hidden = true;
-    this.lightboxPdf.removeAttribute('src');
-    const returnFocus = this.lightboxReturnFocus;
-    this.lightboxReturnFocus = null;
-    if (returnFocus?.isConnected) returnFocus.focus();
+    if (!this.lightbox || this.lightbox.hidden || this.lightboxClosing) return;
+    this.lightboxSeq++;
+    this.lightbox.classList.remove('csn-lightbox-open');
+
+    const finish = () => {
+      this.cancelLightboxClose();
+      this.lightbox.hidden = true;
+      // Cleared only once the fade is over, so the image/PDF does not
+      // vanish from under the fading backdrop.
+      this.lightboxImage.removeAttribute('src');
+      this.lightboxImage.alt = '';
+      this.lightboxPdf.hidden = true;
+      this.lightboxPdf.removeAttribute('src');
+      const returnFocus = this.lightboxReturnFocus;
+      this.lightboxReturnFocus = null;
+      if (returnFocus?.isConnected) returnFocus.focus();
+    };
+
+    if (this.prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    // Fade/zoom out first; transitionend (see buildDom) or this fallback
+    // timer then hides the overlay for real.
+    this.lightboxClosing = true;
+    this.lightboxFinishClose = finish;
+    this.lightboxCloseTimer = setTimeout(finish, LIGHTBOX_MS + 60);
   }
 
   // One attachment sent with a message: an image/video/PDF shows inline,
@@ -1433,6 +1501,7 @@ export class Widget {
   }
 
   destroy() {
+    this.cancelLightboxClose();
     document.removeEventListener('keydown', this.onDocumentKeydown);
     this.socket.disconnect();
     this.host.remove();

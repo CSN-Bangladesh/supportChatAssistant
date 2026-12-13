@@ -763,7 +763,10 @@ button {
 
 /* Full image/PDF preview over the chat, inside the Shadow DOM: dark
    backdrop, centred image or PDF viewer, close button. Closed by the
-   button, a backdrop click, or Escape. */
+   button, a backdrop click, or Escape. Opening fades the backdrop in
+   while the content zooms from slightly small — the same 0.2s ease-out
+   feel as the panel's csn-entering animation; closing reverses it, and
+   only then is the overlay hidden (see closeLightbox). */
 .csn-lightbox {
   position: fixed;
   inset: 0;
@@ -772,6 +775,12 @@ button {
   place-items: center;
   padding: 24px;
   background: rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+.csn-lightbox.csn-lightbox-open {
+  opacity: 1;
 }
 
 .csn-lightbox[hidden] {
@@ -785,6 +794,15 @@ button {
   border-radius: 10px;
   object-fit: contain;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+
+.csn-lightbox.csn-lightbox-open .csn-lightbox-image,
+.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .csn-lightbox-image[hidden],
@@ -804,6 +822,9 @@ button {
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
 }
 
 .csn-lightbox-close {
@@ -827,4 +848,14 @@ button {
 .csn-lightbox-close:focus-visible {
   background: rgba(255, 255, 255, 0.28);
   outline: none;
+}
+
+/* Reduced motion: the preview appears and disappears instantly, with
+   no fade or zoom (closeLightbox also skips its fade wait). */
+@media (prefers-reduced-motion: reduce) {
+  .csn-lightbox,
+  .csn-lightbox-image,
+  .csn-lightbox-pdf {
+    transition: none;
+  }
 }

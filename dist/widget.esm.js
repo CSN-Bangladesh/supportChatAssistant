@@ -64,7 +64,7 @@ class Re {
 function z(i, e) {
   return `csn.chat.token:${i}:${e}`;
 }
-function Le(i, e) {
+function Pe(i, e) {
   try {
     return localStorage.getItem(z(i, e));
   } catch {
@@ -213,19 +213,19 @@ function K(i) {
     !s || typeof s != "object" || (e[t] = { ...S[t] || S.en, ...s });
   return e;
 }
-const b = /* @__PURE__ */ Object.create(null);
-b.open = "0";
-b.close = "1";
-b.ping = "2";
-b.pong = "3";
-b.message = "4";
-b.upgrade = "5";
-b.noop = "6";
-const P = /* @__PURE__ */ Object.create(null);
-Object.keys(b).forEach((i) => {
-  P[b[i]] = i;
+const y = /* @__PURE__ */ Object.create(null);
+y.open = "0";
+y.close = "1";
+y.ping = "2";
+y.pong = "3";
+y.message = "4";
+y.upgrade = "5";
+y.noop = "6";
+const L = /* @__PURE__ */ Object.create(null);
+Object.keys(y).forEach((i) => {
+  L[y[i]] = i;
 });
-const H = { type: "error", data: "parser error" }, me = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", ge = typeof ArrayBuffer == "function", ye = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i && i.buffer instanceof ArrayBuffer, J = ({ type: i, data: e }, t, s) => me && e instanceof Blob ? t ? s(e) : oe(e, s) : ge && (e instanceof ArrayBuffer || ye(e)) ? t ? s(e) : oe(new Blob([e]), s) : s(b[i] + (e || "")), oe = (i, e) => {
+const H = { type: "error", data: "parser error" }, me = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", ge = typeof ArrayBuffer == "function", be = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i && i.buffer instanceof ArrayBuffer, J = ({ type: i, data: e }, t, s) => me && e instanceof Blob ? t ? s(e) : oe(e, s) : ge && (e instanceof ArrayBuffer || be(e)) ? t ? s(e) : oe(new Blob([e]), s) : s(y[i] + (e || "")), oe = (i, e) => {
   const t = new FileReader();
   return t.onload = function() {
     const s = t.result.split(",")[1];
@@ -239,7 +239,7 @@ let U;
 function Oe(i, e) {
   if (me && i.data instanceof Blob)
     return i.data.arrayBuffer().then(ae).then(e);
-  if (ge && (i.data instanceof ArrayBuffer || ye(i.data)))
+  if (ge && (i.data instanceof ArrayBuffer || be(i.data)))
     return e(ae(i.data));
   J(i, !1, (t) => {
     U || (U = new TextEncoder()), e(U.encode(t));
@@ -259,25 +259,25 @@ const Be = (i) => {
   if (typeof i != "string")
     return {
       type: "message",
-      data: be(i, e)
+      data: ye(i, e)
     };
   const t = i.charAt(0);
   return t === "b" ? {
     type: "message",
     data: qe(i.substring(1), e)
-  } : P[t] ? i.length > 1 ? {
-    type: P[t],
+  } : L[t] ? i.length > 1 ? {
+    type: L[t],
     data: i.substring(1)
   } : {
-    type: P[t]
+    type: L[t]
   } : H;
 }, qe = (i, e) => {
   if (Ie) {
     const t = Be(i);
-    return be(t, e);
+    return ye(t, e);
   } else
     return { base64: !0, data: i };
-}, be = (i, e) => {
+}, ye = (i, e) => {
   switch (e) {
     case "blob":
       return i instanceof Blob ? i : new Blob([i]);
@@ -328,7 +328,7 @@ let F;
 function C(i) {
   return i.reduce((e, t) => e + t.length, 0);
 }
-function N(i, e) {
+function T(i, e) {
   if (i[0].length === e)
     return i.shift();
   const t = new Uint8Array(e);
@@ -347,17 +347,17 @@ function De(i, e) {
         if (s === 0) {
           if (C(t) < 1)
             break;
-          const a = N(t, 1);
+          const a = T(t, 1);
           r = (a[0] & 128) === 128, n = a[0] & 127, n < 126 ? s = 3 : n === 126 ? s = 1 : s = 2;
         } else if (s === 1) {
           if (C(t) < 2)
             break;
-          const a = N(t, 2);
+          const a = T(t, 2);
           n = new DataView(a.buffer, a.byteOffset, a.length).getUint16(0), s = 3;
         } else if (s === 2) {
           if (C(t) < 8)
             break;
-          const a = N(t, 8), p = new DataView(a.buffer, a.byteOffset, a.length), u = p.getUint32(0);
+          const a = T(t, 8), p = new DataView(a.buffer, a.byteOffset, a.length), u = p.getUint32(0);
           if (u > Math.pow(2, 21) - 1) {
             c.enqueue(H);
             break;
@@ -366,7 +366,7 @@ function De(i, e) {
         } else {
           if (C(t) < n)
             break;
-          const a = N(t, n);
+          const a = T(t, n);
           c.enqueue(X(r ? a : F.decode(a), e)), s = 0;
         }
         if (n === 0 || n > i) {
@@ -707,7 +707,7 @@ class et extends Qe {
     }), this.pollXhr = e;
   }
 }
-class y extends d {
+class b extends d {
   /**
    * Request constructor
    *
@@ -761,7 +761,7 @@ class y extends d {
       }, 0);
       return;
     }
-    typeof document < "u" && (this._index = y.requestsCount++, y.requests[this._index] = this);
+    typeof document < "u" && (this._index = b.requestsCount++, b.requests[this._index] = this);
   }
   /**
    * Called upon error.
@@ -783,7 +783,7 @@ class y extends d {
           this._xhr.abort();
         } catch {
         }
-      typeof document < "u" && delete y.requests[this._index], this._xhr = null;
+      typeof document < "u" && delete b.requests[this._index], this._xhr = null;
     }
   }
   /**
@@ -804,8 +804,8 @@ class y extends d {
     this._cleanup();
   }
 }
-y.requestsCount = 0;
-y.requests = {};
+b.requestsCount = 0;
+b.requests = {};
 if (typeof document < "u") {
   if (typeof attachEvent == "function")
     attachEvent("onunload", he);
@@ -815,8 +815,8 @@ if (typeof document < "u") {
   }
 }
 function he() {
-  for (let i in y.requests)
-    y.requests.hasOwnProperty(i) && y.requests[i].abort();
+  for (let i in b.requests)
+    b.requests.hasOwnProperty(i) && b.requests[i].abort();
 }
 const tt = (function() {
   const i = _e({
@@ -831,7 +831,7 @@ class st extends et {
     this.supportsBinary = tt && !t;
   }
   request(e = {}) {
-    return Object.assign(e, { xd: this.xd }, this.opts), new y(_e, this.uri(), e);
+    return Object.assign(e, { xd: this.xd }, this.opts), new b(_e, this.uri(), e);
   }
 }
 function _e(i) {
@@ -1338,25 +1338,25 @@ function pt(i, e = "", t) {
   const r = s.host.indexOf(":") !== -1 ? "[" + s.host + "]" : s.host;
   return s.id = s.protocol + "://" + r + ":" + s.port + e, s.href = s.protocol + "://" + r + (t && t.port === s.port ? "" : ":" + s.port), s;
 }
-const dt = typeof ArrayBuffer == "function", ut = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i.buffer instanceof ArrayBuffer, Ne = Object.prototype.toString, ft = typeof Blob == "function" || typeof Blob < "u" && Ne.call(Blob) === "[object BlobConstructor]", mt = typeof File == "function" || typeof File < "u" && Ne.call(File) === "[object FileConstructor]";
+const dt = typeof ArrayBuffer == "function", ut = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i.buffer instanceof ArrayBuffer, Te = Object.prototype.toString, ft = typeof Blob == "function" || typeof Blob < "u" && Te.call(Blob) === "[object BlobConstructor]", mt = typeof File == "function" || typeof File < "u" && Te.call(File) === "[object FileConstructor]";
 function G(i) {
   return dt && (i instanceof ArrayBuffer || ut(i)) || ft && i instanceof Blob || mt && i instanceof File;
 }
-function L(i, e) {
+function P(i, e) {
   if (!i || typeof i != "object")
     return !1;
   if (Array.isArray(i)) {
     for (let t = 0, s = i.length; t < s; t++)
-      if (L(i[t]))
+      if (P(i[t]))
         return !0;
     return !1;
   }
   if (G(i))
     return !0;
   if (i.toJSON && typeof i.toJSON == "function" && arguments.length === 1)
-    return L(i.toJSON(), !0);
+    return P(i.toJSON(), !0);
   for (const t in i)
-    if (Object.prototype.hasOwnProperty.call(i, t) && L(i[t]))
+    if (Object.prototype.hasOwnProperty.call(i, t) && P(i[t]))
       return !0;
   return !1;
 }
@@ -1385,7 +1385,7 @@ function O(i, e, t) {
   }
   return i;
 }
-function yt(i, e) {
+function bt(i, e) {
   return i.data = Y(i.data, e), delete i.attachments, i;
 }
 function Y(i, e) {
@@ -1403,7 +1403,7 @@ function Y(i, e) {
       Object.prototype.hasOwnProperty.call(i, t) && (i[t] = Y(i[t], e));
   return i;
 }
-const bt = [
+const yt = [
   "connect",
   // used on the client side
   "connect_error",
@@ -1437,7 +1437,7 @@ class xt {
    * @param {Object} obj - packet object
    */
   encode(e) {
-    return (e.type === l.EVENT || e.type === l.ACK) && L(e) ? this.encodeAsBinary({
+    return (e.type === l.EVENT || e.type === l.ACK) && P(e) ? this.encodeAsBinary({
       type: e.type === l.EVENT ? l.BINARY_EVENT : l.BINARY_ACK,
       nsp: e.nsp,
       data: e.data,
@@ -1566,7 +1566,7 @@ class Z extends d {
         return typeof t == "string" || le(t);
       case l.EVENT:
       case l.BINARY_EVENT:
-        return Array.isArray(t) && (typeof t[0] == "number" || typeof t[0] == "string" && bt.indexOf(t[0]) === -1);
+        return Array.isArray(t) && (typeof t[0] == "number" || typeof t[0] == "string" && yt.indexOf(t[0]) === -1);
       case l.ACK:
       case l.BINARY_ACK:
         return Array.isArray(t);
@@ -1593,7 +1593,7 @@ class vt {
    */
   takeBinaryData(e) {
     if (this.buffers.push(e), this.buffers.length === this.reconPack.attachments) {
-      const t = yt(this.reconPack, this.buffers);
+      const t = bt(this.reconPack, this.buffers);
       return this.finishedReconstruction(), t;
     }
     return null;
@@ -1633,7 +1633,7 @@ const Et = Object.freeze({
   newListener: 1,
   removeListener: 1
 });
-class Ae extends d {
+class Ne extends d {
   /**
    * `Socket` constructor.
    */
@@ -2389,7 +2389,7 @@ class j extends d {
    */
   socket(e, t) {
     let s = this.nsps[e];
-    return s ? this._autoConnect && !s.active && s.connect() : (s = new Ae(this, e, t), this.nsps[e] = s), s;
+    return s ? this._autoConnect && !s.active && s.connect() : (s = new Ne(this, e, t), this.nsps[e] = s), s;
   }
   /**
    * Called upon a socket close.
@@ -2495,7 +2495,7 @@ function B(i, e) {
 }
 Object.assign(B, {
   Manager: j,
-  Socket: Ae,
+  Socket: Ne,
   io: B,
   connect: B
 });
@@ -2543,7 +2543,7 @@ class _t {
     (e = this.socket) == null || e.disconnect(), this.socket = null;
   }
 }
-const St = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:480px;height:min(720px,calc(100% - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100% - 40px));height:calc(100% - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-expand-btn{display:none}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}', Ct = 700, Nt = 5e3, At = {
+const St = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:480px;height:min(720px,calc(100% - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100% - 40px));height:calc(100% - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100% - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100% - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-expand-btn{display:none}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0;opacity:0;transition:opacity .22s ease-out}.csn-lightbox.csn-lightbox-open{opacity:1}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox.csn-lightbox-open .csn-lightbox-image,.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf{opacity:1;transform:scale(1)}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}@media(prefers-reduced-motion:reduce){.csn-lightbox,.csn-lightbox-image,.csn-lightbox-pdf{transition:none}}', Ct = 700, Tt = 5e3, Nt = 220, At = {
   "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
   "maximize-2": '<path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" />',
@@ -2553,8 +2553,8 @@ const St = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red
 function w(i, e = 18) {
   return `<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${At[i] || ""}</svg>`;
 }
-const Tt = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
-function Pt(i) {
+const Lt = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+function Rt(i) {
   let e = i;
   for (; e; ) {
     const t = e[e.length - 1];
@@ -2573,7 +2573,7 @@ function Pt(i) {
   }
   return e;
 }
-function Rt(i) {
+function Pt(i) {
   try {
     const e = new URL(/^www\./i.test(i) ? `https://${i}` : i);
     return e.protocol !== "http:" && e.protocol !== "https:" || !e.hostname ? null : e.href;
@@ -2584,20 +2584,20 @@ function Rt(i) {
 function D(i) {
   if (!i) return [];
   const e = [];
-  for (const t of String(i).matchAll(Tt)) {
-    const s = Pt(t[0]), n = s && Rt(s);
+  for (const t of String(i).matchAll(Lt)) {
+    const s = Rt(t[0]), n = s && Pt(s);
     n && e.push({ raw: s, href: n, index: t.index });
   }
   return e;
 }
-function Lt(i) {
+function Ot(i) {
   try {
     return new URL(i).hostname.replace(/^www\./, "");
   } catch {
     return "";
   }
 }
-const Ot = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"]), Bt = /* @__PURE__ */ new Set(["mp4", "webm", "mov", "ogv"]);
+const Bt = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"]), It = /* @__PURE__ */ new Set(["mp4", "webm", "mov", "ogv"]);
 function pe(i) {
   if (!i || typeof i != "string") return null;
   try {
@@ -2626,7 +2626,7 @@ function $(i) {
   if (t.startsWith("video/")) return "video";
   if (t.startsWith("application/pdf")) return "pdf";
   const s = de(e.name) || de(e.src || e.url || "");
-  return Ot.has(s) ? "image" : Bt.has(s) ? "video" : s === "pdf" ? "pdf" : null;
+  return Bt.has(s) ? "image" : It.has(s) ? "video" : s === "pdf" ? "pdf" : null;
 }
 function ue(i, e) {
   const t = typeof (i == null ? void 0 : i.name) == "string" ? i.name.trim() : "";
@@ -2637,14 +2637,14 @@ function ue(i, e) {
     return "Attachment";
   }
 }
-function A(i) {
+function N(i) {
   return typeof i == "string" ? i.trim() : "";
 }
-function Te(i, e) {
+function Ae(i, e) {
   if (!i || typeof i != "object") return null;
-  const t = A(i.title), s = A(i.description), n = A(i.siteName) || Lt(e);
+  const t = N(i.title), s = N(i.description), n = N(i.siteName) || Ot(e);
   let r = "";
-  const o = A(i.image);
+  const o = N(i.image);
   if (o)
     try {
       const c = new URL(o, e);
@@ -2654,13 +2654,13 @@ function Te(i, e) {
     }
   return !t && !r ? null : { title: t, description: s, image: r, siteName: n };
 }
-function It(i, e) {
+function qt(i, e) {
   if (typeof DOMParser > "u") return null;
   const t = new DOMParser().parseFromString(i, "text/html"), s = (n) => {
     var r;
     return ((r = t.querySelector(n)) == null ? void 0 : r.getAttribute("content")) || "";
   };
-  return Te(
+  return Ae(
     {
       title: s('meta[property="og:title"]') || t.title || "",
       description: s('meta[property="og:description"]') || s('meta[name="description"]'),
@@ -2679,7 +2679,7 @@ function fe(i) {
   }
   return null;
 }
-const qt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', Ut = `
+const Ut = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', Ft = `
   <button type="button" class="csn-bubble" part="bubble"></button>
   <section class="csn-panel" role="dialog" aria-label="CSN Assistant" hidden>
     <header class="csn-header">
@@ -2708,9 +2708,9 @@ const qt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
     <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
   </div>
 `;
-class Ft {
+class Mt {
   constructor(e) {
-    this.config = e, this.strings = e.strings || K({}), this.customStrings = { ...e.customStrings || {} }, this.t = re(e.locale, this.strings), this.api = new Re(e), this.socket = new _t(e), this.token = Le(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.typing = !1, this.replying = !1, this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.onDocumentKeydown = (t) => {
+    this.config = e, this.strings = e.strings || K({}), this.customStrings = { ...e.customStrings || {} }, this.t = re(e.locale, this.strings), this.api = new Re(e), this.socket = new _t(e), this.token = Pe(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.typing = !1, this.replying = !1, this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.lightboxClosing = !1, this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxSeq = 0, this.onDocumentKeydown = (t) => {
       t.key === "Escape" && this.lightbox && !this.lightbox.hidden && (t.preventDefault(), this.closeLightbox());
     }, this.run = 0, this.sending = Promise.resolve(), this.buildDom();
   }
@@ -2720,10 +2720,13 @@ class Ft {
     const e = document.createElement("style");
     e.textContent = St, this.shadow.appendChild(e);
     const t = document.createElement("div");
-    for (t.innerHTML = Ut; t.firstChild; ) this.shadow.appendChild(t.firstChild);
+    for (t.innerHTML = Ft; t.firstChild; ) this.shadow.appendChild(t.firstChild);
     this.bubble = this.shadow.querySelector(".csn-bubble"), this.bubble.innerHTML = `${w("message-circle", 18)}<span></span>`, this.panel = this.shadow.querySelector(".csn-panel"), this.applyTheme(), this.expandBtn = this.shadow.querySelector(".csn-expand-btn"), this.expandBtn.innerHTML = w("maximize-2", 18), this.scroller = this.shadow.querySelector(".csn-scroller"), this.messagesEl = this.shadow.querySelector(".csn-messages"), this.suggestionsEl = this.shadow.querySelector(".csn-suggestions"), this.composerForm = this.shadow.querySelector(".csn-composer"), this.composer = this.shadow.querySelector(".csn-composer textarea"), this.sendBtn = this.shadow.querySelector(".csn-send"), this.lightbox = this.shadow.querySelector(".csn-lightbox"), this.lightboxImage = this.shadow.querySelector(".csn-lightbox-image"), this.lightboxPdf = this.shadow.querySelector(".csn-lightbox-pdf"), this.lightboxCloseBtn = this.shadow.querySelector(".csn-lightbox-close"), this.lightbox.addEventListener("click", (s) => {
       s.target === this.lightbox && this.closeLightbox();
-    }), this.lightboxCloseBtn.addEventListener("click", () => this.closeLightbox()), document.addEventListener("keydown", this.onDocumentKeydown), this.bubble.addEventListener("click", () => this.openChat()), this.shadow.querySelector(".csn-close-btn").addEventListener("click", () => this.closeChat()), this.expandBtn.addEventListener("click", () => this.toggleExpanded()), this.composerForm.addEventListener("submit", (s) => {
+    }), this.lightboxCloseBtn.addEventListener("click", () => this.closeLightbox()), this.lightbox.addEventListener("transitionend", (s) => {
+      var n;
+      s.target === this.lightbox && s.propertyName === "opacity" && ((n = this.lightboxFinishClose) == null || n.call(this));
+    }), document.addEventListener("keydown", this.onDocumentKeydown), this.bubble.addEventListener("click", () => this.openChat()), this.shadow.querySelector(".csn-close-btn").addEventListener("click", () => this.closeChat()), this.expandBtn.addEventListener("click", () => this.toggleExpanded()), this.composerForm.addEventListener("submit", (s) => {
       s.preventDefault(), this.send();
     }), this.composer.addEventListener("input", () => this.updateComposer()), this.composer.addEventListener("keydown", (s) => this.onComposerKey(s)), this.updateComposer();
   }
@@ -2796,14 +2799,14 @@ class Ft {
           credentials: "omit",
           referrerPolicy: "no-referrer"
         });
-        return r.ok ? Te(await r.json(), e) : null;
+        return r.ok ? Ae(await r.json(), e) : null;
       }
       const s = await fetch(e, {
         headers: { Accept: "text/html" },
         credentials: "omit",
         referrerPolicy: "no-referrer"
       });
-      return s.ok ? It(await s.text(), e) : null;
+      return s.ok ? qt(await s.text(), e) : null;
     } catch {
       return null;
     }
@@ -2883,13 +2886,39 @@ class Ft {
   // scrolled. Opening/closing never touches the chat panel's state.
   openLightbox(e, t, s, n = "image") {
     const r = pe(e);
-    !r || !this.lightbox || (this.lightboxReturnFocus = s || this.shadow.activeElement || null, n === "pdf" ? (this.lightboxImage.hidden = !0, this.lightboxImage.removeAttribute("src"), this.lightboxImage.alt = "", this.lightboxPdf.src = r, this.lightboxPdf.title = t || "PDF preview", this.lightboxPdf.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `PDF preview: ${t}` : "PDF preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close PDF preview")) : (this.lightboxPdf.hidden = !0, this.lightboxPdf.removeAttribute("src"), this.lightboxImage.src = r, this.lightboxImage.alt = t || "", this.lightboxImage.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `Image preview: ${t}` : "Image preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close image preview")), this.lightbox.hidden = !1, this.lightboxCloseBtn.focus());
+    if (!r || !this.lightbox) return;
+    this.lightboxReturnFocus = s || this.shadow.activeElement || null, n === "pdf" ? (this.lightboxImage.hidden = !0, this.lightboxImage.removeAttribute("src"), this.lightboxImage.alt = "", this.lightboxPdf.src = r, this.lightboxPdf.title = t || "PDF preview", this.lightboxPdf.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `PDF preview: ${t}` : "PDF preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close PDF preview")) : (this.lightboxPdf.hidden = !0, this.lightboxPdf.removeAttribute("src"), this.lightboxImage.src = r, this.lightboxImage.alt = t || "", this.lightboxImage.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `Image preview: ${t}` : "Image preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close image preview")), this.cancelLightboxClose();
+    const o = ++this.lightboxSeq;
+    this.lightbox.hidden = !1, this.lightboxCloseBtn.focus(), requestAnimationFrame(() => {
+      o === this.lightboxSeq && !this.lightbox.hidden && !this.lightboxClosing && this.lightbox.classList.add("csn-lightbox-open");
+    });
+  }
+  // Visitors who ask their system for reduced motion get the preview
+  // instantly, with no fade or zoom.
+  prefersReducedMotion() {
+    var e;
+    try {
+      return !!((e = window.matchMedia) != null && e.call(window, "(prefers-reduced-motion: reduce)").matches);
+    } catch {
+      return !1;
+    }
+  }
+  cancelLightboxClose() {
+    this.lightboxCloseTimer && clearTimeout(this.lightboxCloseTimer), this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxClosing = !1;
   }
   closeLightbox() {
-    if (!this.lightbox || this.lightbox.hidden) return;
-    this.lightbox.hidden = !0, this.lightboxImage.removeAttribute("src"), this.lightboxImage.alt = "", this.lightboxPdf.hidden = !0, this.lightboxPdf.removeAttribute("src");
-    const e = this.lightboxReturnFocus;
-    this.lightboxReturnFocus = null, e != null && e.isConnected && e.focus();
+    if (!this.lightbox || this.lightbox.hidden || this.lightboxClosing) return;
+    this.lightboxSeq++, this.lightbox.classList.remove("csn-lightbox-open");
+    const e = () => {
+      this.cancelLightboxClose(), this.lightbox.hidden = !0, this.lightboxImage.removeAttribute("src"), this.lightboxImage.alt = "", this.lightboxPdf.hidden = !0, this.lightboxPdf.removeAttribute("src");
+      const t = this.lightboxReturnFocus;
+      this.lightboxReturnFocus = null, t != null && t.isConnected && t.focus();
+    };
+    if (this.prefersReducedMotion()) {
+      e();
+      return;
+    }
+    this.lightboxClosing = !0, this.lightboxFinishClose = e, this.lightboxCloseTimer = setTimeout(e, Nt + 60);
   }
   // One attachment sent with a message: an image/video/PDF shows inline,
   // anything else keeps the plain "📎 name" file link. An attachment
@@ -3118,7 +3147,7 @@ ${t}` : t
     const n = t ? this.t.perfectWithName(t) : this.t.perfectWithoutName, r = `+39 ${this.phone}`, o = this.t.keepWritingNote;
     /service/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingService}`, note: o }) : /documents/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingDocuments}`, note: o }) : /operator/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingOperator}`, strong: r, rest: this.t.greetingOperatorRest, note: o }) : await this.botSay({ text: `${n}${this.t.greetingDefault}`, strong: r, rest: this.t.greetingDefaultRest, note: o }), this.step = "chat", this.render(), this.focus(this.composer);
     try {
-      await this.connect(), await this.socket.connected(Nt);
+      await this.connect(), await this.socket.connected(Tt);
     } catch {
     }
     s === this.run && this.post(this.firstMessage);
@@ -3246,22 +3275,22 @@ ${e}` : (this.firstMessage = e, this.askPhone());
       const n = document.createElement("img");
       n.src = e.avatarUrl, n.alt = "", s.appendChild(n);
     } else
-      s.innerHTML = qt;
+      s.innerHTML = Ut;
     this.shadow.querySelector(".csn-header-text h2").textContent = this.t.title, this.shadow.querySelector(".csn-header-text p").textContent = this.t.subtitle;
   }
   destroy() {
-    document.removeEventListener("keydown", this.onDocumentKeydown), this.socket.disconnect(), this.host.remove();
+    this.cancelLightboxClose(), document.removeEventListener("keydown", this.onDocumentKeydown), this.socket.disconnect(), this.host.remove();
   }
 }
-const Mt = "https://helpdesk.test/api";
-function Dt(i) {
+const Dt = "https://helpdesk.test/api";
+function $t(i) {
   try {
     return new URL(i).origin;
   } catch {
     return;
   }
 }
-function T(i) {
+function A(i) {
   if (typeof i == "number" && Number.isFinite(i)) return `${i}px`;
   if (typeof i == "string") {
     const e = i.trim();
@@ -3270,9 +3299,9 @@ function T(i) {
   }
   return null;
 }
-function $t(i = {}) {
+function zt(i = {}) {
   var c, a, p, u, m, x, ee, te, se, ie;
-  const e = (i.apiUrl || Mt).replace(/\/$/, ""), t = (i.socketUrl || Dt(e) || "").replace(/\/$/, ""), s = {
+  const e = (i.apiUrl || Dt).replace(/\/$/, ""), t = (i.socketUrl || $t(e) || "").replace(/\/$/, ""), s = {
     ...i.messages || {},
     ...i.i18n || {},
     ...i.locales || {},
@@ -3302,10 +3331,10 @@ function $t(i = {}) {
       // `bottom` (default 24px); `left` / `right` the same way (16px).
       // The offset for the other side is ignored for that position.
       // A number means pixels, a string is a CSS length ('80px', '5rem').
-      top: T((p = i.theme) == null ? void 0 : p.top),
-      bottom: T((u = i.theme) == null ? void 0 : u.bottom),
-      left: T((m = i.theme) == null ? void 0 : m.left),
-      right: T((x = i.theme) == null ? void 0 : x.right),
+      top: A((p = i.theme) == null ? void 0 : p.top),
+      bottom: A((u = i.theme) == null ? void 0 : u.bottom),
+      left: A((m = i.theme) == null ? void 0 : m.left),
+      right: A((x = i.theme) == null ? void 0 : x.right),
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
       // the same header image — pass either one, the other follows.
       logo: ((ee = i.theme) == null ? void 0 : ee.logo) || ((te = i.theme) == null ? void 0 : te.avatarUrl) || null,
@@ -3323,16 +3352,16 @@ function $t(i = {}) {
   };
 }
 let h = null;
-function zt(i) {
+function Kt(i) {
   const e = () => {
     var t;
-    h = new Ft(i), i.autoOpen && h.openChat(), (t = i.onReady) == null || t.call(i, h);
+    h = new Mt(i), i.autoOpen && h.openChat(), (t = i.onReady) == null || t.call(i, h);
   };
   return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e, { once: !0 }) : e(), h;
 }
-const Pe = {
+const Le = {
   init(i = {}) {
-    return i.siteKey || console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.'), h && h.destroy(), h = null, zt($t(i));
+    return i.siteKey || console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.'), h && h.destroy(), h = null, Kt(zt(i));
   },
   open() {
     h == null || h.openChat();
@@ -3368,7 +3397,7 @@ const Pe = {
     h == null || h.setConfig(i);
   }
 };
-function Kt() {
+function Ht() {
   if (typeof document > "u") return;
   const i = document.currentScript;
   if (!i || !i.dataset) return;
@@ -3392,7 +3421,7 @@ function Kt() {
       console.warn("[CSN Assistant] data-config is not valid JSON — ignoring it.");
     }
   const r = e.isSuggestionsShow ?? e.showSuggestions, o = r === void 0 ? void 0 : r !== "false";
-  Pe.init({
+  Le.init({
     siteKey: e.siteKey,
     type: e.type,
     apiUrl: e.apiUrl,
@@ -3415,9 +3444,9 @@ function Kt() {
     autoOpen: e.autoOpen === "true"
   });
 }
-Kt();
-typeof window < "u" && (window.CSNAssistant = Pe);
+Ht();
+typeof window < "u" && (window.CSNAssistant = Le);
 export {
-  Pe as default
+  Le as default
 };
 //# sourceMappingURL=widget.esm.js.map
