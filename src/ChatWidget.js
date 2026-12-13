@@ -90,6 +90,63 @@ function previewDomain(url) {
   }
 }
 
+const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg']);
+const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'ogv']);
+
+// An attachment / media address as a safe http(s) URL, or null. Relative
+// attachment paths are resolved against the page first; javascript:,
+// data: and every other scheme are refused, so a message can never
+// smuggle one into an <img>, <video> or file link.
+function safeHttpUrl(value) {
+  if (!value || typeof value !== 'string') return null;
+  try {
+    const url = new URL(value, document.baseURI);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function fileExtension(value) {
+  if (!value || typeof value !== 'string') return '';
+  let path = value;
+  try {
+    path = new URL(value, document.baseURI).pathname;
+  } catch {
+    path = value.split(/[?#]/)[0];
+  }
+  const match = /\.([a-z0-9]+)$/i.exec(path.trim());
+  return match ? match[1].toLowerCase() : '';
+}
+
+// Whether a file / URL is an image or a video to show inline, from its
+// mime type when the API sends one, otherwise from the extension of its
+// name or address. Anything else stays a plain file link.
+function mediaKind(fileOrUrl) {
+  const file = typeof fileOrUrl === 'string' ? { src: fileOrUrl } : fileOrUrl || {};
+  const mime = String(
+    file.mime || file.mime_type || file.mimeType || file.content_type || file.contentType || file.type || '',
+  ).toLowerCase();
+  if (mime.startsWith('image/')) return 'image';
+  if (mime.startsWith('video/')) return 'video';
+
+  const extension = fileExtension(file.name) || fileExtension(file.src || file.url || '');
+  if (IMAGE_EXTENSIONS.has(extension)) return 'image';
+  if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+  return null;
+}
+
+function fileLabel(file, src) {
+  const name = typeof file?.name === 'string' ? file.name.trim() : '';
+  if (name) return name;
+  try {
+    return decodeURIComponent(new URL(src).pathname.split('/').filter(Boolean).pop() || 'Attachment');
+  } catch {
+    return 'Attachment';
+  }
+}
+
 function cleanPreviewText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
@@ -182,6 +239,10 @@ const SHELL_HTML = `
       <button type="submit" class="csn-send" aria-label="Send message">${icon('send-plane', 18)}</button>
     </form>
   </section>
+  <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${icon('x', 24)}</button>
+    <img class="csn-lightbox-image" alt="" />
+  </div>
 `;
 
 // One live chat widget. Created by CSNAssistant.init(), lives in a Shadow
@@ -231,6 +292,15 @@ export class Widget {
     // URL -> Promise of metadata (or null). Failures are cached too, so
     // a re-render or locale change never refetches.
     this.linkPreviewCache = new Map();
+    // The image lightbox's return-focus target, so closing the preview
+    // puts the visitor back on the thumbnail they opened it from.
+    this.lightboxReturnFocus = null;
+    this.onDocumentKeydown = (event) => {
+      if (event.key === 'Escape' && this.lightbox && !this.lightbox.hidden) {
+        event.preventDefault();
+        this.closeLightbox();
+      }
+    };
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -276,6 +346,16 @@ export class Widget {
     this.composerForm = this.shadow.querySelector('.csn-composer');
     this.composer = this.shadow.querySelector('.csn-composer textarea');
     this.sendBtn = this.shadow.querySelector('.csn-send');
+    this.lightbox = this.shadow.querySelector('.csn-lightbox');
+    this.lightboxImage = this.shadow.querySelector('.csn-lightbox-image');
+    this.lightboxCloseBtn = this.shadow.querySelector('.csn-lightbox-close');
+
+    this.lightbox.addEventListener('click', (event) => {
+      // Backdrop only — clicking the image itself keeps the preview open.
+      if (event.target === this.lightbox) this.closeLightbox();
+    });
+    this.lightboxCloseBtn.addEventListener('click', () => this.closeLightbox());
+    document.addEventListener('keydown', this.onDocumentKeydown);
 
     this.bubble.addEventListener('click', () => this.openChat());
     this.shadow.querySelector('.csn-close-btn').addEventListener('click', () => this.closeChat());
@@ -462,10 +542,10 @@ export class Widget {
   // Show the preview card for a message's first link, once its metadata
   // arrives. Nothing shows while loading; the card is inserted into its
   // own bubble (before the anchor fillBubble left for it), so the rest
-  // of the list is never rebuilt.
-  addLinkPreview(bubble, message, anchor) {
-    const first = findUrls(message.text)[0] || findUrls(message.rest)[0];
-    if (!first) return;
+  // of the list is never rebuilt. A direct image/video link is shown
+  // inline by fillBubble instead — never both.
+  addLinkPreview(bubble, message, anchor, first) {
+    if (!first || mediaKind(first.href)) return;
     this.linkPreview(first.href)
       .then((preview) => {
         if (!preview || anchor.parentNode !== bubble) return;
@@ -474,6 +554,86 @@ export class Widget {
         this.scrollToBottom();
       })
       .catch(() => {});
+  }
+
+  // An image or video shown inline in a bubble, like WhatsApp /
+  // Messenger. An image is a thumbnail button — clicking it opens the
+  // full preview (lightbox). A video plays inline with its controls.
+  // The src is set as a DOM property and only ever an http(s) address
+  // (checked by the caller), never innerHTML.
+  mediaElement(src, kind, label) {
+    if (kind === 'video') {
+      const video = document.createElement('video');
+      video.className = 'csn-message-media csn-message-video';
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+      video.src = src;
+      video.title = label;
+      video.setAttribute('aria-label', label);
+      video.textContent = label;
+      return video;
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'csn-message-media-button';
+    button.title = label;
+    button.setAttribute('aria-label', `Open image preview: ${label}`);
+
+    const image = document.createElement('img');
+    image.className = 'csn-message-media csn-message-image';
+    image.src = src;
+    image.alt = label;
+    image.title = label;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    button.append(image);
+    button.addEventListener('click', () => this.openLightbox(src, label, button));
+    return button;
+  }
+
+  // Full image preview over the chat, inside the Shadow DOM so the host
+  // page's CSS cannot break it. Opening/closing never touches the chat
+  // panel's state.
+  openLightbox(src, label, returnFocus) {
+    const safeSrc = safeHttpUrl(src);
+    if (!safeSrc || !this.lightbox) return;
+    this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
+    this.lightboxImage.src = safeSrc;
+    this.lightboxImage.alt = label || '';
+    this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
+    this.lightbox.hidden = false;
+    this.lightboxCloseBtn.focus();
+  }
+
+  closeLightbox() {
+    if (!this.lightbox || this.lightbox.hidden) return;
+    this.lightbox.hidden = true;
+    this.lightboxImage.removeAttribute('src');
+    this.lightboxImage.alt = '';
+    const returnFocus = this.lightboxReturnFocus;
+    this.lightboxReturnFocus = null;
+    if (returnFocus?.isConnected) returnFocus.focus();
+  }
+
+  // One attachment sent with a message: an image/video shows inline,
+  // anything else keeps the plain "📎 name" file link. An attachment
+  // whose address is not http(s) is skipped rather than rendered.
+  attachmentElement(file) {
+    const src = safeHttpUrl(file?.src || file?.url || '');
+    if (!src) return null;
+    const label = fileLabel(file, src);
+    const kind = mediaKind(file);
+    if (kind) return this.mediaElement(src, kind, label);
+
+    const link = document.createElement('a');
+    link.className = 'csn-file-link';
+    link.href = src;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `📎 ${label}`;
+    return link;
   }
 
   // Fill a bubble with a message's contents. Built with DOM APIs on
@@ -491,19 +651,26 @@ export class Widget {
     if (message.rest) this.appendLinkified(bubble, message.rest);
 
     // Invisible anchor where the link preview card will land, below the
-    // text and above any files / note, when its metadata arrives.
+    // text and above any files / note, when its metadata arrives. When
+    // the first link is a direct image/video file, the media itself
+    // shows inline here instead of a preview card — no double preview;
+    // the link in the text stays clickable either way.
     const previewAnchor = document.createComment('csn-link-preview');
     bubble.append(previewAnchor);
-    this.addLinkPreview(bubble, message, previewAnchor);
+    const firstLink = findUrls(message.text)[0] || findUrls(message.rest)[0];
+    const firstLinkKind = firstLink ? mediaKind(firstLink.href) : null;
+    if (firstLink && firstLinkKind) {
+      bubble.insertBefore(
+        this.mediaElement(firstLink.href, firstLinkKind, fileLabel(null, firstLink.href)),
+        previewAnchor,
+      );
+    } else {
+      this.addLinkPreview(bubble, message, previewAnchor, firstLink);
+    }
 
     for (const file of message.files || []) {
-      const link = document.createElement('a');
-      link.className = 'csn-file-link';
-      link.href = file.src;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = `📎 ${file.name}`;
-      bubble.append(link);
+      const attachment = this.attachmentElement(file);
+      if (attachment) bubble.append(attachment);
     }
 
     if (message.note) {
@@ -1199,6 +1366,7 @@ export class Widget {
   }
 
   destroy() {
+    document.removeEventListener('keydown', this.onDocumentKeydown);
     this.socket.disconnect();
     this.host.remove();
   }
