@@ -1,4 +1,4 @@
-class Re {
+class Be {
   constructor({ apiUrl: e, siteKey: t, type: s, locale: n, headers: r = {} }) {
     this.apiUrl = e.replace(/\/$/, ""), this.siteKey = t, this.type = s, this.locale = n, this.headers = { ...r };
   }
@@ -8,28 +8,34 @@ class Re {
   setHeaders(e) {
     this.headers = { ...this.headers, ...e };
   }
-  buildHeaders(e = {}) {
-    const t = {
+  buildHeaders(e = {}, { contentType: t = !0 } = {}) {
+    const s = {
       Accept: "application/json",
-      "Content-Type": "application/json",
+      ...t ? { "Content-Type": "application/json" } : {},
       "X-Requested-With": "XMLHttpRequest",
       "Accept-Language": this.locale,
       ...this.headers,
       ...e
     };
-    return this.siteKey && !t["X-Site-Key"] && (t["X-Site-Key"] = this.siteKey), t;
+    if (!t)
+      for (const n of Object.keys(s))
+        n.toLowerCase() === "content-type" && delete s[n];
+    return this.siteKey && !s["X-Site-Key"] && (s["X-Site-Key"] = this.siteKey), s;
   }
-  async request(e, { method: t = "GET", body: s, token: n } = {}) {
-    const r = this.buildHeaders(n ? { Authorization: `Bearer ${n}` } : {}), o = await fetch(`${this.apiUrl}${e}`, {
+  async request(e, { method: t = "GET", body: s, formData: n, token: r } = {}) {
+    const o = this.buildHeaders(
+      r ? { Authorization: `Bearer ${r}` } : {},
+      { contentType: !n }
+    ), c = await fetch(`${this.apiUrl}${e}`, {
       method: t,
-      headers: r,
-      body: s === void 0 ? void 0 : JSON.stringify(s)
-    }), c = await o.json().catch(() => ({}));
-    if (!o.ok) {
-      const a = new Error(c.message || `Helpdesk request failed (${o.status})`);
-      throw a.status = o.status, a.data = c, a;
+      headers: o,
+      body: n ?? (s === void 0 ? void 0 : JSON.stringify(s))
+    }), a = await c.json().catch(() => ({}));
+    if (!c.ok) {
+      const p = new Error(a.message || `Helpdesk request failed (${c.status})`);
+      throw p.status = c.status, p.data = a, p;
     }
-    return c;
+    return a;
   }
   // Signs the visitor up with Helpdesk, or back in: their number is all it
   // asks for. Returns the access token string.
@@ -60,18 +66,33 @@ class Re {
       body: { message: t, type: this.type, site_key: this.siteKey }
     });
   }
+  // Same endpoint, multipart: the message (possibly empty) plus each
+  // file as `attachments[]` — the Laravel-style array Helpdesk reads
+  // with $request->file('attachments'). No manual Content-Type: the
+  // browser sets the multipart boundary (see buildHeaders).
+  async sendMessageWithAttachments(e, t, s) {
+    const n = new FormData();
+    n.append("message", t ?? ""), n.append("type", this.type), n.append("site_key", this.siteKey);
+    for (const r of s || [])
+      n.append("attachments[]", r, r.name);
+    return this.request("/v1/chat-app/send-message", {
+      method: "POST",
+      token: e,
+      formData: n
+    });
+  }
 }
 function z(i, e) {
   return `csn.chat.token:${i}:${e}`;
 }
-function Pe(i, e) {
+function Fe(i, e) {
   try {
     return localStorage.getItem(z(i, e));
   } catch {
     return null;
   }
 }
-function ne(i, e, t) {
+function oe(i, e, t) {
   try {
     t ? localStorage.setItem(z(i, e), t) : localStorage.removeItem(z(i, e));
   } catch {
@@ -106,6 +127,11 @@ First, please share your `,
     nameSkip: "Skip for now",
     composerPlaceholder: "Start conversation…",
     composerLockedPlaceholder: "Enter your number above…",
+    attachFile: "Attach a file",
+    removeAttachment: "Remove attachment",
+    attachmentTooLarge: "That file is too large. Please choose a file up to 10 MB.",
+    attachmentTooMany: "You can attach up to 5 files at a time.",
+    attachmentTypeNotAllowed: "That file type is not supported. Please choose an image, video, PDF or document.",
     loadFailed: "Your chat couldn’t be loaded. Please try again later.",
     genericError: "Something went wrong. Please try again.",
     keepWritingNote: "You can keep writing here in the meantime.",
@@ -147,6 +173,11 @@ First, please share your `,
     nameSkip: "এখন এড়িয়ে যান",
     composerPlaceholder: "কথোপকথন শুরু করুন…",
     composerLockedPlaceholder: "উপরে আপনার নম্বর দিন…",
+    attachFile: "ফাইল সংযুক্ত করুন",
+    removeAttachment: "সংযুক্তি সরান",
+    attachmentTooLarge: "ফাইলটি অনেক বড়। অনুগ্রহ করে সর্বোচ্চ ১০ MB-এর ফাইল বেছে নিন।",
+    attachmentTooMany: "একবারে সর্বোচ্চ ৫টি ফাইল সংযুক্ত করতে পারবেন।",
+    attachmentTypeNotAllowed: "এই ধরনের ফাইল সমর্থিত নয়। অনুগ্রহ করে ছবি, ভিডিও, PDF বা ডকুমেন্ট বেছে নিন।",
     loadFailed: "আপনার চ্যাট লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
     genericError: "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
     keepWritingNote: "এর মধ্যে আপনি এখানে লিখতে থাকতে পারেন।",
@@ -188,6 +219,11 @@ Per prima cosa, condividi il tuo `,
     nameSkip: "Salta per ora",
     composerPlaceholder: "Inizia la conversazione…",
     composerLockedPlaceholder: "Inserisci il tuo numero qui sopra…",
+    attachFile: "Allega un file",
+    removeAttachment: "Rimuovi allegato",
+    attachmentTooLarge: "Il file è troppo grande. Scegli un file fino a 10 MB.",
+    attachmentTooMany: "Puoi allegare fino a 5 file alla volta.",
+    attachmentTypeNotAllowed: "Questo tipo di file non è supportato. Scegli un’immagine, un video, un PDF o un documento.",
     loadFailed: "Non è stato possibile caricare la chat. Riprova più tardi.",
     genericError: "Qualcosa è andato storto. Riprova.",
     keepWritingNote: "Nel frattempo puoi continuare a scrivere qui.",
@@ -202,11 +238,11 @@ Per prima cosa, condividi il tuo `,
     skipForNow: "Salta per ora"
   }
 };
-function re(i, e) {
+function ae(i, e) {
   const t = e || S;
   return t[i] || t.en || S.en;
 }
-function K(i) {
+function H(i) {
   const e = { ...S };
   if (!i || typeof i != "object") return e;
   for (const [t, s] of Object.entries(i))
@@ -221,63 +257,63 @@ y.pong = "3";
 y.message = "4";
 y.upgrade = "5";
 y.noop = "6";
-const L = /* @__PURE__ */ Object.create(null);
+const P = /* @__PURE__ */ Object.create(null);
 Object.keys(y).forEach((i) => {
-  L[y[i]] = i;
+  P[y[i]] = i;
 });
-const H = { type: "error", data: "parser error" }, me = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", ge = typeof ArrayBuffer == "function", be = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i && i.buffer instanceof ArrayBuffer, J = ({ type: i, data: e }, t, s) => me && e instanceof Blob ? t ? s(e) : oe(e, s) : ge && (e instanceof ArrayBuffer || be(e)) ? t ? s(e) : oe(new Blob([e]), s) : s(y[i] + (e || "")), oe = (i, e) => {
+const K = { type: "error", data: "parser error" }, ge = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", be = typeof ArrayBuffer == "function", ye = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i && i.buffer instanceof ArrayBuffer, J = ({ type: i, data: e }, t, s) => ge && e instanceof Blob ? t ? s(e) : ce(e, s) : be && (e instanceof ArrayBuffer || ye(e)) ? t ? s(e) : ce(new Blob([e]), s) : s(y[i] + (e || "")), ce = (i, e) => {
   const t = new FileReader();
   return t.onload = function() {
     const s = t.result.split(",")[1];
     e("b" + (s || ""));
   }, t.readAsDataURL(i);
 };
-function ae(i) {
+function he(i) {
   return i instanceof Uint8Array ? i : i instanceof ArrayBuffer ? new Uint8Array(i) : new Uint8Array(i.buffer, i.byteOffset, i.byteLength);
 }
-let U;
-function Oe(i, e) {
-  if (me && i.data instanceof Blob)
-    return i.data.arrayBuffer().then(ae).then(e);
-  if (ge && (i.data instanceof ArrayBuffer || be(i.data)))
-    return e(ae(i.data));
+let M;
+function Ie(i, e) {
+  if (ge && i.data instanceof Blob)
+    return i.data.arrayBuffer().then(he).then(e);
+  if (be && (i.data instanceof ArrayBuffer || ye(i.data)))
+    return e(he(i.data));
   J(i, !1, (t) => {
-    U || (U = new TextEncoder()), e(U.encode(t));
+    M || (M = new TextEncoder()), e(M.encode(t));
   });
 }
-const ce = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", _ = typeof Uint8Array > "u" ? [] : new Uint8Array(256);
-for (let i = 0; i < ce.length; i++)
-  _[ce.charCodeAt(i)] = i;
-const Be = (i) => {
+const le = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", _ = typeof Uint8Array > "u" ? [] : new Uint8Array(256);
+for (let i = 0; i < le.length; i++)
+  _[le.charCodeAt(i)] = i;
+const qe = (i) => {
   let e = i.length * 0.75, t = i.length, s, n = 0, r, o, c, a;
   i[i.length - 1] === "=" && (e--, i[i.length - 2] === "=" && e--);
   const p = new ArrayBuffer(e), u = new Uint8Array(p);
   for (s = 0; s < t; s += 4)
     r = _[i.charCodeAt(s)], o = _[i.charCodeAt(s + 1)], c = _[i.charCodeAt(s + 2)], a = _[i.charCodeAt(s + 3)], u[n++] = r << 2 | o >> 4, u[n++] = (o & 15) << 4 | c >> 2, u[n++] = (c & 3) << 6 | a & 63;
   return p;
-}, Ie = typeof ArrayBuffer == "function", X = (i, e) => {
+}, Me = typeof ArrayBuffer == "function", Q = (i, e) => {
   if (typeof i != "string")
     return {
       type: "message",
-      data: ye(i, e)
+      data: xe(i, e)
     };
   const t = i.charAt(0);
   return t === "b" ? {
     type: "message",
-    data: qe(i.substring(1), e)
-  } : L[t] ? i.length > 1 ? {
-    type: L[t],
+    data: Ue(i.substring(1), e)
+  } : P[t] ? i.length > 1 ? {
+    type: P[t],
     data: i.substring(1)
   } : {
-    type: L[t]
-  } : H;
-}, qe = (i, e) => {
-  if (Ie) {
-    const t = Be(i);
-    return ye(t, e);
+    type: P[t]
+  } : K;
+}, Ue = (i, e) => {
+  if (Me) {
+    const t = qe(i);
+    return xe(t, e);
   } else
     return { base64: !0, data: i };
-}, ye = (i, e) => {
+}, xe = (i, e) => {
   switch (e) {
     case "blob":
       return i instanceof Blob ? i : new Blob([i]);
@@ -285,27 +321,27 @@ const Be = (i) => {
     default:
       return i instanceof ArrayBuffer ? i : i.buffer;
   }
-}, xe = "", Ue = (i, e) => {
+}, ve = "", De = (i, e) => {
   const t = i.length, s = new Array(t);
   let n = 0;
   i.forEach((r, o) => {
     J(r, !1, (c) => {
-      s[o] = c, ++n === t && e(s.join(xe));
+      s[o] = c, ++n === t && e(s.join(ve));
     });
   });
-}, Fe = (i, e) => {
-  const t = i.split(xe), s = [];
+}, $e = (i, e) => {
+  const t = i.split(ve), s = [];
   for (let n = 0; n < t.length; n++) {
-    const r = X(t[n], e);
+    const r = Q(t[n], e);
     if (s.push(r), r.type === "error")
       break;
   }
   return s;
 };
-function Me() {
+function ze() {
   return new TransformStream({
     transform(i, e) {
-      Oe(i, (t) => {
+      Ie(i, (t) => {
         const s = t.length;
         let n;
         if (s < 126)
@@ -324,11 +360,11 @@ function Me() {
     }
   });
 }
-let F;
+let U;
 function C(i) {
   return i.reduce((e, t) => e + t.length, 0);
 }
-function T(i, e) {
+function A(i, e) {
   if (i[0].length === e)
     return i.shift();
   const t = new Uint8Array(e);
@@ -337,8 +373,8 @@ function T(i, e) {
     t[n] = i[0][s++], s === i[0].length && (i.shift(), s = 0);
   return i.length && s < i[0].length && (i[0] = i[0].slice(s)), t;
 }
-function De(i, e) {
-  F || (F = new TextDecoder());
+function He(i, e) {
+  U || (U = new TextDecoder());
   const t = [];
   let s = 0, n = -1, r = !1;
   return new TransformStream({
@@ -347,41 +383,41 @@ function De(i, e) {
         if (s === 0) {
           if (C(t) < 1)
             break;
-          const a = T(t, 1);
+          const a = A(t, 1);
           r = (a[0] & 128) === 128, n = a[0] & 127, n < 126 ? s = 3 : n === 126 ? s = 1 : s = 2;
         } else if (s === 1) {
           if (C(t) < 2)
             break;
-          const a = T(t, 2);
+          const a = A(t, 2);
           n = new DataView(a.buffer, a.byteOffset, a.length).getUint16(0), s = 3;
         } else if (s === 2) {
           if (C(t) < 8)
             break;
-          const a = T(t, 8), p = new DataView(a.buffer, a.byteOffset, a.length), u = p.getUint32(0);
+          const a = A(t, 8), p = new DataView(a.buffer, a.byteOffset, a.length), u = p.getUint32(0);
           if (u > Math.pow(2, 21) - 1) {
-            c.enqueue(H);
+            c.enqueue(K);
             break;
           }
           n = u * Math.pow(2, 32) + p.getUint32(4), s = 3;
         } else {
           if (C(t) < n)
             break;
-          const a = T(t, n);
-          c.enqueue(X(r ? a : F.decode(a), e)), s = 0;
+          const a = A(t, n);
+          c.enqueue(Q(r ? a : U.decode(a), e)), s = 0;
         }
         if (n === 0 || n > i) {
-          c.enqueue(H);
+          c.enqueue(K);
           break;
         }
       }
     }
   });
 }
-const ve = 4;
+const we = 4;
 function d(i) {
-  if (i) return $e(i);
+  if (i) return Ke(i);
 }
-function $e(i) {
+function Ke(i) {
   for (var e in d.prototype)
     i[e] = d.prototype[e];
   return i;
@@ -427,34 +463,34 @@ d.prototype.listeners = function(i) {
 d.prototype.hasListeners = function(i) {
   return !!this.listeners(i).length;
 };
-const I = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), f = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), ze = "arraybuffer";
-function we(i, ...e) {
+const I = typeof Promise == "function" && typeof Promise.resolve == "function" ? (e) => Promise.resolve().then(e) : (e, t) => t(e, 0), f = typeof self < "u" ? self : typeof window < "u" ? window : Function("return this")(), We = "arraybuffer";
+function ke(i, ...e) {
   return e.reduce((t, s) => (i.hasOwnProperty(s) && (t[s] = i[s]), t), {});
 }
-const Ke = f.setTimeout, He = f.clearTimeout;
+const Ve = f.setTimeout, Ye = f.clearTimeout;
 function q(i, e) {
-  e.useNativeTimers ? (i.setTimeoutFn = Ke.bind(f), i.clearTimeoutFn = He.bind(f)) : (i.setTimeoutFn = f.setTimeout.bind(f), i.clearTimeoutFn = f.clearTimeout.bind(f));
+  e.useNativeTimers ? (i.setTimeoutFn = Ve.bind(f), i.clearTimeoutFn = Ye.bind(f)) : (i.setTimeoutFn = f.setTimeout.bind(f), i.clearTimeoutFn = f.clearTimeout.bind(f));
 }
-const Ve = 1.33;
-function We(i) {
-  return typeof i == "string" ? Ye(i) : Math.ceil((i.byteLength || i.size) * Ve);
+const je = 1.33;
+function Xe(i) {
+  return typeof i == "string" ? Je(i) : Math.ceil((i.byteLength || i.size) * je);
 }
-function Ye(i) {
+function Je(i) {
   let e = 0, t = 0;
   for (let s = 0, n = i.length; s < n; s++)
     e = i.charCodeAt(s), e < 128 ? t += 1 : e < 2048 ? t += 2 : e < 55296 || e >= 57344 ? t += 3 : (s++, t += 4);
   return t;
 }
-function ke() {
+function Ee() {
   return Date.now().toString(36).substring(3) + Math.random().toString(36).substring(2, 5);
 }
-function je(i) {
+function Qe(i) {
   let e = "";
   for (let t in i)
     i.hasOwnProperty(t) && (e.length && (e += "&"), e += encodeURIComponent(t) + "=" + encodeURIComponent(i[t]));
   return e;
 }
-function Je(i) {
+function Ge(i) {
   let e = {}, t = i.split("&");
   for (let s = 0, n = t.length; s < n; s++) {
     let r = t[s].split("=");
@@ -462,12 +498,12 @@ function Je(i) {
   }
   return e;
 }
-class Xe extends Error {
+class Ze extends Error {
   constructor(e, t, s) {
     super(e), this.description = t, this.context = s, this.type = "TransportError";
   }
 }
-class Q extends d {
+class G extends d {
   /**
    * Transport abstract constructor.
    *
@@ -487,7 +523,7 @@ class Q extends d {
    * @protected
    */
   onError(e, t, s) {
-    return super.emitReserved("error", new Xe(e, t, s)), this;
+    return super.emitReserved("error", new Ze(e, t, s)), this;
   }
   /**
    * Opens the transport.
@@ -524,7 +560,7 @@ class Q extends d {
    * @protected
    */
   onData(e) {
-    const t = X(e, this.socket.binaryType);
+    const t = Q(e, this.socket.binaryType);
     this.onPacket(t);
   }
   /**
@@ -561,11 +597,11 @@ class Q extends d {
     return this.opts.port && (this.opts.secure && Number(this.opts.port) !== 443 || !this.opts.secure && Number(this.opts.port) !== 80) ? ":" + this.opts.port : "";
   }
   _query(e) {
-    const t = je(e);
+    const t = Qe(e);
     return t.length ? "?" + t : "";
   }
 }
-class Qe extends Q {
+class et extends G {
   constructor() {
     super(...arguments), this._polling = !1;
   }
@@ -621,7 +657,7 @@ class Qe extends Q {
         return this.onClose({ description: "transport closed by the server" }), !1;
       this.onPacket(s);
     };
-    Fe(e, this.socket.binaryType).forEach(t), this.readyState !== "closed" && (this._polling = !1, this.emitReserved("pollComplete"), this.readyState === "open" && this._poll());
+    $e(e, this.socket.binaryType).forEach(t), this.readyState !== "closed" && (this._polling = !1, this.emitReserved("pollComplete"), this.readyState === "open" && this._poll());
   }
   /**
    * For polling, send a close packet.
@@ -641,7 +677,7 @@ class Qe extends Q {
    * @protected
    */
   write(e) {
-    this.writable = !1, Ue(e, (t) => {
+    this.writable = !1, De(e, (t) => {
       this.doWrite(t, () => {
         this.writable = !0, this.emitReserved("drain");
       });
@@ -654,18 +690,18 @@ class Qe extends Q {
    */
   uri() {
     const e = this.opts.secure ? "https" : "http", t = this.query || {};
-    return this.opts.timestampRequests !== !1 && (t[this.opts.timestampParam] = ke()), !this.supportsBinary && !t.sid && (t.b64 = 1), this.createUri(e, t);
+    return this.opts.timestampRequests !== !1 && (t[this.opts.timestampParam] = Ee()), !this.supportsBinary && !t.sid && (t.b64 = 1), this.createUri(e, t);
   }
 }
-let Ee = !1;
+let _e = !1;
 try {
-  Ee = typeof XMLHttpRequest < "u" && "withCredentials" in new XMLHttpRequest();
+  _e = typeof XMLHttpRequest < "u" && "withCredentials" in new XMLHttpRequest();
 } catch {
 }
-const Ge = Ee;
-function Ze() {
+const tt = _e;
+function st() {
 }
-class et extends Qe {
+class it extends et {
   /**
    * XHR Polling constructor.
    *
@@ -724,7 +760,7 @@ class b extends d {
    */
   _create() {
     var e;
-    const t = we(this._opts, "agent", "pfx", "key", "passphrase", "cert", "ca", "ciphers", "rejectUnauthorized", "autoUnref");
+    const t = ke(this._opts, "agent", "pfx", "key", "passphrase", "cert", "ca", "ciphers", "rejectUnauthorized", "autoUnref");
     t.xdomain = !!this._opts.xd;
     const s = this._xhr = this.createRequest(t);
     try {
@@ -778,7 +814,7 @@ class b extends d {
    */
   _cleanup(e) {
     if (!(typeof this._xhr > "u" || this._xhr === null)) {
-      if (this._xhr.onreadystatechange = Ze, e)
+      if (this._xhr.onreadystatechange = st, e)
         try {
           this._xhr.abort();
         } catch {
@@ -808,36 +844,36 @@ b.requestsCount = 0;
 b.requests = {};
 if (typeof document < "u") {
   if (typeof attachEvent == "function")
-    attachEvent("onunload", he);
+    attachEvent("onunload", pe);
   else if (typeof addEventListener == "function") {
     const i = "onpagehide" in f ? "pagehide" : "unload";
-    addEventListener(i, he, !1);
+    addEventListener(i, pe, !1);
   }
 }
-function he() {
+function pe() {
   for (let i in b.requests)
     b.requests.hasOwnProperty(i) && b.requests[i].abort();
 }
-const tt = (function() {
-  const i = _e({
+const nt = (function() {
+  const i = Se({
     xdomain: !1
   });
   return i && i.responseType !== null;
 })();
-class st extends et {
+class rt extends it {
   constructor(e) {
     super(e);
     const t = e && e.forceBase64;
-    this.supportsBinary = tt && !t;
+    this.supportsBinary = nt && !t;
   }
   request(e = {}) {
-    return Object.assign(e, { xd: this.xd }, this.opts), new b(_e, this.uri(), e);
+    return Object.assign(e, { xd: this.xd }, this.opts), new b(Se, this.uri(), e);
   }
 }
-function _e(i) {
+function Se(i) {
   const e = i.xdomain;
   try {
-    if (typeof XMLHttpRequest < "u" && (!e || Ge))
+    if (typeof XMLHttpRequest < "u" && (!e || tt))
       return new XMLHttpRequest();
   } catch {
   }
@@ -847,13 +883,13 @@ function _e(i) {
     } catch {
     }
 }
-const Se = typeof navigator < "u" && typeof navigator.product == "string" && navigator.product.toLowerCase() === "reactnative";
-class it extends Q {
+const Ce = typeof navigator < "u" && typeof navigator.product == "string" && navigator.product.toLowerCase() === "reactnative";
+class ot extends G {
   get name() {
     return "websocket";
   }
   doOpen() {
-    const e = this.uri(), t = this.opts.protocols, s = Se ? {} : we(this.opts, "agent", "perMessageDeflate", "pfx", "key", "passphrase", "cert", "ca", "ciphers", "rejectUnauthorized", "localAddress", "protocolVersion", "origin", "maxPayload", "family", "checkServerIdentity");
+    const e = this.uri(), t = this.opts.protocols, s = Ce ? {} : ke(this.opts, "agent", "perMessageDeflate", "pfx", "key", "passphrase", "cert", "ca", "ciphers", "rejectUnauthorized", "localAddress", "protocolVersion", "origin", "maxPayload", "family", "checkServerIdentity");
     this.opts.extraHeaders && (s.headers = this.opts.extraHeaders);
     try {
       this.ws = this.createSocket(e, t, s);
@@ -901,19 +937,19 @@ class it extends Q {
    */
   uri() {
     const e = this.opts.secure ? "wss" : "ws", t = this.query || {};
-    return this.opts.timestampRequests && (t[this.opts.timestampParam] = ke()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
+    return this.opts.timestampRequests && (t[this.opts.timestampParam] = Ee()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
   }
 }
-const M = f.WebSocket || f.MozWebSocket;
-class nt extends it {
+const D = f.WebSocket || f.MozWebSocket;
+class at extends ot {
   createSocket(e, t, s) {
-    return Se ? new M(e, t, s) : t ? new M(e, t) : new M(e);
+    return Ce ? new D(e, t, s) : t ? new D(e, t) : new D(e);
   }
   doWrite(e, t) {
     this.ws.send(t);
   }
 }
-class rt extends Q {
+class ct extends G {
   get name() {
     return "webtransport";
   }
@@ -929,7 +965,7 @@ class rt extends Q {
       this.onError("webtransport error", e);
     }), this._transport.ready.then(() => {
       this._transport.createBidirectionalStream().then((e) => {
-        const t = De(Number.MAX_SAFE_INTEGER, this.socket.binaryType), s = e.readable.pipeThrough(t).getReader(), n = Me();
+        const t = He(Number.MAX_SAFE_INTEGER, this.socket.binaryType), s = e.readable.pipeThrough(t).getReader(), n = ze();
         n.readable.pipeTo(e.writable), this._writer = n.writable.getWriter();
         const r = () => {
           s.read().then(({ done: c, value: a }) => {
@@ -959,11 +995,11 @@ class rt extends Q {
     (e = this._transport) === null || e === void 0 || e.close();
   }
 }
-const ot = {
-  websocket: nt,
-  webtransport: rt,
-  polling: st
-}, at = /^(?:(?![^:@\/?#]+:[^:@\/]*@)(http|https|ws|wss):\/\/)?((?:(([^:@\/?#]*)(?::([^:@\/?#]*))?)?@)?((?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/, ct = [
+const ht = {
+  websocket: at,
+  webtransport: ct,
+  polling: rt
+}, lt = /^(?:(?![^:@\/?#]+:[^:@\/]*@)(http|https|ws|wss):\/\/)?((?:(([^:@\/?#]*)(?::([^:@\/?#]*))?)?@)?((?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/, pt = [
   "source",
   "protocol",
   "authority",
@@ -979,43 +1015,43 @@ const ot = {
   "query",
   "anchor"
 ];
-function V(i) {
+function W(i) {
   if (i.length > 8e3)
     throw "URI too long";
   const e = i, t = i.indexOf("["), s = i.indexOf("]");
   t != -1 && s != -1 && (i = i.substring(0, t) + i.substring(t, s).replace(/:/g, ";") + i.substring(s, i.length));
-  let n = at.exec(i || ""), r = {}, o = 14;
+  let n = lt.exec(i || ""), r = {}, o = 14;
   for (; o--; )
-    r[ct[o]] = n[o] || "";
-  return t != -1 && s != -1 && (r.source = e, r.host = r.host.substring(1, r.host.length - 1).replace(/;/g, ":"), r.authority = r.authority.replace("[", "").replace("]", "").replace(/;/g, ":"), r.ipv6uri = !0), r.pathNames = ht(r, r.path), r.queryKey = lt(r, r.query), r;
+    r[pt[o]] = n[o] || "";
+  return t != -1 && s != -1 && (r.source = e, r.host = r.host.substring(1, r.host.length - 1).replace(/;/g, ":"), r.authority = r.authority.replace("[", "").replace("]", "").replace(/;/g, ":"), r.ipv6uri = !0), r.pathNames = dt(r, r.path), r.queryKey = ut(r, r.query), r;
 }
-function ht(i, e) {
+function dt(i, e) {
   const t = /\/{2,9}/g, s = e.replace(t, "/").split("/");
   return (e.slice(0, 1) == "/" || e.length === 0) && s.splice(0, 1), e.slice(-1) == "/" && s.splice(s.length - 1, 1), s;
 }
-function lt(i, e) {
+function ut(i, e) {
   const t = {};
   return e.replace(/(?:^|&)([^&=]*)=?([^&]*)/g, function(s, n, r) {
     n && (t[n] = r);
   }), t;
 }
-const W = typeof addEventListener == "function" && typeof removeEventListener == "function", R = [];
-W && addEventListener("offline", () => {
+const V = typeof addEventListener == "function" && typeof removeEventListener == "function", R = [];
+V && addEventListener("offline", () => {
   R.forEach((i) => i());
 }, !1);
-let Ce = class v extends d {
+let Ae = class w extends d {
   constructor(e, t = {}) {
     var s, n;
-    if (super(), this.binaryType = ze, this.writeBuffer = [], this._prevBufferLen = 0, this._upgrades = [], this._pingInterval = -1, this._pingTimeout = -1, this._maxPayload = -1, this._pingTimeoutTime = 1 / 0, e && typeof e == "object" && (t = e, e = null), e) {
-      const r = V(e);
+    if (super(), this.binaryType = We, this.writeBuffer = [], this._prevBufferLen = 0, this._upgrades = [], this._pingInterval = -1, this._pingTimeout = -1, this._maxPayload = -1, this._pingTimeoutTime = 1 / 0, e && typeof e == "object" && (t = e, e = null), e) {
+      const r = W(e);
       t.hostname = r.host, t.secure = r.protocol === "https" || r.protocol === "wss", t.port = r.port, r.query && (t.query = r.query);
-    } else t.host && (t.hostname = V(t.host).host);
+    } else t.host && (t.hostname = W(t.host).host);
     if (q(this, t), this.secure = t.secure != null ? t.secure : typeof location < "u" && location.protocol === "https:", t.hostname && !t.port && (t.port = this.secure ? "443" : "80"), this.hostname = t.hostname || (typeof location < "u" ? location.hostname : "localhost"), this.port = t.port || (typeof location < "u" && location.port ? location.port : this.secure ? "443" : "80"), t.transportImplementations && t.transports)
       throw new Error("specifying both 'transportImplementations' and 'transports' options is not supported");
     t.transportImplementations || !((s = t.transports) === null || s === void 0) && s.length && typeof t.transports[0] == "function" ? (this.transports = [], this._transportsByName = /* @__PURE__ */ Object.create(null), ((n = t.transportImplementations) !== null && n !== void 0 ? n : t.transports).forEach((r) => {
       const o = r.prototype.name;
       this.transports.push(o), this._transportsByName[o] = r;
-    })) : (this.transports = t.transports ? [...t.transports] : ["polling", "websocket", "webtransport"], this._transportsByName = ot), this.opts = Object.assign({
+    })) : (this.transports = t.transports ? [...t.transports] : ["polling", "websocket", "webtransport"], this._transportsByName = ht), this.opts = Object.assign({
       path: "/engine.io",
       agent: !1,
       withCredentials: !1,
@@ -1029,7 +1065,7 @@ let Ce = class v extends d {
       },
       transportOptions: {},
       closeOnBeforeunload: !1
-    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = Je(this.opts.query)), W && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
+    }, t), this.opts.path = this.opts.path.replace(/\/$/, "") + (this.opts.addTrailingSlash ? "/" : ""), typeof this.opts.query == "string" && (this.opts.query = Ge(this.opts.query)), V && (this.opts.closeOnBeforeunload && (this._beforeunloadEventListener = () => {
       this.transport && (this.transport.removeAllListeners(), this.transport.close());
     }, addEventListener("beforeunload", this._beforeunloadEventListener, !1)), this.hostname !== "localhost" && (this._offlineEventListener = () => {
       this._onClose("transport close", {
@@ -1046,7 +1082,7 @@ let Ce = class v extends d {
    */
   createTransport(e) {
     const t = Object.assign({}, this.opts.query);
-    t.EIO = ve, t.transport = e, this.id && (t.sid = this.id);
+    t.EIO = we, t.transport = e, this.id && (t.sid = this.id);
     const s = Object.assign({}, this.opts, {
       query: t,
       socket: this,
@@ -1068,7 +1104,7 @@ let Ce = class v extends d {
       }, 0);
       return;
     }
-    const e = this.opts.rememberUpgrade && v.priorWebsocketSuccess && this.transports.indexOf("websocket") !== -1 ? "websocket" : this.transports[0];
+    const e = this.opts.rememberUpgrade && w.priorWebsocketSuccess && this.transports.indexOf("websocket") !== -1 ? "websocket" : this.transports[0];
     this.readyState = "opening";
     const t = this.createTransport(e);
     t.open(), this.setTransport(t);
@@ -1089,14 +1125,14 @@ let Ce = class v extends d {
    */
   _probe(e) {
     let t = this.createTransport(e), s = !1;
-    v.priorWebsocketSuccess = !1;
+    w.priorWebsocketSuccess = !1;
     const n = () => {
       s || (t.send([{ type: "ping", data: "probe" }]), t.once("packet", (m) => {
         if (!s)
           if (m.type === "pong" && m.data === "probe") {
             if (this.upgrading = !0, this.emitReserved("upgrading", t), !t)
               return;
-            v.priorWebsocketSuccess = t.name === "websocket", this.transport.pause(() => {
+            w.priorWebsocketSuccess = t.name === "websocket", this.transport.pause(() => {
               s || this.readyState !== "closed" && (u(), this.setTransport(t), t.send([{ type: "upgrade" }]), this.emitReserved("upgrade", t), t = null, this.upgrading = !1, this.flush());
             });
           } else {
@@ -1134,7 +1170,7 @@ let Ce = class v extends d {
    * @private
    */
   onOpen() {
-    if (this.readyState = "open", v.priorWebsocketSuccess = this.transport.name === "websocket", this.emitReserved("open"), this.flush(), this.readyState === "open" && this.opts.upgrade)
+    if (this.readyState = "open", w.priorWebsocketSuccess = this.transport.name === "websocket", this.emitReserved("open"), this.flush(), this.readyState === "open" && this.opts.upgrade)
       for (let e = 0; e < this._upgrades.length; e++)
         this._probe(this._upgrades[e]);
   }
@@ -1213,7 +1249,7 @@ let Ce = class v extends d {
     let t = 1;
     for (let s = 0; s < this.writeBuffer.length; s++) {
       const n = this.writeBuffer[s].data;
-      if (n && (t += We(n)), s > 0 && t > this._maxPayload)
+      if (n && (t += Xe(n)), s > 0 && t > this._maxPayload)
         return this.writeBuffer.slice(0, s);
       t += 2;
     }
@@ -1300,7 +1336,7 @@ let Ce = class v extends d {
    * @private
    */
   _onError(e) {
-    if (v.priorWebsocketSuccess = !1, this.opts.tryAllTransports && this.transports.length > 1 && this.readyState === "opening")
+    if (w.priorWebsocketSuccess = !1, this.opts.tryAllTransports && this.transports.length > 1 && this.readyState === "opening")
       return this.transports.shift(), this._open();
     this.emitReserved("error", e), this._onClose("transport error", e);
   }
@@ -1311,7 +1347,7 @@ let Ce = class v extends d {
    */
   _onClose(e, t) {
     if (this.readyState === "opening" || this.readyState === "open" || this.readyState === "closing") {
-      if (this.clearTimeoutFn(this._pingTimeoutTimer), this.transport.removeAllListeners("close"), this.transport.close(), this.transport.removeAllListeners(), W && (this._beforeunloadEventListener && removeEventListener("beforeunload", this._beforeunloadEventListener, !1), this._offlineEventListener)) {
+      if (this.clearTimeoutFn(this._pingTimeoutTimer), this.transport.removeAllListeners("close"), this.transport.close(), this.transport.removeAllListeners(), V && (this._beforeunloadEventListener && removeEventListener("beforeunload", this._beforeunloadEventListener, !1), this._offlineEventListener)) {
         const s = R.indexOf(this._offlineEventListener);
         s !== -1 && R.splice(s, 1);
       }
@@ -1331,61 +1367,61 @@ let Ce = class v extends d {
     return t;
   }
 };
-Ce.protocol = ve;
-function pt(i, e = "", t) {
+Ae.protocol = we;
+function ft(i, e = "", t) {
   let s = i;
-  t = t || typeof location < "u" && location, i == null && (i = t.protocol + "//" + t.host), typeof i == "string" && (i.charAt(0) === "/" && (i.charAt(1) === "/" ? i = t.protocol + i : i = t.host + i), /^(https?|wss?):\/\//.test(i) || (typeof t < "u" ? i = t.protocol + "//" + i : i = "https://" + i), s = V(i)), s.port || (/^(http|ws)$/.test(s.protocol) ? s.port = "80" : /^(http|ws)s$/.test(s.protocol) && (s.port = "443")), s.path = s.path || "/";
+  t = t || typeof location < "u" && location, i == null && (i = t.protocol + "//" + t.host), typeof i == "string" && (i.charAt(0) === "/" && (i.charAt(1) === "/" ? i = t.protocol + i : i = t.host + i), /^(https?|wss?):\/\//.test(i) || (typeof t < "u" ? i = t.protocol + "//" + i : i = "https://" + i), s = W(i)), s.port || (/^(http|ws)$/.test(s.protocol) ? s.port = "80" : /^(http|ws)s$/.test(s.protocol) && (s.port = "443")), s.path = s.path || "/";
   const r = s.host.indexOf(":") !== -1 ? "[" + s.host + "]" : s.host;
   return s.id = s.protocol + "://" + r + ":" + s.port + e, s.href = s.protocol + "://" + r + (t && t.port === s.port ? "" : ":" + s.port), s;
 }
-const dt = typeof ArrayBuffer == "function", ut = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i.buffer instanceof ArrayBuffer, Te = Object.prototype.toString, ft = typeof Blob == "function" || typeof Blob < "u" && Te.call(Blob) === "[object BlobConstructor]", mt = typeof File == "function" || typeof File < "u" && Te.call(File) === "[object FileConstructor]";
-function G(i) {
-  return dt && (i instanceof ArrayBuffer || ut(i)) || ft && i instanceof Blob || mt && i instanceof File;
+const mt = typeof ArrayBuffer == "function", gt = (i) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(i) : i.buffer instanceof ArrayBuffer, Te = Object.prototype.toString, bt = typeof Blob == "function" || typeof Blob < "u" && Te.call(Blob) === "[object BlobConstructor]", yt = typeof File == "function" || typeof File < "u" && Te.call(File) === "[object FileConstructor]";
+function Z(i) {
+  return mt && (i instanceof ArrayBuffer || gt(i)) || bt && i instanceof Blob || yt && i instanceof File;
 }
-function P(i, e) {
+function O(i, e) {
   if (!i || typeof i != "object")
     return !1;
   if (Array.isArray(i)) {
     for (let t = 0, s = i.length; t < s; t++)
-      if (P(i[t]))
+      if (O(i[t]))
         return !0;
     return !1;
   }
-  if (G(i))
+  if (Z(i))
     return !0;
   if (i.toJSON && typeof i.toJSON == "function" && arguments.length === 1)
-    return P(i.toJSON(), !0);
+    return O(i.toJSON(), !0);
   for (const t in i)
-    if (Object.prototype.hasOwnProperty.call(i, t) && P(i[t]))
+    if (Object.prototype.hasOwnProperty.call(i, t) && O(i[t]))
       return !0;
   return !1;
 }
-function gt(i) {
+function xt(i) {
   const e = [], t = i.data, s = i;
-  return s.data = O(t, e), s.attachments = e.length, { packet: s, buffers: e };
+  return s.data = B(t, e), s.attachments = e.length, { packet: s, buffers: e };
 }
-function O(i, e, t) {
+function B(i, e, t) {
   if (!i)
     return i;
-  if (G(i)) {
+  if (Z(i)) {
     const s = { _placeholder: !0, num: e.length };
     return e.push(i), s;
   } else if (Array.isArray(i)) {
     const s = new Array(i.length);
     for (let n = 0; n < i.length; n++)
-      s[n] = O(i[n], e);
+      s[n] = B(i[n], e);
     return s;
   } else if (typeof i == "object" && !(i instanceof Date)) {
     if (i.toJSON && typeof i.toJSON == "function" && !t)
-      return O(i.toJSON(), e, !0);
+      return B(i.toJSON(), e, !0);
     const s = {};
     for (const n in i)
-      Object.prototype.hasOwnProperty.call(i, n) && (s[n] = O(i[n], e));
+      Object.prototype.hasOwnProperty.call(i, n) && (s[n] = B(i[n], e));
     return s;
   }
   return i;
 }
-function bt(i, e) {
+function vt(i, e) {
   return i.data = Y(i.data, e), delete i.attachments, i;
 }
 function Y(i, e) {
@@ -1403,7 +1439,7 @@ function Y(i, e) {
       Object.prototype.hasOwnProperty.call(i, t) && (i[t] = Y(i[t], e));
   return i;
 }
-const yt = [
+const wt = [
   "connect",
   // used on the client side
   "connect_error",
@@ -1421,7 +1457,7 @@ var l;
 (function(i) {
   i[i.CONNECT = 0] = "CONNECT", i[i.DISCONNECT = 1] = "DISCONNECT", i[i.EVENT = 2] = "EVENT", i[i.ACK = 3] = "ACK", i[i.CONNECT_ERROR = 4] = "CONNECT_ERROR", i[i.BINARY_EVENT = 5] = "BINARY_EVENT", i[i.BINARY_ACK = 6] = "BINARY_ACK";
 })(l || (l = {}));
-class xt {
+class kt {
   /**
    * Encoder constructor
    *
@@ -1437,7 +1473,7 @@ class xt {
    * @param {Object} obj - packet object
    */
   encode(e) {
-    return (e.type === l.EVENT || e.type === l.ACK) && P(e) ? this.encodeAsBinary({
+    return (e.type === l.EVENT || e.type === l.ACK) && O(e) ? this.encodeAsBinary({
       type: e.type === l.EVENT ? l.BINARY_EVENT : l.BINARY_ACK,
       nsp: e.nsp,
       data: e.data,
@@ -1457,11 +1493,11 @@ class xt {
    * a list of buffers.
    */
   encodeAsBinary(e) {
-    const t = gt(e), s = this.encodeAsString(t.packet), n = t.buffers;
+    const t = xt(e), s = this.encodeAsString(t.packet), n = t.buffers;
     return n.unshift(s), n;
   }
 }
-class Z extends d {
+class ee extends d {
   /**
    * Decoder constructor
    */
@@ -1483,8 +1519,8 @@ class Z extends d {
         throw new Error("got plaintext data when reconstructing a packet");
       t = this.decodeString(e);
       const s = t.type === l.BINARY_EVENT;
-      s || t.type === l.BINARY_ACK ? (t.type = s ? l.EVENT : l.ACK, this.reconstructor = new vt(t)) : super.emitReserved("decoded", t);
-    } else if (G(e) || e.base64)
+      s || t.type === l.BINARY_ACK ? (t.type = s ? l.EVENT : l.ACK, this.reconstructor = new Et(t)) : super.emitReserved("decoded", t);
+    } else if (Z(e) || e.base64)
       if (this.reconstructor)
         t = this.reconstructor.takeBinaryData(e), t && (this.reconstructor = null, super.emitReserved("decoded", t));
       else
@@ -1513,7 +1549,7 @@ class Z extends d {
       if (o != Number(o) || e.charAt(t) !== "-")
         throw new Error("Illegal attachments");
       const c = Number(o);
-      if (!wt(c) || c < 1)
+      if (!_t(c) || c < 1)
         throw new Error("Illegal attachments");
       if (c > this.opts.maxAttachments)
         throw new Error("too many attachments");
@@ -1542,7 +1578,7 @@ class Z extends d {
     }
     if (e.charAt(++t)) {
       const r = this.tryParse(e.substr(t));
-      if (Z.isPayloadValid(s.type, r))
+      if (ee.isPayloadValid(s.type, r))
         s.data = r;
       else
         throw new Error("invalid payload");
@@ -1559,14 +1595,14 @@ class Z extends d {
   static isPayloadValid(e, t) {
     switch (e) {
       case l.CONNECT:
-        return le(t);
+        return de(t);
       case l.DISCONNECT:
         return t === void 0;
       case l.CONNECT_ERROR:
-        return typeof t == "string" || le(t);
+        return typeof t == "string" || de(t);
       case l.EVENT:
       case l.BINARY_EVENT:
-        return Array.isArray(t) && (typeof t[0] == "number" || typeof t[0] == "string" && yt.indexOf(t[0]) === -1);
+        return Array.isArray(t) && (typeof t[0] == "number" || typeof t[0] == "string" && wt.indexOf(t[0]) === -1);
       case l.ACK:
       case l.BINARY_ACK:
         return Array.isArray(t);
@@ -1579,7 +1615,7 @@ class Z extends d {
     this.reconstructor && (this.reconstructor.finishedReconstruction(), this.reconstructor = null);
   }
 }
-class vt {
+class Et {
   constructor(e) {
     this.packet = e, this.buffers = [], this.reconPack = e;
   }
@@ -1593,7 +1629,7 @@ class vt {
    */
   takeBinaryData(e) {
     if (this.buffers.push(e), this.buffers.length === this.reconPack.attachments) {
-      const t = bt(this.reconPack, this.buffers);
+      const t = vt(this.reconPack, this.buffers);
       return this.finishedReconstruction(), t;
     }
     return null;
@@ -1605,16 +1641,16 @@ class vt {
     this.reconPack = null, this.buffers = [];
   }
 }
-const wt = Number.isInteger || function(i) {
+const _t = Number.isInteger || function(i) {
   return typeof i == "number" && isFinite(i) && Math.floor(i) === i;
 };
-function le(i) {
+function de(i) {
   return Object.prototype.toString.call(i) === "[object Object]";
 }
-const kt = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const St = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  Decoder: Z,
-  Encoder: xt,
+  Decoder: ee,
+  Encoder: kt,
   get PacketType() {
     return l;
   }
@@ -1624,7 +1660,7 @@ function g(i, e, t) {
     i.off(e, t);
   };
 }
-const Et = Object.freeze({
+const Ct = Object.freeze({
   connect: 1,
   connect_error: 1,
   disconnect: 1,
@@ -1749,7 +1785,7 @@ class Ne extends d {
    */
   emit(e, ...t) {
     var s, n, r;
-    if (Et.hasOwnProperty(e))
+    if (Ct.hasOwnProperty(e))
       throw new Error('"' + e.toString() + '" is a reserved event name');
     if (t.unshift(e), this._opts.retries && !this.flags.fromQueue && !this.flags.volatile)
       return this._addToQueue(t), this;
@@ -2256,7 +2292,7 @@ class j extends d {
       max: this.reconnectionDelayMax(),
       jitter: this.randomizationFactor()
     }), this.timeout(t.timeout == null ? 2e4 : t.timeout), this._readyState = "closed", this.uri = e;
-    const n = t.parser || kt;
+    const n = t.parser || St;
     this.encoder = new n.Encoder(), this.decoder = new n.Decoder(), this._autoConnect = t.autoConnect !== !1, this._autoConnect && this.open();
   }
   reconnection(e) {
@@ -2299,7 +2335,7 @@ class j extends d {
   open(e) {
     if (~this._readyState.indexOf("open"))
       return this;
-    this.engine = new Ce(this.uri, this.opts);
+    this.engine = new Ae(this.uri, this.opts);
     const t = this.engine, s = this;
     this._readyState = "opening", this.skipReconnect = !1;
     const n = g(t, "open", function() {
@@ -2487,19 +2523,19 @@ class j extends d {
   }
 }
 const E = {};
-function B(i, e) {
+function F(i, e) {
   typeof i == "object" && (e = i, i = void 0), e = e || {};
-  const t = pt(i, e.path || "/socket.io"), s = t.source, n = t.id, r = t.path, o = E[n] && r in E[n].nsps, c = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
+  const t = ft(i, e.path || "/socket.io"), s = t.source, n = t.id, r = t.path, o = E[n] && r in E[n].nsps, c = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
   let a;
   return c ? a = new j(s, e) : (E[n] || (E[n] = new j(s, e)), a = E[n]), t.query && !e.query && (e.query = t.queryKey), a.socket(t.path, e);
 }
-Object.assign(B, {
+Object.assign(F, {
   Manager: j,
   Socket: Ne,
-  io: B,
-  connect: B
+  io: F,
+  connect: F
 });
-class _t {
+class At {
   constructor({ socketUrl: e, headers: t = {} }) {
     this.socketUrl = e, this.headers = { ...t }, this.socket = null;
   }
@@ -2514,7 +2550,7 @@ class _t {
     return !!this.socket;
   }
   connect({ identifier: e, token: t, siteKey: s, type: n }) {
-    return this.socket || !e || !this.socketUrl ? this.socket : (this.socket = B(this.socketUrl, {
+    return this.socket || !e || !this.socketUrl ? this.socket : (this.socket = F(this.socketUrl, {
       query: { user_id: e },
       auth: { token: t, siteKey: s, type: n, ...this.headers },
       reconnection: !0,
@@ -2543,18 +2579,19 @@ class _t {
     (e = this.socket) == null || e.disconnect(), this.socket = null;
   }
 }
-const St = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);max-width:calc(100dvw - 24px);transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out,top .2s ease-out,right .2s ease-out,bottom .2s ease-out,left .2s ease-out,border-radius .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(max-width:639px){.csn-panel{--csn-safe-top: env(safe-area-inset-top, 0px);--csn-safe-right: env(safe-area-inset-right, 0px);--csn-safe-bottom: env(safe-area-inset-bottom, 0px);--csn-safe-left: env(safe-area-inset-left, 0px);right:calc(12px + var(--csn-safe-right));bottom:calc(12px + var(--csn-safe-bottom));left:calc(12px + var(--csn-safe-left));width:auto;height:calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));border-radius:22px;box-shadow:0 24px 64px #00000040}:host([data-position^="top-"]) .csn-panel{top:calc(12px + var(--csn-safe-top));bottom:auto}.csn-panel.csn-expanded,:host([data-position^="top-"]) .csn-panel.csn-expanded{top:var(--csn-safe-top);right:0;bottom:auto;left:0;height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-width:100vw;max-width:100dvw;border-radius:0;box-shadow:none}}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:min(480px,calc(100vw - 40px));width:min(480px,calc(100dvw - 40px));height:min(720px,calc(100vh - 40px));height:min(720px,calc(100dvh - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100vw - 40px));width:min(880px,calc(100dvw - 40px));height:calc(100vh - 40px);height:calc(100dvh - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-header-text h2{padding-right:72px}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0;opacity:0;transition:opacity .22s ease-out}.csn-lightbox.csn-lightbox-open{opacity:1}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox.csn-lightbox-open .csn-lightbox-image,.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf{opacity:1;transform:scale(1)}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}@media(prefers-reduced-motion:reduce){.csn-lightbox,.csn-lightbox-image,.csn-lightbox-pdf{transition:none}}', Ct = 700, Tt = 5e3, Nt = 220, At = {
+const Tt = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);max-width:calc(100dvw - 24px);transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out,top .2s ease-out,right .2s ease-out,bottom .2s ease-out,left .2s ease-out,border-radius .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(max-width:639px){.csn-panel{--csn-safe-top: env(safe-area-inset-top, 0px);--csn-safe-right: env(safe-area-inset-right, 0px);--csn-safe-bottom: env(safe-area-inset-bottom, 0px);--csn-safe-left: env(safe-area-inset-left, 0px);right:calc(12px + var(--csn-safe-right));bottom:calc(12px + var(--csn-safe-bottom));left:calc(12px + var(--csn-safe-left));width:auto;height:calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));border-radius:22px;box-shadow:0 24px 64px #00000040}:host([data-position^="top-"]) .csn-panel{top:calc(12px + var(--csn-safe-top));bottom:auto}.csn-panel.csn-expanded,:host([data-position^="top-"]) .csn-panel.csn-expanded{top:var(--csn-safe-top);right:0;bottom:auto;left:0;height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-width:100vw;max-width:100dvw;border-radius:0;box-shadow:none}}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:min(480px,calc(100vw - 40px));width:min(480px,calc(100dvw - 40px));height:min(720px,calc(100vh - 40px));height:min(720px,calc(100dvh - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100vw - 40px));width:min(880px,calc(100dvw - 40px));height:calc(100vh - 40px);height:calc(100dvh - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-header-text h2{padding-right:72px}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-attach{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-brand);transition:border-color .15s ease,opacity .15s ease}.csn-attach[hidden]{display:none}.csn-attach:enabled{cursor:pointer}.csn-attach:enabled:hover{border-color:var(--csn-brand)}.csn-attach:disabled{opacity:.4}.csn-attachment-input{display:none}.csn-attachment-previews{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}.csn-attachment-previews[hidden]{display:none}.csn-attachment-chip{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 8px 6px 6px;border:1px solid var(--csn-line);border-radius:12px;background:var(--csn-surface-muted)}.csn-attachment-thumb{flex-shrink:0;width:40px;height:40px;border-radius:8px;object-fit:cover}.csn-attachment-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}.csn-attachment-name{max-width:160px;overflow:hidden;color:var(--csn-ink);font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}.csn-attachment-size{color:var(--csn-ink-muted);font-size:12px}.csn-attachment-remove{display:grid;flex-shrink:0;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--csn-ink-muted);font-size:18px;line-height:1;cursor:pointer}.csn-attachment-remove:hover{background:var(--csn-line);color:var(--csn-ink)}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0;opacity:0;transition:opacity .22s ease-out}.csn-lightbox.csn-lightbox-open{opacity:1}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox.csn-lightbox-open .csn-lightbox-image,.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf{opacity:1;transform:scale(1)}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}@media(prefers-reduced-motion:reduce){.csn-lightbox,.csn-lightbox-image,.csn-lightbox-pdf{transition:none}}', Nt = 700, Lt = 5e3, Pt = 220, Rt = {
   "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
   "maximize-2": '<path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" />',
   "minimize-2": '<path d="M4 14h6v6" /><path d="M20 10h-6V4" /><path d="M14 10l7-7" /><path d="M3 21l7-7" />',
-  "send-plane": '<path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />'
+  "send-plane": '<path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />',
+  paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />'
 };
-function w(i, e = 18) {
-  return `<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${At[i] || ""}</svg>`;
+function v(i, e = 18) {
+  return `<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Rt[i] || ""}</svg>`;
 }
-const Lt = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
-function Rt(i) {
+const Ot = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+function Bt(i) {
   let e = i;
   for (; e; ) {
     const t = e[e.length - 1];
@@ -2573,7 +2610,7 @@ function Rt(i) {
   }
   return e;
 }
-function Pt(i) {
+function Ft(i) {
   try {
     const e = new URL(/^www\./i.test(i) ? `https://${i}` : i);
     return e.protocol !== "http:" && e.protocol !== "https:" || !e.hostname ? null : e.href;
@@ -2581,24 +2618,51 @@ function Pt(i) {
     return null;
   }
 }
-function D(i) {
+function $(i) {
   if (!i) return [];
   const e = [];
-  for (const t of String(i).matchAll(Lt)) {
-    const s = Rt(t[0]), n = s && Pt(s);
+  for (const t of String(i).matchAll(Ot)) {
+    const s = Bt(t[0]), n = s && Ft(s);
     n && e.push({ raw: s, href: n, index: t.index });
   }
   return e;
 }
-function Ot(i) {
+function It(i) {
   try {
     return new URL(i).hostname.replace(/^www\./, "");
   } catch {
     return "";
   }
 }
-const Bt = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"]), It = /* @__PURE__ */ new Set(["mp4", "webm", "mov", "ogv"]);
-function pe(i) {
+const Le = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "gif", "webp", "avif", "svg"]), Pe = /* @__PURE__ */ new Set(["mp4", "webm", "mov", "ogv"]), qt = 5, Mt = 10 * 1024 * 1024, Ut = "image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip", Dt = /* @__PURE__ */ new Set([
+  ...Le,
+  ...Pe,
+  "pdf",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "txt",
+  "zip"
+]), $t = /* @__PURE__ */ new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/plain",
+  "application/zip",
+  "application/x-zip-compressed"
+]);
+function zt(i) {
+  const e = String((i == null ? void 0 : i.type) || "").toLowerCase();
+  return e.startsWith("image/") || e.startsWith("video/") || $t.has(e) ? !0 : Dt.has(X((i == null ? void 0 : i.name) || ""));
+}
+function Ht(i) {
+  const e = Number(i) || 0;
+  return e < 1024 ? `${e} B` : e < 1024 * 1024 ? `${Math.round(e / 1024)} KB` : `${(e / (1024 * 1024)).toFixed(1)} MB`;
+}
+function ue(i) {
   if (!i || typeof i != "string") return null;
   try {
     const e = new URL(i, document.baseURI);
@@ -2607,7 +2671,7 @@ function pe(i) {
     return null;
   }
 }
-function de(i) {
+function X(i) {
   if (!i || typeof i != "string") return "";
   let e = i;
   try {
@@ -2618,17 +2682,17 @@ function de(i) {
   const t = /\.([a-z0-9]+)$/i.exec(e.trim());
   return t ? t[1].toLowerCase() : "";
 }
-function $(i) {
+function T(i) {
   const e = typeof i == "string" ? { src: i } : i || {}, t = String(
     e.mime || e.mime_type || e.mimeType || e.content_type || e.contentType || e.type || ""
   ).toLowerCase();
   if (t.startsWith("image/")) return "image";
   if (t.startsWith("video/")) return "video";
   if (t.startsWith("application/pdf")) return "pdf";
-  const s = de(e.name) || de(e.src || e.url || "");
-  return Bt.has(s) ? "image" : It.has(s) ? "video" : s === "pdf" ? "pdf" : null;
+  const s = X(e.name) || X(e.src || e.url || "");
+  return Le.has(s) ? "image" : Pe.has(s) ? "video" : s === "pdf" ? "pdf" : null;
 }
-function ue(i, e) {
+function fe(i, e) {
   const t = typeof (i == null ? void 0 : i.name) == "string" ? i.name.trim() : "";
   if (t) return t;
   try {
@@ -2640,9 +2704,9 @@ function ue(i, e) {
 function N(i) {
   return typeof i == "string" ? i.trim() : "";
 }
-function Ae(i, e) {
+function Re(i, e) {
   if (!i || typeof i != "object") return null;
-  const t = N(i.title), s = N(i.description), n = N(i.siteName) || Ot(e);
+  const t = N(i.title), s = N(i.description), n = N(i.siteName) || It(e);
   let r = "";
   const o = N(i.image);
   if (o)
@@ -2654,13 +2718,13 @@ function Ae(i, e) {
     }
   return !t && !r ? null : { title: t, description: s, image: r, siteName: n };
 }
-function qt(i, e) {
+function Kt(i, e) {
   if (typeof DOMParser > "u") return null;
   const t = new DOMParser().parseFromString(i, "text/html"), s = (n) => {
     var r;
     return ((r = t.querySelector(n)) == null ? void 0 : r.getAttribute("content")) || "";
   };
-  return Ae(
+  return Re(
     {
       title: s('meta[property="og:title"]') || t.title || "",
       description: s('meta[property="og:description"]') || s('meta[name="description"]'),
@@ -2670,7 +2734,7 @@ function qt(i, e) {
     e
   );
 }
-function fe(i) {
+function me(i) {
   if (typeof i == "number" && Number.isFinite(i)) return `${i}px`;
   if (typeof i == "string") {
     const e = i.trim();
@@ -2679,7 +2743,7 @@ function fe(i) {
   }
   return null;
 }
-const Ut = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', Ft = `
+const Wt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', Vt = `
   <button type="button" class="csn-bubble" part="bubble"></button>
   <section class="csn-panel" role="dialog" aria-label="CSN Assistant" hidden>
     <header class="csn-header">
@@ -2690,27 +2754,30 @@ const Ut = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
       </div>
       <div class="csn-header-actions">
         <button type="button" class="csn-icon-btn csn-expand-btn" aria-label="Expand chat" title="Expand"></button>
-        <button type="button" class="csn-icon-btn csn-close-btn" aria-label="Close chat" title="Close">${w("x", 20)}</button>
+        <button type="button" class="csn-icon-btn csn-close-btn" aria-label="Close chat" title="Close">${v("x", 20)}</button>
       </div>
     </header>
     <div class="csn-scroller">
       <div class="csn-messages"></div>
     </div>
     <div class="csn-suggestions" hidden></div>
+    <div class="csn-attachment-previews" hidden></div>
     <form class="csn-composer">
+      <button type="button" class="csn-attach" hidden>${v("paperclip", 20)}</button>
+      <input type="file" class="csn-attachment-input" multiple hidden />
       <textarea rows="1" aria-label="Message"></textarea>
-      <button type="submit" class="csn-send" aria-label="Send message">${w("send-plane", 18)}</button>
+      <button type="submit" class="csn-send" aria-label="Send message">${v("send-plane", 18)}</button>
     </form>
   </section>
   <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
-    <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${w("x", 24)}</button>
+    <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${v("x", 24)}</button>
     <img class="csn-lightbox-image" alt="" />
     <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
   </div>
 `;
-class Mt {
+class Yt {
   constructor(e) {
-    this.config = e, this.strings = e.strings || K({}), this.customStrings = { ...e.customStrings || {} }, this.t = re(e.locale, this.strings), this.api = new Re(e), this.socket = new _t(e), this.token = Pe(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.typing = !1, this.replying = !1, this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.lightboxClosing = !1, this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxSeq = 0, this.onDocumentKeydown = (t) => {
+    this.config = e, this.strings = e.strings || H({}), this.customStrings = { ...e.customStrings || {} }, this.t = ae(e.locale, this.strings), this.api = new Be(e), this.socket = new At(e), this.token = Fe(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.attachmentEnabled = this.config.attachment === !0, this.selectedFiles = [], this.selectedFileId = 0, this.firstAttachments = [], this.typing = !1, this.replying = !1, this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.lightboxClosing = !1, this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxSeq = 0, this.onDocumentKeydown = (t) => {
       t.key === "Escape" && this.lightbox && !this.lightbox.hidden && (t.preventDefault(), this.closeLightbox());
     }, this.run = 0, this.sending = Promise.resolve(), this.buildDom();
   }
@@ -2718,17 +2785,19 @@ class Mt {
   buildDom() {
     this.host = document.createElement("div"), this.host.setAttribute("data-csn-assistant", ""), document.body.appendChild(this.host), this.shadow = this.host.attachShadow({ mode: "open" });
     const e = document.createElement("style");
-    e.textContent = St, this.shadow.appendChild(e);
+    e.textContent = Tt, this.shadow.appendChild(e);
     const t = document.createElement("div");
-    for (t.innerHTML = Ft; t.firstChild; ) this.shadow.appendChild(t.firstChild);
-    this.bubble = this.shadow.querySelector(".csn-bubble"), this.bubble.innerHTML = `${w("message-circle", 18)}<span></span>`, this.panel = this.shadow.querySelector(".csn-panel"), this.applyTheme(), this.expandBtn = this.shadow.querySelector(".csn-expand-btn"), this.expandBtn.innerHTML = w("maximize-2", 18), this.scroller = this.shadow.querySelector(".csn-scroller"), this.messagesEl = this.shadow.querySelector(".csn-messages"), this.suggestionsEl = this.shadow.querySelector(".csn-suggestions"), this.composerForm = this.shadow.querySelector(".csn-composer"), this.composer = this.shadow.querySelector(".csn-composer textarea"), this.sendBtn = this.shadow.querySelector(".csn-send"), this.lightbox = this.shadow.querySelector(".csn-lightbox"), this.lightboxImage = this.shadow.querySelector(".csn-lightbox-image"), this.lightboxPdf = this.shadow.querySelector(".csn-lightbox-pdf"), this.lightboxCloseBtn = this.shadow.querySelector(".csn-lightbox-close"), this.lightbox.addEventListener("click", (s) => {
+    for (t.innerHTML = Vt; t.firstChild; ) this.shadow.appendChild(t.firstChild);
+    this.bubble = this.shadow.querySelector(".csn-bubble"), this.bubble.innerHTML = `${v("message-circle", 18)}<span></span>`, this.panel = this.shadow.querySelector(".csn-panel"), this.applyTheme(), this.expandBtn = this.shadow.querySelector(".csn-expand-btn"), this.expandBtn.innerHTML = v("maximize-2", 18), this.scroller = this.shadow.querySelector(".csn-scroller"), this.messagesEl = this.shadow.querySelector(".csn-messages"), this.suggestionsEl = this.shadow.querySelector(".csn-suggestions"), this.composerForm = this.shadow.querySelector(".csn-composer"), this.composer = this.shadow.querySelector(".csn-composer textarea"), this.sendBtn = this.shadow.querySelector(".csn-send"), this.attachBtn = this.shadow.querySelector(".csn-attach"), this.attachmentInput = this.shadow.querySelector(".csn-attachment-input"), this.attachmentInput.accept = Ut, this.attachmentPreviewsEl = this.shadow.querySelector(".csn-attachment-previews"), this.lightbox = this.shadow.querySelector(".csn-lightbox"), this.lightboxImage = this.shadow.querySelector(".csn-lightbox-image"), this.lightboxPdf = this.shadow.querySelector(".csn-lightbox-pdf"), this.lightboxCloseBtn = this.shadow.querySelector(".csn-lightbox-close"), this.lightbox.addEventListener("click", (s) => {
       s.target === this.lightbox && this.closeLightbox();
     }), this.lightboxCloseBtn.addEventListener("click", () => this.closeLightbox()), this.lightbox.addEventListener("transitionend", (s) => {
       var n;
       s.target === this.lightbox && s.propertyName === "opacity" && ((n = this.lightboxFinishClose) == null || n.call(this));
     }), document.addEventListener("keydown", this.onDocumentKeydown), this.bubble.addEventListener("click", () => this.openChat()), this.shadow.querySelector(".csn-close-btn").addEventListener("click", () => this.closeChat()), this.expandBtn.addEventListener("click", () => this.toggleExpanded()), this.composerForm.addEventListener("submit", (s) => {
       s.preventDefault(), this.send();
-    }), this.composer.addEventListener("input", () => this.updateComposer()), this.composer.addEventListener("keydown", (s) => this.onComposerKey(s)), this.updateComposer();
+    }), this.composer.addEventListener("input", () => this.updateComposer()), this.composer.addEventListener("keydown", (s) => this.onComposerKey(s)), this.attachBtn.addEventListener("click", () => this.attachmentInput.click()), this.attachmentInput.addEventListener("change", (s) => {
+      this.addSelectedFiles([...s.target.files || []]), s.target.value = "";
+    }), this.renderAttachmentChips(), this.updateComposer();
   }
   // ---------- open / close ----------
   openChat() {
@@ -2743,7 +2812,7 @@ class Mt {
     this.open ? this.closeChat() : this.openChat();
   }
   toggleExpanded() {
-    this.expanded = !this.expanded, this.panel.classList.toggle("csn-expanded", this.expanded), this.expandBtn.innerHTML = w(this.expanded ? "minimize-2" : "maximize-2", 18), this.expandBtn.setAttribute("aria-label", this.expanded ? "Collapse chat" : "Expand chat"), this.expandBtn.title = this.expanded ? "Collapse" : "Expand";
+    this.expanded = !this.expanded, this.panel.classList.toggle("csn-expanded", this.expanded), this.expandBtn.innerHTML = v(this.expanded ? "minimize-2" : "maximize-2", 18), this.expandBtn.setAttribute("aria-label", this.expanded ? "Collapse chat" : "Expand chat"), this.expandBtn.title = this.expanded ? "Collapse" : "Expand";
   }
   // ---------- rendering ----------
   get locked() {
@@ -2773,7 +2842,7 @@ class Mt {
   appendLinkified(e, t) {
     const s = String(t || "");
     let n = 0;
-    for (const { raw: r, href: o, index: c } of D(s)) {
+    for (const { raw: r, href: o, index: c } of $(s)) {
       c > n && e.append(document.createTextNode(s.slice(n, c)));
       const a = document.createElement("a");
       a.className = "csn-message-link", a.href = o, a.target = "_blank", a.rel = "noopener noreferrer", a.textContent = r, e.append(a), n = c + r.length;
@@ -2799,14 +2868,14 @@ class Mt {
           credentials: "omit",
           referrerPolicy: "no-referrer"
         });
-        return r.ok ? Ae(await r.json(), e) : null;
+        return r.ok ? Re(await r.json(), e) : null;
       }
       const s = await fetch(e, {
         headers: { Accept: "text/html" },
         credentials: "omit",
         referrerPolicy: "no-referrer"
       });
-      return s.ok ? qt(await s.text(), e) : null;
+      return s.ok ? Kt(await s.text(), e) : null;
     } catch {
       return null;
     }
@@ -2841,7 +2910,7 @@ class Mt {
   // of the list is never rebuilt. A direct image/video/PDF link is shown
   // inline by fillBubble instead — never both.
   addLinkPreview(e, t, s, n) {
-    !n || $(n.href) || this.linkPreview(n.href).then((r) => {
+    !n || T(n.href) || this.linkPreview(n.href).then((r) => {
       !r || s.parentNode !== e || e.querySelector(".csn-link-preview") || (e.insertBefore(this.linkPreviewCard(n.href, r), s), this.scrollToBottom());
     }).catch(() => {
     });
@@ -2885,7 +2954,7 @@ class Mt {
   // viewer (no toolbar=0 fragment) so every page can be read and
   // scrolled. Opening/closing never touches the chat panel's state.
   openLightbox(e, t, s, n = "image") {
-    const r = pe(e);
+    const r = ue(e);
     if (!r || !this.lightbox) return;
     this.lightboxReturnFocus = s || this.shadow.activeElement || null, n === "pdf" ? (this.lightboxImage.hidden = !0, this.lightboxImage.removeAttribute("src"), this.lightboxImage.alt = "", this.lightboxPdf.src = r, this.lightboxPdf.title = t || "PDF preview", this.lightboxPdf.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `PDF preview: ${t}` : "PDF preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close PDF preview")) : (this.lightboxPdf.hidden = !0, this.lightboxPdf.removeAttribute("src"), this.lightboxImage.src = r, this.lightboxImage.alt = t || "", this.lightboxImage.hidden = !1, this.lightbox.setAttribute("aria-label", t ? `Image preview: ${t}` : "Image preview"), this.lightboxCloseBtn.setAttribute("aria-label", "Close image preview")), this.cancelLightboxClose();
     const o = ++this.lightboxSeq;
@@ -2918,18 +2987,18 @@ class Mt {
       e();
       return;
     }
-    this.lightboxClosing = !0, this.lightboxFinishClose = e, this.lightboxCloseTimer = setTimeout(e, Nt + 60);
+    this.lightboxClosing = !0, this.lightboxFinishClose = e, this.lightboxCloseTimer = setTimeout(e, Pt + 60);
   }
   // One attachment sent with a message: an image/video/PDF shows inline,
   // anything else keeps the plain "📎 name" file link. An attachment
   // whose address is not http(s) is skipped rather than rendered.
   attachmentElement(e) {
-    const t = pe((e == null ? void 0 : e.src) || (e == null ? void 0 : e.url) || "");
-    if (!t) return null;
-    const s = ue(e, t), n = $(e);
-    if (n) return this.mediaElement(t, n, s);
-    const r = document.createElement("a");
-    return r.className = "csn-file-link", r.href = t, r.target = "_blank", r.rel = "noopener noreferrer", r.textContent = `📎 ${s}`, r;
+    const t = (e == null ? void 0 : e.src) || (e == null ? void 0 : e.url) || "", s = e != null && e.local && typeof t == "string" && t.startsWith("blob:") ? t : ue(t);
+    if (!s) return null;
+    const n = fe(e, s), r = T(e);
+    if (r) return this.mediaElement(s, r, n);
+    const o = document.createElement("a");
+    return o.className = "csn-file-link", o.href = s, o.target = "_blank", o.rel = "noopener noreferrer", o.textContent = `📎 ${n}`, o;
   }
   // Fill a bubble with a message's contents. Built with DOM APIs on
   // purpose: a visitor's message (or an operator's) is never parsed as
@@ -2942,9 +3011,9 @@ class Mt {
     t.rest && this.appendLinkified(e, t.rest);
     const s = document.createComment("csn-link-preview");
     e.append(s);
-    const n = D(t.text)[0] || D(t.rest)[0], r = n ? $(n.href) : null;
+    const n = $(t.text)[0] || $(t.rest)[0], r = n ? T(n.href) : null;
     n && r ? e.insertBefore(
-      this.mediaElement(n.href, r, ue(null, n.href)),
+      this.mediaElement(n.href, r, fe(null, n.href)),
       s
     ) : this.addLinkPreview(e, t, s, n);
     for (const o of t.files || []) {
@@ -3047,8 +3116,89 @@ class Mt {
       o.preventDefault(), this.submitName(this.name);
     }), this.nameField = t, e;
   }
+  // ---------- attachments (opt-in) ----------
+  // Turn the attach button on/off live. Turning it off drops any files
+  // picked but not sent; the open chat is kept either way.
+  setAttachment(e) {
+    this.attachmentEnabled = e === !0, this.config.attachment = this.attachmentEnabled, this.attachmentEnabled || this.clearSelectedFiles(), this.renderAttachmentChips(), this.updateComposer();
+  }
+  clearSelectedFiles() {
+    for (const e of this.selectedFiles)
+      if (e.url)
+        try {
+          URL.revokeObjectURL(e.url);
+        } catch {
+        }
+    this.selectedFiles = [];
+  }
+  // Files the visitor picked: validated (count, size, type), previewed
+  // as chips above the composer, sent with the next message. A rejected
+  // file gets one localized bot message per reason, and is not queued.
+  addSelectedFiles(e) {
+    if (!this.attachmentEnabled || this.locked || this.typing) return;
+    const t = /* @__PURE__ */ new Set();
+    for (const s of e) {
+      if (this.selectedFiles.length >= qt) {
+        t.add(this.t.attachmentTooMany);
+        continue;
+      }
+      if (!zt(s)) {
+        t.add(this.t.attachmentTypeNotAllowed);
+        continue;
+      }
+      if (s.size > Mt) {
+        t.add(this.t.attachmentTooLarge);
+        continue;
+      }
+      let n = "";
+      try {
+        n = URL.createObjectURL(s);
+      } catch {
+        n = "";
+      }
+      this.selectedFiles.push({ id: ++this.selectedFileId, file: s, url: n });
+    }
+    this.renderAttachmentChips(), this.updateComposer();
+    for (const s of t) this.pushMessage({ from: "bot", text: s });
+  }
+  removeSelectedFile(e) {
+    const t = this.selectedFiles.findIndex((n) => n.id === e);
+    if (t === -1) return;
+    const [s] = this.selectedFiles.splice(t, 1);
+    if (s.url)
+      try {
+        URL.revokeObjectURL(s.url);
+      } catch {
+      }
+    this.renderAttachmentChips(), this.updateComposer();
+  }
+  // Preview chips for the picked files. Rebuilt only when the selection
+  // (or locale) changes — never on a socket event, so a remove button
+  // keeps focus while the team is typing.
+  renderAttachmentChips() {
+    if (!this.attachmentPreviewsEl) return;
+    const e = this.attachmentEnabled && this.selectedFiles.length > 0;
+    if (this.attachmentPreviewsEl.hidden = !e, this.attachmentPreviewsEl.replaceChildren(), !!e)
+      for (const t of this.selectedFiles) {
+        const s = document.createElement("div");
+        if (s.className = "csn-attachment-chip", t.url && T({ name: t.file.name, type: t.file.type }) === "image") {
+          const a = document.createElement("img");
+          a.className = "csn-attachment-thumb", a.src = t.url, a.alt = "", s.append(a);
+        }
+        const n = document.createElement("span");
+        n.className = "csn-attachment-meta";
+        const r = document.createElement("span");
+        r.className = "csn-attachment-name", r.textContent = t.file.name, r.title = t.file.name;
+        const o = document.createElement("span");
+        o.className = "csn-attachment-size", o.textContent = Ht(t.file.size), n.append(r, o), s.append(n);
+        const c = document.createElement("button");
+        c.type = "button", c.className = "csn-attachment-remove", c.textContent = "×", c.setAttribute("aria-label", `${this.t.removeAttachment}: ${t.file.name}`), c.title = this.t.removeAttachment, c.addEventListener("click", () => this.removeSelectedFile(t.id)), s.append(c), this.attachmentPreviewsEl.append(s);
+      }
+  }
   updateComposer() {
-    this.composer.placeholder = this.locked ? this.t.composerLockedPlaceholder : this.t.composerPlaceholder, this.composer.disabled = this.locked, this.sendBtn.disabled = this.locked || this.typing || !this.composer.value.trim();
+    this.composer.placeholder = this.locked ? this.t.composerLockedPlaceholder : this.t.composerPlaceholder, this.composer.disabled = this.locked;
+    const e = !!this.composer.value.trim(), t = this.attachmentEnabled && this.selectedFiles.length > 0;
+    this.sendBtn.disabled = this.locked || this.typing || !e && !t, this.attachBtn.hidden = !this.attachmentEnabled, this.attachBtn.disabled = this.locked || this.typing, this.attachBtn.setAttribute("aria-label", this.t.attachFile), this.attachBtn.title = this.t.attachFile, this.attachmentPreviewsEl && (this.attachmentPreviewsEl.hidden = !(this.attachmentEnabled && this.selectedFiles.length > 0));
   }
   scrollToBottom() {
     this.scroller && (this.scroller.scrollTop = this.scroller.scrollHeight);
@@ -3061,7 +3211,7 @@ class Mt {
     return this.typing = !0, this.render(), new Promise((s) => {
       setTimeout(() => {
         t === this.run && (this.typing = !1, this.pushMessage({ from: "bot", ...e }), s());
-      }, Ct);
+      }, Nt);
     });
   }
   // ---------- conversation flow ----------
@@ -3081,7 +3231,7 @@ ${t}` : t
     };
   }
   start() {
-    this.run++, this.messages = [], this.typing = !1, this.replying = !1, this.step = "greet", this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.botSay(this.greetingMessage());
+    this.run++, this.messages = [], this.typing = !1, this.replying = !1, this.step = "greet", this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.firstAttachments = [], this.clearSelectedFiles(), this.renderAttachmentChips(), this.botSay(this.greetingMessage());
   }
   // A returning visitor, still signed in to Helpdesk: their chat so far,
   // straight to the composer.
@@ -3110,8 +3260,19 @@ ${t}` : t
     e.isComposing || e.keyCode === 229 || e.key === "Enter" && !e.shiftKey && (e.preventDefault(), this.send());
   }
   send(e) {
-    const t = (e ?? this.composer.value).trim();
-    !t || this.locked || this.typing || (this.composer.value = "", this.updateComposer(), this.pushMessage({ from: "user", text: t }), this.step === "greet" ? (this.firstMessage = t, this.askPhone()) : this.post(t));
+    const t = (e ?? this.composer.value).trim(), s = e === void 0 && this.attachmentEnabled ? this.selectedFiles : [];
+    if (!t && !s.length || this.locked || this.typing) return;
+    const n = s.map((o) => o.file), r = s.map((o) => ({
+      src: o.url,
+      name: o.file.name,
+      type: o.file.type,
+      local: !0
+    }));
+    this.composer.value = "", s.length && (this.selectedFiles = [], this.renderAttachmentChips()), this.updateComposer(), this.pushMessage({
+      from: "user",
+      text: t,
+      ...r.length ? { files: r } : {}
+    }), this.step === "greet" ? (this.firstMessage = t, this.firstAttachments = n, this.askPhone()) : this.post(t, n);
   }
   async askPhone() {
     this.step = "phone", await this.botSay({ text: this.t.askPhoneText, strong: this.t.askPhoneStrong, rest: this.t.askPhoneRest }), this.focus(this.phoneField);
@@ -3138,7 +3299,7 @@ ${t}` : t
         phoneNumber: `+39${this.phone.replace(/\D/g, "")}`,
         firstName: t || null
       }), s !== this.run) return;
-      ne(this.config.siteKey, this.config.type, this.token);
+      oe(this.config.siteKey, this.config.type, this.token);
     } catch (a) {
       if (s !== this.run) return;
       this.typing = !1, this.step = "phone", this.phoneError = ((c = a.data) == null ? void 0 : c.message) ?? a.message ?? this.t.genericError, this.render(), this.focus(this.phoneField);
@@ -3147,29 +3308,32 @@ ${t}` : t
     const n = t ? this.t.perfectWithName(t) : this.t.perfectWithoutName, r = `+39 ${this.phone}`, o = this.t.keepWritingNote;
     /service/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingService}`, note: o }) : /documents/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingDocuments}`, note: o }) : /operator/i.test(this.firstMessage) ? await this.botSay({ text: `${n}${this.t.greetingOperator}`, strong: r, rest: this.t.greetingOperatorRest, note: o }) : await this.botSay({ text: `${n}${this.t.greetingDefault}`, strong: r, rest: this.t.greetingDefaultRest, note: o }), this.step = "chat", this.render(), this.focus(this.composer);
     try {
-      await this.connect(), await this.socket.connected(Tt);
+      await this.connect(), await this.socket.connected(Lt);
     } catch {
     }
-    s === this.run && this.post(this.firstMessage);
+    if (s === this.run) {
+      const a = this.firstAttachments;
+      this.firstAttachments = [], this.post(this.firstMessage, a);
+    }
   }
   // Sends the visitor's message to the team, once the ones before it have
   // gone, so Helpdesk keeps them in the order written; the reply comes on
   // the socket (onChatEvent).
-  post(e) {
-    const t = this.run;
+  post(e, t = []) {
+    const s = this.run;
     this.replying = !1, this.render(), this.sending = this.sending.then(async () => {
-      var s;
+      var n;
       try {
-        await this.api.sendMessage(this.token, e);
-      } catch (n) {
-        if (t !== this.run) return;
-        if (n.status === 401) {
-          this.signOut(), this.locked ? this.firstMessage = `${this.firstMessage}
+        t.length ? await this.api.sendMessageWithAttachments(this.token, e, t) : await this.api.sendMessage(this.token, e);
+      } catch (r) {
+        if (s !== this.run) return;
+        if (r.status === 401) {
+          this.signOut(), this.locked ? (this.firstMessage = this.firstMessage ? `${this.firstMessage}
 
-${e}` : (this.firstMessage = e, this.askPhone());
+${e}` : e, this.firstAttachments = [...this.firstAttachments, ...t]) : (this.firstMessage = e, this.firstAttachments = t, this.askPhone());
           return;
         }
-        this.pushMessage({ from: "bot", text: ((s = n.data) == null ? void 0 : s.message) ?? n.message ?? this.t.genericError });
+        this.pushMessage({ from: "bot", text: ((n = r.data) == null ? void 0 : n.message) ?? r.message ?? this.t.genericError });
       }
     });
   }
@@ -3208,7 +3372,7 @@ ${e}` : (this.firstMessage = e, this.askPhone());
   }
   // Forgets the expired token, and stops listening on its chat.
   signOut() {
-    this.token = null, ne(this.config.siteKey, this.config.type, null), this.socket.disconnect();
+    this.token = null, oe(this.config.siteKey, this.config.type, null), this.socket.disconnect();
   }
   // ---------- runtime config ----------
   setType(e) {
@@ -3234,7 +3398,7 @@ ${e}` : (this.firstMessage = e, this.askPhone());
     for (const s of ["color", "position", "top", "bottom", "left", "right", "logo", "avatarUrl"])
       e[s] !== void 0 && (t[s] = e[s]);
     for (const s of ["top", "bottom", "left", "right"])
-      t[s] !== void 0 && (t[s] = fe(t[s]));
+      t[s] !== void 0 && (t[s] = me(t[s]));
     t.logo && !t.avatarUrl && (t.avatarUrl = t.logo), t.avatarUrl && (t.logo = t.avatarUrl), this.config.theme = { ...this.config.theme, ...t }, this.applyTheme(), this.render();
   }
   // Show / hide the quick-reply chips live — the list is kept, so turning
@@ -3250,7 +3414,7 @@ ${e}` : (this.firstMessage = e, this.askPhone());
     t !== this.config.locale && this.applyLocale(t);
   }
   applyLocale(e) {
-    this.config.locale = e, this.t = re(e, this.strings), this.suggestions = [...this.t.suggestions], this.step === "greet" && this.messages.length === 1 && this.messages[0].from === "bot" && (this.messages[0] = { id: this.messages[0].id, from: "bot", ...this.greetingMessage() }), this.applyTheme(), this.render();
+    this.config.locale = e, this.t = ae(e, this.strings), this.suggestions = [...this.t.suggestions], this.step === "greet" && this.messages.length === 1 && this.messages[0].from === "bot" && (this.messages[0] = { id: this.messages[0].id, from: "bot", ...this.greetingMessage() }), this.applyTheme(), this.renderAttachmentChips(), this.render();
   }
   // Merge new language strings live — same merge as init: each locale's
   // new keys go over its current strings, anything not passed is kept.
@@ -3260,13 +3424,13 @@ ${e}` : (this.firstMessage = e, this.askPhone());
     let t = !1;
     for (const [s, n] of Object.entries(e))
       !n || typeof n != "object" || (this.customStrings[s] = { ...this.customStrings[s] || {}, ...n }, s === this.config.locale && (t = !0));
-    this.strings = K(this.customStrings), t && this.applyLocale(this.config.locale);
+    this.strings = H(this.customStrings), t && this.applyLocale(this.config.locale);
   }
   applyTheme() {
     const e = this.config.theme, t = ["bottom-right", "bottom-left", "top-right", "top-left"].includes(e.position) ? e.position : "bottom-right";
     this.host.setAttribute("data-position", t), this.host.style.setProperty("--csn-brand", e.color);
     for (const n of ["top", "bottom", "left", "right"]) {
-      const r = fe(e[n]);
+      const r = me(e[n]);
       r ? this.host.style.setProperty(`--csn-offset-${n}`, r) : this.host.style.removeProperty(`--csn-offset-${n}`);
     }
     this.bubble.querySelector("span").textContent = this.t.helpBubble, this.panel.setAttribute("aria-label", this.t.title);
@@ -3275,22 +3439,22 @@ ${e}` : (this.firstMessage = e, this.askPhone());
       const n = document.createElement("img");
       n.src = e.avatarUrl, n.alt = "", s.appendChild(n);
     } else
-      s.innerHTML = Ut;
+      s.innerHTML = Wt;
     this.shadow.querySelector(".csn-header-text h2").textContent = this.t.title, this.shadow.querySelector(".csn-header-text p").textContent = this.t.subtitle;
   }
   destroy() {
-    this.cancelLightboxClose(), document.removeEventListener("keydown", this.onDocumentKeydown), this.socket.disconnect(), this.host.remove();
+    this.clearSelectedFiles(), this.cancelLightboxClose(), document.removeEventListener("keydown", this.onDocumentKeydown), this.socket.disconnect(), this.host.remove();
   }
 }
-const Dt = "https://helpdesk.test/api";
-function $t(i) {
+const jt = "https://helpdesk.test/api";
+function Xt(i) {
   try {
     return new URL(i).origin;
   } catch {
     return;
   }
 }
-function A(i) {
+function L(i) {
   if (typeof i == "number" && Number.isFinite(i)) return `${i}px`;
   if (typeof i == "string") {
     const e = i.trim();
@@ -3299,14 +3463,14 @@ function A(i) {
   }
   return null;
 }
-function zt(i = {}) {
-  var c, a, p, u, m, x, ee, te, se, ie;
-  const e = (i.apiUrl || Dt).replace(/\/$/, ""), t = (i.socketUrl || $t(e) || "").replace(/\/$/, ""), s = {
+function Jt(i = {}) {
+  var a, p, u, m, x, te, se, ie, ne, re;
+  const e = (i.apiUrl || jt).replace(/\/$/, ""), t = (i.socketUrl || Xt(e) || "").replace(/\/$/, ""), s = {
     ...i.messages || {},
     ...i.i18n || {},
     ...i.locales || {},
     ...i.config || {}
-  }, n = K(s), r = typeof i.locale == "string" && i.locale ? i.locale : "en", o = i.isSuggestionsShow ?? i.showSuggestions ?? !0;
+  }, n = H(s), r = typeof i.locale == "string" && i.locale ? i.locale : "en", o = i.isSuggestionsShow ?? i.showSuggestions ?? !0, c = i.attachment === !0;
   return {
     siteKey: i.siteKey || "default",
     type: i.type || "affiliate",
@@ -3316,6 +3480,7 @@ function zt(i = {}) {
     strings: n,
     customStrings: s,
     isSuggestionsShow: o,
+    attachment: c,
     // Optional host endpoint for link preview cards: GET
     // `${linkPreviewUrl}?url=<encoded>` returning JSON
     // { title, description, image, siteName }. Without it the widget
@@ -3324,21 +3489,21 @@ function zt(i = {}) {
     linkPreviewUrl: typeof i.linkPreviewUrl == "string" && i.linkPreviewUrl.trim() ? i.linkPreviewUrl.trim() : null,
     headers: { ...i.headers || {} },
     theme: {
-      color: ((c = i.theme) == null ? void 0 : c.color) || "#237697",
-      position: ["bottom-right", "bottom-left", "top-right", "top-left"].includes((a = i.theme) == null ? void 0 : a.position) ? i.theme.position : "bottom-right",
+      color: ((a = i.theme) == null ? void 0 : a.color) || "#237697",
+      position: ["bottom-right", "bottom-left", "top-right", "top-left"].includes((p = i.theme) == null ? void 0 : p.position) ? i.theme.position : "bottom-right",
       // Distance from the screen edge for the chosen position: top-*
       // positions use `top` (default 24px), bottom-* positions use
       // `bottom` (default 24px); `left` / `right` the same way (16px).
       // The offset for the other side is ignored for that position.
       // A number means pixels, a string is a CSS length ('80px', '5rem').
-      top: A((p = i.theme) == null ? void 0 : p.top),
-      bottom: A((u = i.theme) == null ? void 0 : u.bottom),
-      left: A((m = i.theme) == null ? void 0 : m.left),
-      right: A((x = i.theme) == null ? void 0 : x.right),
+      top: L((u = i.theme) == null ? void 0 : u.top),
+      bottom: L((m = i.theme) == null ? void 0 : m.bottom),
+      left: L((x = i.theme) == null ? void 0 : x.left),
+      right: L((te = i.theme) == null ? void 0 : te.right),
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
       // the same header image — pass either one, the other follows.
-      logo: ((ee = i.theme) == null ? void 0 : ee.logo) || ((te = i.theme) == null ? void 0 : te.avatarUrl) || null,
-      avatarUrl: ((se = i.theme) == null ? void 0 : se.avatarUrl) || ((ie = i.theme) == null ? void 0 : ie.logo) || null
+      logo: ((se = i.theme) == null ? void 0 : se.logo) || ((ie = i.theme) == null ? void 0 : ie.avatarUrl) || null,
+      avatarUrl: ((ne = i.theme) == null ? void 0 : ne.avatarUrl) || ((re = i.theme) == null ? void 0 : re.logo) || null
       // NOTE: title, subtitle, bubble text, welcome message and
       // suggestions are NOT theme fields. They are language strings and
       // come only from `config` (per locale) — see src/i18n.js. Theme is
@@ -3352,16 +3517,16 @@ function zt(i = {}) {
   };
 }
 let h = null;
-function Kt(i) {
+function Qt(i) {
   const e = () => {
     var t;
-    h = new Mt(i), i.autoOpen && h.openChat(), (t = i.onReady) == null || t.call(i, h);
+    h = new Yt(i), i.autoOpen && h.openChat(), (t = i.onReady) == null || t.call(i, h);
   };
   return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e, { once: !0 }) : e(), h;
 }
-const Le = {
+const Oe = {
   init(i = {}) {
-    return i.siteKey || console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.'), h && h.destroy(), h = null, Kt(zt(i));
+    return i.siteKey || console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.'), h && h.destroy(), h = null, Qt(Jt(i));
   },
   open() {
     h == null || h.openChat();
@@ -3390,6 +3555,9 @@ const Le = {
   setShowSuggestions(i) {
     h == null || h.setShowSuggestions(i);
   },
+  setAttachment(i) {
+    h == null || h.setAttachment(i);
+  },
   setLocale(i) {
     h == null || h.setLocale(i);
   },
@@ -3397,13 +3565,13 @@ const Le = {
     h == null || h.setConfig(i);
   }
 };
-function Ht() {
+function Gt() {
   if (typeof document > "u") return;
   const i = document.currentScript;
   if (!i || !i.dataset) return;
   const e = i.dataset;
-  if (!["siteKey", "type", "apiUrl", "socketUrl", "locale", "config", "color", "position", "top", "bottom", "left", "right", "avatar", "logo", "isSuggestionsShow", "showSuggestions", "linkPreviewUrl", "autoInit"].some(
-    (c) => e[c] !== void 0
+  if (!["siteKey", "type", "apiUrl", "socketUrl", "locale", "config", "color", "position", "top", "bottom", "left", "right", "avatar", "logo", "isSuggestionsShow", "showSuggestions", "linkPreviewUrl", "attachment", "autoInit"].some(
+    (a) => e[a] !== void 0
   )) return;
   let s = {};
   if (e.headers)
@@ -3415,13 +3583,13 @@ function Ht() {
   let n = {};
   if (e.config)
     try {
-      const c = JSON.parse(e.config);
-      c && typeof c == "object" && (n = c);
+      const a = JSON.parse(e.config);
+      a && typeof a == "object" && (n = a);
     } catch {
       console.warn("[CSN Assistant] data-config is not valid JSON — ignoring it.");
     }
-  const r = e.isSuggestionsShow ?? e.showSuggestions, o = r === void 0 ? void 0 : r !== "false";
-  Le.init({
+  const r = e.isSuggestionsShow ?? e.showSuggestions, o = r === void 0 ? void 0 : r !== "false", c = e.attachment === "true";
+  Oe.init({
     siteKey: e.siteKey,
     type: e.type,
     apiUrl: e.apiUrl,
@@ -3429,6 +3597,7 @@ function Ht() {
     locale: e.locale,
     config: n,
     isSuggestionsShow: o,
+    attachment: c,
     linkPreviewUrl: e.linkPreviewUrl,
     headers: s,
     theme: {
@@ -3444,9 +3613,9 @@ function Ht() {
     autoOpen: e.autoOpen === "true"
   });
 }
-Ht();
-typeof window < "u" && (window.CSNAssistant = Le);
+Gt();
+typeof window < "u" && (window.CSNAssistant = Oe);
 export {
-  Le as default
+  Oe as default
 };
 //# sourceMappingURL=widget.esm.js.map

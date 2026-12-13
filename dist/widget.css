@@ -834,6 +834,117 @@ button {
   opacity: 0.4;
 }
 
+/* Attach button — only rendered when the host opted in with
+   `attachment: true`; same footprint as the send button. */
+.csn-attach {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--csn-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--csn-brand);
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.csn-attach[hidden] {
+  display: none;
+}
+
+.csn-attach:enabled {
+  cursor: pointer;
+}
+
+.csn-attach:enabled:hover {
+  border-color: var(--csn-brand);
+}
+
+.csn-attach:disabled {
+  opacity: 0.4;
+}
+
+.csn-attachment-input {
+  display: none;
+}
+
+/* Picked-file preview chips, above the composer. They wrap, so the
+   mobile floating card keeps its capped height — the message list
+   shrinks instead of the panel growing past the viewport. */
+.csn-attachment-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px 0;
+}
+
+.csn-attachment-previews[hidden] {
+  display: none;
+}
+
+.csn-attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--csn-line);
+  border-radius: 12px;
+  background: var(--csn-surface-muted);
+}
+
+.csn-attachment-thumb {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.csn-attachment-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.csn-attachment-name {
+  max-width: 160px;
+  overflow: hidden;
+  color: var(--csn-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csn-attachment-size {
+  color: var(--csn-ink-muted);
+  font-size: 12px;
+}
+
+.csn-attachment-remove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--csn-ink-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.csn-attachment-remove:hover {
+  background: var(--csn-line);
+  color: var(--csn-ink);
+}
+
 /* ---------- Image / PDF lightbox ---------- */
 
 /* Full image/PDF preview over the chat, inside the Shadow DOM: dark

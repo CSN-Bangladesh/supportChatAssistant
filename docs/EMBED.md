@@ -26,6 +26,7 @@ That is the whole config. Everything else has a default:
 | `theme` | No | teal `#237697`, logo, position, offsets |
 | `isSuggestionsShow` | No | `true` — `false` hides the quick-reply chips |
 | `linkPreviewUrl` | No | host endpoint for link preview cards (see below) |
+| `attachment` | No | `false` — `true` shows the attach button so visitors can send files (see below) |
 
 No config file to edit, no build step on the host site. The big
 `dist/widget.js` file is the **built bundle** (widget code + socket.io
@@ -80,6 +81,8 @@ applies to top positions, `bottom` only to bottom ones),
 `data-avatar` / `data-logo` (logo image URL — aliases),
 `data-link-preview-url` (host endpoint for link preview cards — see
 "Links and link previews" below),
+`data-attachment="true"` (show the attach button so visitors can send
+files — off by default, see "Attachments" below),
 `data-is-suggestions-show="false"` (hide the quick-reply chips),
 `data-auto-open="true"`, `data-headers` (a JSON string).
 
@@ -111,6 +114,7 @@ applies to top positions, `bottom` only to bottom ones),
     },
     isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
     linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards
+    attachment: false, // true shows the attach button so visitors can send files
     theme: { // visual only: colour, position, offsets, logo
       color: '#237697',
       position: 'bottom-right', // bottom-right / bottom-left / top-right / top-left
@@ -167,6 +171,7 @@ CSNAssistant.setHeaders({ 'X-Site-Key': 'other-site' });
 CSNAssistant.setSocketUrl('https://other-helpdesk.example.com'); // switch socket server live, chat is kept
 CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 CSNAssistant.setShowSuggestions(false); // hide the quick-reply chips, live (list is kept)
+CSNAssistant.setAttachment(true); // show the attach button, live (default false — no attach button)
 CSNAssistant.setConfig({ en: { suggestions: ['Tax return?', 'ISEE?'] } }); // custom chips, live
 CSNAssistant.setConfig({ en: { helpBubble: 'Chat with us' } }); // floating button text, live
 CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title of the greeting, live (swaps the greeting if still on it)
@@ -225,6 +230,31 @@ bar links to the PDF in a new tab. Other attachments keep the plain
 `https://example.com/form.pdf`) also shows inline instead of a link
 preview card; the link in the text stays clickable.
 
+## Attachments (file input)
+
+Visitor file attachments are **opt-in and off by default**. Pass
+`attachment: true` in `init()` (or `data-attachment="true"` on the
+script tag) and a paperclip button appears in the composer; without it
+the widget is exactly as before. Switch it live with
+`CSNAssistant.setAttachment(true/false)` — turning it off drops any
+picked-but-unsent files, the open chat is kept.
+
+Visitors can attach images, videos, PDFs and common documents
+(`.doc`, `.docx`, `.xls`, `.xlsx`, `.txt`, `.zip`) — up to **5 files**
+per message, **10 MB** each. Picked files preview as chips above the
+composer (image thumbnail, otherwise file name + size) and can be
+removed before sending. A message can be files only, text only, or
+both.
+
+**Backend contract:** a message with files is posted as
+`multipart/form-data` to the same `POST /v1/chat-app/send-message`
+endpoint, with fields `message` (may be empty), `type`, `site_key` and
+each file as `attachments[]`. Helpdesk must accept that multipart field
+(e.g. Laravel `$request->file('attachments')`) and return the stored
+files in the message `attachments` array for them to survive a reload.
+Until Helpdesk does, file sends fail with a visible error in the chat;
+text-only chat is unaffected.
+
 ## Customising language strings (config)
 
 All texts — title, greeting, suggestions, phone/name prompts, placeholders,
@@ -280,5 +310,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-2.4.1.js`, so a new release never
+`https://chat.csnitalia.com/widget-2.5.0.js`, so a new release never
 changes your site without you deploying it.

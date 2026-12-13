@@ -71,6 +71,10 @@ function normaliseConfig(config = {}) {
   // Show / hide the quick-reply chips — a top-level flag, not a language
   // string, so it lives here (default true). `showSuggestions` is an alias.
   const isSuggestionsShow = config.isSuggestionsShow ?? config.showSuggestions ?? true;
+  // Visitor file attachments are opt-in: only an explicit `attachment:
+  // true` shows the attach button — absent or false is exactly the
+  // widget as it was. Live via setAttachment().
+  const attachment = config.attachment === true;
 
   return {
     siteKey: config.siteKey || 'default',
@@ -81,6 +85,7 @@ function normaliseConfig(config = {}) {
     strings,
     customStrings,
     isSuggestionsShow,
+    attachment,
     // Optional host endpoint for link preview cards: GET
     // `${linkPreviewUrl}?url=<encoded>` returning JSON
     // { title, description, image, siteName }. Without it the widget
@@ -190,6 +195,10 @@ const CSNAssistant = {
     instance?.setShowSuggestions(value);
   },
 
+  setAttachment(value) {
+    instance?.setAttachment(value);
+  },
+
   setLocale(locale) {
     instance?.setLocale(locale);
   },
@@ -208,7 +217,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'avatar', 'logo', 'isSuggestionsShow', 'showSuggestions', 'linkPreviewUrl', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'avatar', 'logo', 'isSuggestionsShow', 'showSuggestions', 'linkPreviewUrl', 'attachment', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -241,6 +250,10 @@ function autoInitFromScriptTag() {
     ? undefined
     : isSuggestionsShowRaw !== 'false';
 
+  // data-attachment="true" turns the attach button on; anything else
+  // (or absent) leaves attachments off, matching the init() default.
+  const attachment = data.attachment === 'true';
+
   CSNAssistant.init({
     siteKey: data.siteKey,
     type: data.type,
@@ -249,6 +262,7 @@ function autoInitFromScriptTag() {
     locale: data.locale,
     config: customConfig,
     isSuggestionsShow,
+    attachment,
     linkPreviewUrl: data.linkPreviewUrl,
     headers,
     theme: {
