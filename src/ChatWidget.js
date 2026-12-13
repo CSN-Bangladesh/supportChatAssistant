@@ -106,6 +106,16 @@ export class Widget {
     this.name = '';
     this.firstMessage = '';
     this.messageId = 0;
+    // Keyed rendering: message id -> its bubble element (and the content
+    // it was built from), so a new message or a socket typing event only
+    // appends — existing bubbles are never destroyed and rebuilt. The
+    // typing dots and the phone/name form are the dynamic elements after
+    // the bubbles, tracked separately for the same reason.
+    this.bubbleEls = new Map();
+    this.bubbleSigs = new Map();
+    this.typingEl = null;
+    this.stepFormEl = null;
+    this.stepFormStep = null;
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -218,50 +228,129 @@ export class Widget {
     this.config.onMessage?.(message);
   }
 
+  // What a bubble shows, as a comparable string: if a message's content
+  // changes under the same id (the greeting swapping on setLocale()), the
+  // bubble's contents are updated in place instead of rebuilt.
+  bubbleSig(message) {
+    return JSON.stringify([
+      message.from,
+      message.text || '',
+      message.strong || '',
+      message.rest || '',
+      message.files || [],
+      message.note || '',
+    ]);
+  }
+
+  // Fill a bubble with a message's contents. Built with DOM APIs on
+  // purpose: a visitor's message (or an operator's) is never parsed as
+  // HTML.
+  fillBubble(bubble, message) {
+    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
+    bubble.replaceChildren();
+    bubble.append(document.createTextNode(message.text || ''));
+    if (message.strong) {
+      const strong = document.createElement('strong');
+      strong.textContent = message.strong;
+      bubble.append(strong);
+    }
+    if (message.rest) bubble.append(document.createTextNode(message.rest));
+
+    for (const file of message.files || []) {
+      const link = document.createElement('a');
+      link.href = file.src;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = `📎 ${file.name}`;
+      bubble.append(link);
+    }
+
+    if (message.note) {
+      const note = document.createElement('small');
+      note.textContent = message.note;
+      bubble.append(note);
+    }
+  }
+
   render() {
-    // Message bubbles. Built with DOM APIs on purpose: a visitor's message
-    // (or an operator's) is never parsed as HTML.
-    this.messagesEl.replaceChildren();
+    // Append-only message bubbles, keyed by message id: a new message
+    // appends one bubble, a socket typing event touches none — the list
+    // is never torn down and rebuilt (that flashed like a reload and
+    // dropped the phone/name form's focus). Bubbles whose message is gone
+    // (start() / resume() reset this.messages) are removed.
+    const liveIds = new Set();
+    for (const message of this.messages) {
+      if (message.id === undefined) message.id = ++this.messageId;
+      liveIds.add(message.id);
+    }
+    for (const [id, bubble] of this.bubbleEls) {
+      if (!liveIds.has(id)) {
+        bubble.remove();
+        this.bubbleEls.delete(id);
+        this.bubbleSigs.delete(id);
+      }
+    }
+
+    // New bubbles go in before the dynamic elements (typing dots, then
+    // the step form), which always sit after the messages.
+    const dynamicEl = () => {
+      if (this.typingEl?.parentNode === this.messagesEl) return this.typingEl;
+      if (this.stepFormEl?.parentNode === this.messagesEl) return this.stepFormEl;
+      return null;
+    };
 
     for (const message of this.messages) {
-      const bubble = document.createElement('p');
-      bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
-      bubble.append(document.createTextNode(message.text || ''));
-      if (message.strong) {
-        const strong = document.createElement('strong');
-        strong.textContent = message.strong;
-        bubble.append(strong);
+      let bubble = this.bubbleEls.get(message.id);
+      if (!bubble) {
+        bubble = document.createElement('p');
+        this.fillBubble(bubble, message);
+        this.bubbleEls.set(message.id, bubble);
+        this.bubbleSigs.set(message.id, this.bubbleSig(message));
+        this.messagesEl.insertBefore(bubble, dynamicEl());
+      } else if (this.bubbleSigs.get(message.id) !== this.bubbleSig(message)) {
+        // Same message, new wording (setLocale() greeting swap): update
+        // the contents, keep the element.
+        this.fillBubble(bubble, message);
+        this.bubbleSigs.set(message.id, this.bubbleSig(message));
       }
-      if (message.rest) bubble.append(document.createTextNode(message.rest));
-
-      for (const file of message.files || []) {
-        const link = document.createElement('a');
-        link.href = file.src;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = `📎 ${file.name}`;
-        bubble.append(link);
-      }
-
-      if (message.note) {
-        const note = document.createElement('small');
-        note.textContent = message.note;
-        bubble.append(note);
-      }
-
-      this.messagesEl.append(bubble);
     }
 
+    // Typing dots: one element, shown/hidden — never rebuilt per event.
     if (this.typing || this.replying) {
-      const dots = document.createElement('div');
-      dots.className = 'csn-typing';
-      dots.append(document.createElement('span'), document.createElement('span'), document.createElement('span'));
-      this.messagesEl.append(dots);
+      if (!this.typingEl) {
+        this.typingEl = document.createElement('div');
+        this.typingEl.className = 'csn-typing';
+        this.typingEl.append(
+          document.createElement('span'),
+          document.createElement('span'),
+          document.createElement('span'),
+        );
+        this.messagesEl.insertBefore(
+          this.typingEl,
+          this.stepFormEl?.parentNode === this.messagesEl ? this.stepFormEl : null,
+        );
+      }
+    } else if (this.typingEl) {
+      this.typingEl.remove();
+      this.typingEl = null;
     }
 
-    if (!this.typing) {
-      if (this.step === 'phone') this.messagesEl.append(this.phoneForm());
-      if (this.step === 'name') this.messagesEl.append(this.nameForm());
+    // Phone / name form: while the same step is showing, the existing
+    // form stays — recreating it would drop the visitor's focus and
+    // typed value on every socket event. Its texts (locale, phone error)
+    // are updated in place instead.
+    const formStep = !this.typing && (this.step === 'phone' || this.step === 'name') ? this.step : null;
+    if (!formStep) {
+      this.stepFormEl?.remove();
+      this.stepFormEl = null;
+      this.stepFormStep = null;
+    } else if (this.stepFormEl && this.stepFormStep === formStep) {
+      this.updateStepForm();
+    } else {
+      this.stepFormEl?.remove();
+      this.stepFormEl = formStep === 'phone' ? this.phoneForm() : this.nameForm();
+      this.stepFormStep = formStep;
+      this.messagesEl.append(this.stepFormEl);
     }
 
     // Quick-reply chips, only on the greeting step — and only when the
@@ -282,6 +371,47 @@ export class Widget {
 
     this.updateComposer();
     this.scrollToBottom();
+  }
+
+  // Refresh the showing phone/name form's texts in place — locale strings
+  // and the phone error — without recreating it, so the input keeps its
+  // value and focus.
+  updateStepForm() {
+    const form = this.stepFormEl;
+    if (!form) return;
+
+    if (this.stepFormStep === 'phone') {
+      const input = form.querySelector('input');
+      input.placeholder = this.t.phonePlaceholder;
+      input.setAttribute('aria-label', this.t.phoneAriaLabel);
+      if (input.value !== this.phone) input.value = this.phone;
+      this.phoneField = input;
+
+      let error = form.querySelector('.csn-error');
+      if (this.phoneError) {
+        if (!error) {
+          error = document.createElement('p');
+          error.className = 'csn-error';
+          form.insertBefore(error, form.querySelector('.csn-privacy'));
+        }
+        error.textContent = this.phoneError;
+      } else {
+        error?.remove();
+      }
+
+      form.querySelector('.csn-privacy').textContent = this.t.phonePrivacy;
+      form.querySelector('.csn-form-actions button').textContent = this.t.phoneContinue;
+    } else if (this.stepFormStep === 'name') {
+      const input = form.querySelector('input');
+      input.placeholder = this.t.namePlaceholder;
+      input.setAttribute('aria-label', this.t.namePlaceholder);
+      if (input.value !== this.name) input.value = this.name;
+      this.nameField = input;
+
+      const [skip, submit] = form.querySelectorAll('.csn-form-actions button');
+      skip.textContent = this.t.nameSkip;
+      submit.textContent = this.t.phoneContinue;
+    }
   }
 
   phoneForm() {
