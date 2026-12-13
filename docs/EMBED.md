@@ -211,15 +211,19 @@ so the card often will not appear — the link stays clickable either
 way. A host endpoint is recommended for reliable previews. A script
 tag can set it with `data-link-preview-url`.
 
-## Images and videos
+## Images, videos and PDFs
 
-Image and video attachments show inline in the message bubble, like
-WhatsApp / Messenger — videos play inline with their controls, and
-clicking an image opens a full preview (lightbox) that closes with the
-× button, a backdrop click, or Escape. Other attachments keep the
-plain "📎 name" file link. A direct image/video link in message text
-(e.g. `https://example.com/photo.jpg`) also shows inline instead of a
-link preview card; the link in the text stays clickable.
+Image, video and PDF attachments show inline in the message bubble,
+like WhatsApp / Messenger — videos play inline with their controls,
+and clicking an image opens a full preview (lightbox) that closes with
+the × button, a backdrop click, or Escape. A PDF shows in a preview
+box (first page, with its file name below); clicking the box opens the
+full PDF in the lightbox so every page can be read, and the file-name
+bar links to the PDF in a new tab. Other attachments keep the plain
+"📎 name" file link. A direct image/video/PDF link in message text
+(e.g. `https://example.com/photo.jpg` or
+`https://example.com/form.pdf`) also shows inline instead of a link
+preview card; the link in the text stays clickable.
 
 ## Customising language strings (config)
 
@@ -276,5 +280,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-2.2.0.js`, so a new release never
+`https://chat.csnitalia.com/widget-2.3.0.js`, so a new release never
 changes your site without you deploying it.

@@ -120,9 +120,9 @@ function fileExtension(value) {
   return match ? match[1].toLowerCase() : '';
 }
 
-// Whether a file / URL is an image or a video to show inline, from its
-// mime type when the API sends one, otherwise from the extension of its
-// name or address. Anything else stays a plain file link.
+// Whether a file / URL is an image, video or PDF to show inline, from
+// its mime type when the API sends one, otherwise from the extension of
+// its name or address. Anything else stays a plain file link.
 function mediaKind(fileOrUrl) {
   const file = typeof fileOrUrl === 'string' ? { src: fileOrUrl } : fileOrUrl || {};
   const mime = String(
@@ -130,10 +130,12 @@ function mediaKind(fileOrUrl) {
   ).toLowerCase();
   if (mime.startsWith('image/')) return 'image';
   if (mime.startsWith('video/')) return 'video';
+  if (mime.startsWith('application/pdf')) return 'pdf';
 
   const extension = fileExtension(file.name) || fileExtension(file.src || file.url || '');
   if (IMAGE_EXTENSIONS.has(extension)) return 'image';
   if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+  if (extension === 'pdf') return 'pdf';
   return null;
 }
 
@@ -242,6 +244,7 @@ const SHELL_HTML = `
   <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
     <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${icon('x', 24)}</button>
     <img class="csn-lightbox-image" alt="" />
+    <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
   </div>
 `;
 
@@ -292,8 +295,8 @@ export class Widget {
     // URL -> Promise of metadata (or null). Failures are cached too, so
     // a re-render or locale change never refetches.
     this.linkPreviewCache = new Map();
-    // The image lightbox's return-focus target, so closing the preview
-    // puts the visitor back on the thumbnail they opened it from.
+    // The lightbox's return-focus target, so closing the preview puts
+    // the visitor back on the thumbnail / PDF box they opened it from.
     this.lightboxReturnFocus = null;
     this.onDocumentKeydown = (event) => {
       if (event.key === 'Escape' && this.lightbox && !this.lightbox.hidden) {
@@ -348,10 +351,11 @@ export class Widget {
     this.sendBtn = this.shadow.querySelector('.csn-send');
     this.lightbox = this.shadow.querySelector('.csn-lightbox');
     this.lightboxImage = this.shadow.querySelector('.csn-lightbox-image');
+    this.lightboxPdf = this.shadow.querySelector('.csn-lightbox-pdf');
     this.lightboxCloseBtn = this.shadow.querySelector('.csn-lightbox-close');
 
     this.lightbox.addEventListener('click', (event) => {
-      // Backdrop only — clicking the image itself keeps the preview open.
+      // Backdrop only — clicking the image/PDF itself keeps the preview open.
       if (event.target === this.lightbox) this.closeLightbox();
     });
     this.lightboxCloseBtn.addEventListener('click', () => this.closeLightbox());
@@ -542,7 +546,7 @@ export class Widget {
   // Show the preview card for a message's first link, once its metadata
   // arrives. Nothing shows while loading; the card is inserted into its
   // own bubble (before the anchor fillBubble left for it), so the rest
-  // of the list is never rebuilt. A direct image/video link is shown
+  // of the list is never rebuilt. A direct image/video/PDF link is shown
   // inline by fillBubble instead — never both.
   addLinkPreview(bubble, message, anchor, first) {
     if (!first || mediaKind(first.href)) return;
@@ -556,12 +560,55 @@ export class Widget {
       .catch(() => {});
   }
 
-  // An image or video shown inline in a bubble, like WhatsApp /
+  // A PDF shown as a preview box in a bubble: the browser's native
+  // viewer (first page, toolbar/panes hidden where the fragment is
+  // supported) over a file-name bar. The inline iframe takes no pointer
+  // events, so it can never trap the chat's scroll or touch — the
+  // transparent button over it opens the full PDF in the lightbox. The
+  // name bar is a plain link to the PDF in a new tab, so it still works
+  // as a fallback when the inline viewer cannot load.
+  pdfPreviewElement(src, label) {
+    const box = document.createElement('div');
+    box.className = 'csn-pdf-preview';
+
+    const frame = document.createElement('iframe');
+    frame.className = 'csn-pdf-preview-frame';
+    frame.src = `${src}${src.includes('#') ? '&' : '#'}toolbar=0&navpanes=0`;
+    frame.title = label;
+    frame.loading = 'lazy';
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    box.append(frame);
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'csn-pdf-preview-open';
+    open.title = label;
+    open.setAttribute('aria-label', `Open PDF preview: ${label}`);
+    open.addEventListener('click', () => this.openLightbox(src, label, open, 'pdf'));
+    box.append(open);
+
+    const name = document.createElement('a');
+    name.className = 'csn-pdf-preview-name';
+    name.href = src;
+    name.target = '_blank';
+    name.rel = 'noopener noreferrer';
+    name.title = label;
+    name.textContent = `📄 ${label}`;
+    box.append(name);
+
+    return box;
+  }
+
+  // An image, video or PDF shown inline in a bubble, like WhatsApp /
   // Messenger. An image is a thumbnail button — clicking it opens the
-  // full preview (lightbox). A video plays inline with its controls.
-  // The src is set as a DOM property and only ever an http(s) address
-  // (checked by the caller), never innerHTML.
+  // full preview (lightbox). A video plays inline with its controls. A
+  // PDF shows in a preview box — clicking it opens the full viewer in
+  // the lightbox. The src is set as a DOM property and only ever an
+  // http(s) address (checked by the caller), never innerHTML.
   mediaElement(src, kind, label) {
+    if (kind === 'pdf') return this.pdfPreviewElement(src, label);
+
     if (kind === 'video') {
       const video = document.createElement('video');
       video.className = 'csn-message-media csn-message-video';
@@ -593,16 +640,34 @@ export class Widget {
     return button;
   }
 
-  // Full image preview over the chat, inside the Shadow DOM so the host
-  // page's CSS cannot break it. Opening/closing never touches the chat
-  // panel's state.
-  openLightbox(src, label, returnFocus) {
+  // Full image/PDF preview over the chat, inside the Shadow DOM so the
+  // host page's CSS cannot break it. A PDF gets the browser's full
+  // viewer (no toolbar=0 fragment) so every page can be read and
+  // scrolled. Opening/closing never touches the chat panel's state.
+  openLightbox(src, label, returnFocus, kind = 'image') {
     const safeSrc = safeHttpUrl(src);
     if (!safeSrc || !this.lightbox) return;
     this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
-    this.lightboxImage.src = safeSrc;
-    this.lightboxImage.alt = label || '';
-    this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
+
+    if (kind === 'pdf') {
+      this.lightboxImage.hidden = true;
+      this.lightboxImage.removeAttribute('src');
+      this.lightboxImage.alt = '';
+      this.lightboxPdf.src = safeSrc;
+      this.lightboxPdf.title = label || 'PDF preview';
+      this.lightboxPdf.hidden = false;
+      this.lightbox.setAttribute('aria-label', label ? `PDF preview: ${label}` : 'PDF preview');
+      this.lightboxCloseBtn.setAttribute('aria-label', 'Close PDF preview');
+    } else {
+      this.lightboxPdf.hidden = true;
+      this.lightboxPdf.removeAttribute('src');
+      this.lightboxImage.src = safeSrc;
+      this.lightboxImage.alt = label || '';
+      this.lightboxImage.hidden = false;
+      this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
+      this.lightboxCloseBtn.setAttribute('aria-label', 'Close image preview');
+    }
+
     this.lightbox.hidden = false;
     this.lightboxCloseBtn.focus();
   }
@@ -612,12 +677,14 @@ export class Widget {
     this.lightbox.hidden = true;
     this.lightboxImage.removeAttribute('src');
     this.lightboxImage.alt = '';
+    this.lightboxPdf.hidden = true;
+    this.lightboxPdf.removeAttribute('src');
     const returnFocus = this.lightboxReturnFocus;
     this.lightboxReturnFocus = null;
     if (returnFocus?.isConnected) returnFocus.focus();
   }
 
-  // One attachment sent with a message: an image/video shows inline,
+  // One attachment sent with a message: an image/video/PDF shows inline,
   // anything else keeps the plain "📎 name" file link. An attachment
   // whose address is not http(s) is skipped rather than rendered.
   attachmentElement(file) {
@@ -652,7 +719,7 @@ export class Widget {
 
     // Invisible anchor where the link preview card will land, below the
     // text and above any files / note, when its metadata arrives. When
-    // the first link is a direct image/video file, the media itself
+    // the first link is a direct image/video/PDF file, the media itself
     // shows inline here instead of a preview card — no double preview;
     // the link in the text stays clickable either way.
     const previewAnchor = document.createComment('csn-link-preview');
