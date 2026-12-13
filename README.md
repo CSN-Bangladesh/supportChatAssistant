@@ -75,7 +75,7 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards (see below)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
     theme: { // visual only: logo, colour, position, offsets
-      logo: "/images/chat-avatar.png",
+      logo: "",
       color: "#237697",
       position: "bottom-left", // bottom-right / bottom-left / top-right / top-left
       bottom: 30, // distance from the bottom edge — only for bottom-right / bottom-left; default 24
