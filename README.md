@@ -429,7 +429,8 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 - **Same design as csnItalia, identical:** teal `#237697` header,
   "CSN Assistant" + "Here 24/7 for your services", cream user bubbles
   (`#fbf1de`), light-blue bot bubbles (`#e5f7ff`), typing dots, expand
-  (480px → 880px on desktop), full-screen on mobile.
+  (480px → 880px on desktop); on mobile a floating card over the
+  site (12px margins, safe-area aware), expandable to near full-screen.
 - **Same flow as the original:** greeting → first message → Italian
   mobile (`+39`, starts with `3`) → name (optional, skippable) → Helpdesk
   sign-up → chat, with live replies over socket.io.
@@ -486,7 +487,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.3.1.js`) and long cache headers.
+with a versioned filename (`widget-2.4.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

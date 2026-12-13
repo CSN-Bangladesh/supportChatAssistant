@@ -94,14 +94,15 @@ button {
 
 .csn-panel {
   position: fixed;
-  inset: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #fff;
   transform-origin: bottom right;
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out,
+    top 0.2s ease-out, right 0.2s ease-out, bottom 0.2s ease-out, left 0.2s ease-out,
+    border-radius 0.2s ease-out;
 }
 
 .csn-panel[hidden] {
@@ -118,6 +119,49 @@ button {
 
 :host([data-position='top-left']) .csn-panel {
   transform-origin: top left;
+}
+
+/* Small screens: a floating card over the site, like desktop — never
+   full-bleed. The 12px margins (plus the safe-area insets, so a notch
+   or home indicator never covers the header or composer) keep the site
+   visible around the card, and the height is in dvh (vh fallback) so
+   the mobile URL bar / keyboard resizing the visual viewport shrinks
+   the card instead of pushing its header off the top. The card spans
+   nearly the full width whichever corner it is anchored to. */
+@media (max-width: 639px) {
+  .csn-panel {
+    --csn-safe-top: env(safe-area-inset-top, 0px);
+    --csn-safe-right: env(safe-area-inset-right, 0px);
+    --csn-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --csn-safe-left: env(safe-area-inset-left, 0px);
+    right: calc(12px + var(--csn-safe-right));
+    bottom: calc(12px + var(--csn-safe-bottom));
+    left: calc(12px + var(--csn-safe-left));
+    width: auto;
+    height: calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));
+    height: calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));
+    border-radius: 22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+  }
+
+  :host([data-position^='top-']) .csn-panel {
+    top: calc(12px + var(--csn-safe-top));
+    bottom: auto;
+  }
+
+  /* Expanded on mobile goes (near) full-screen: edge to edge, square
+     corners, still inside the safe areas so the header stays visible. */
+  .csn-panel.csn-expanded,
+  :host([data-position^='top-']) .csn-panel.csn-expanded {
+    top: var(--csn-safe-top);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    height: calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -261,9 +305,11 @@ button {
   color: #fff;
 }
 
+/* The expand button shows on mobile too (the card expands to near
+   full-screen), so the title leaves room for both header buttons. */
 @media (max-width: 639px) {
-  .csn-expand-btn {
-    display: none;
+  .csn-header-text h2 {
+    padding-right: 72px;
   }
 }
 
