@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSN Assistant — Widget Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1f1f1d; line-height: 1.5; }
+      h1 { font-size: 26px; }
+      button { padding: 10px 16px; margin: 4px 8px 4px 0; border: 1px solid #237697; border-radius: 8px; background: #237697; color: #fff; font-size: 14px; cursor: pointer; }
+      button.secondary { background: #fff; color: #237697; }
+      pre { padding: 16px; overflow-x: auto; border-radius: 8px; background: #f5f5f2; font-size: 13px; }
+      .note { padding: 12px 16px; border-radius: 8px; background: #e5f7ff; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>CSN Assistant — Widget Demo</h1>
+    <p>
+      The chat bubble is at the bottom-right of this page. It is the widget
+      itself — this page has no Vue, no Laravel, nothing but the one script
+      tag below.
+    </p>
+    <p class="note">
+      The demo points at the default Helpdesk URL (<code>https://helpdesk.test/api</code>),
+      so sign-up will fail until you point it at a real Helpdesk. The panel,
+      the phone/name flow and the validation all work without a backend.
+    </p>
+
+    <h2>Try another config</h2>
+    <p>Re-init the widget with a different chat type and colour (title and texts come from the language strings, not the theme):</p>
+    <button id="config-affiliate" type="button">Affiliate (default teal)</button>
+    <button id="config-customer" type="button" class="secondary">Customer (green)</button>
+    <button id="config-open" type="button" class="secondary">Open the chat</button>
+
+    <h2>Try suggestions &amp; bubble text</h2>
+    <p>Custom quick replies, show/hide them, and the floating button text — all from the language strings, live, chat is kept:</p>
+    <button id="config-suggestions-show" type="button">Show suggestions</button>
+    <button id="config-suggestions-hide" type="button" class="secondary">Hide suggestions</button>
+    <button id="config-suggestions-custom" type="button" class="secondary">Custom suggestions</button>
+    <br />
+    <label for="bubble-text">Bubble text:</label>
+    <input id="bubble-text" type="text" value="Do you need help?" style="width: 220px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-bubble" type="button" class="secondary">Apply bubble text</button>
+    <br />
+    <label for="welcome-title">Welcome title (bold):</label>
+    <input id="welcome-title" type="text" value="Welcome to CSN Assistant 👋" style="width: 220px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-welcome-title" type="button" class="secondary">Apply title</button>
+    <br />
+    <label for="welcome-message">Welcome message:</label>
+    <input id="welcome-message" type="text" value="I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
+
+    <h2>Try another position</h2>
+    <p>Move the bubble and panel to another corner, with a custom distance from the edge — all live, chat is kept:</p>
+    <button id="config-pos-bottom-right" type="button">Bottom-right (default)</button>
+    <button id="config-pos-top-right" type="button" class="secondary">Top-right, 100px down</button>
+    <button id="config-pos-top-left" type="button" class="secondary">Top-left, 60px down</button>
+    <button id="config-pos-bottom-left" type="button" class="secondary">Bottom-left, 5rem up</button>
+
+    <h2>Try another language</h2>
+    <p>Add Italian strings live, then switch to Italian — the greeting, suggestions and bubble text change, the chat is kept:</p>
+    <button id="config-lang-it" type="button">Italiano (it)</button>
+    <button id="config-lang-en" type="button" class="secondary">English (en)</button>
+
+    <h2>Try links &amp; link previews</h2>
+    <p>
+      Open the chat and send a message with a link in it, e.g.
+      <code>Have a look at https://example.com/page</code> — the link is
+      clickable, and a preview card (image, title, description, site)
+      appears under it when preview metadata can be loaded. For reliable
+      previews a host passes <code>linkPreviewUrl</code> (an endpoint
+      returning the metadata as JSON); without it the widget fetches the
+      page itself, which many sites block with CORS.
+    </p>
+    <button id="config-open-link" type="button">Open the chat</button>
+
+    <h2>Try another socket URL</h2>
+    <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
+    <label for="socket-url">Socket URL:</label>
+    <input id="socket-url" type="text" value="https://helpdesk.test" style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
+    <button id="config-socket" type="button" class="secondary">Apply socket URL</button>
+
+    <h2>How this page embeds it</h2>
+    <pre>&lt;script src="./widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  CSNAssistant.init({
+    siteKey: 'demo-site',
+    type: 'affiliate',
+    apiUrl: 'https://helpdesk.test/api',
+    headers: { 'X-Site-Key': 'demo-site' },
+  });
+&lt;/script&gt;</pre>
+
+    <script src="./widget.js"></script>
+    <script>
+      CSNAssistant.init({
+        siteKey: 'demo-site',
+        type: 'affiliate',
+        apiUrl: 'https://helpdesk.test/api',
+        headers: { 'X-Site-Key': 'demo-site' },
+        // Title, subtitle, bubble text, welcome message and suggestions
+        // come from the language strings (en defaults here) — theme is
+        // visual only: logo, colour, position.
+        theme: {
+          logo: '/images/chat-avatar.png',
+          color: '#237697',
+          position: 'bottom-right',
+        },
+      });
+
+      document.getElementById('config-affiliate').addEventListener('click', () => {
+        CSNAssistant.init({
+          siteKey: 'demo-site',
+          type: 'affiliate',
+          apiUrl: 'https://helpdesk.test/api',
+          headers: { 'X-Site-Key': 'demo-site' },
+          theme: { color: '#237697' },
+        });
+      });
+
+      document.getElementById('config-customer').addEventListener('click', () => {
+        CSNAssistant.init({
+          siteKey: 'demo-site',
+          type: 'customer',
+          apiUrl: 'https://helpdesk.test/api',
+          headers: { 'X-Site-Key': 'demo-site', 'X-Project-Id': 'demo-123' },
+          theme: { color: '#2e7d32' },
+        });
+      });
+
+      document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
+
+      document.getElementById('config-open-link').addEventListener('click', () => CSNAssistant.open());
+
+      document.getElementById('config-suggestions-show').addEventListener('click', () => {
+        CSNAssistant.setShowSuggestions(true);
+      });
+
+      document.getElementById('config-suggestions-hide').addEventListener('click', () => {
+        CSNAssistant.setShowSuggestions(false);
+      });
+
+      document.getElementById('config-suggestions-custom').addEventListener('click', () => {
+        CSNAssistant.setShowSuggestions(true);
+        CSNAssistant.setConfig({
+          en: { suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'] },
+        });
+      });
+
+      document.getElementById('config-bubble').addEventListener('click', () => {
+        CSNAssistant.setConfig({ en: { helpBubble: document.getElementById('bubble-text').value } });
+      });
+
+      document.getElementById('config-welcome-title').addEventListener('click', () => {
+        CSNAssistant.setConfig({ en: { greetingStrong: document.getElementById('welcome-title').value } });
+      });
+
+      document.getElementById('config-welcome').addEventListener('click', () => {
+        CSNAssistant.setConfig({ en: { greetingRest: document.getElementById('welcome-message').value } });
+      });
+
+      document.getElementById('config-pos-bottom-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-right', bottom: 24, right: 16 });
+      });
+
+      document.getElementById('config-pos-top-right').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-right', top: 100 });
+      });
+
+      document.getElementById('config-pos-top-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'top-left', top: 60 });
+      });
+
+      document.getElementById('config-pos-bottom-left').addEventListener('click', () => {
+        CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 });
+      });
+
+      document.getElementById('config-socket').addEventListener('click', () => {
+        CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
+      });
+
+      document.getElementById('config-lang-it').addEventListener('click', () => {
+        CSNAssistant.setConfig({
+          it: {
+            title: 'CSN Assistant',
+            subtitle: 'Here 24/7 for your services',
+            helpBubble: 'Do you need help?',
+            greetingStrong: 'Welcome to CSN Assistant 👋',
+            greetingRest: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
+            suggestions: [
+              'Di quale servizio ho bisogno?',
+              'Quali documenti devo preparare?',
+              'Voglio parlare con un operatore',
+            ],
+            composerPlaceholder: 'Start conversation…',
+          },
+        });
+        CSNAssistant.setLocale('it');
+      });
+
+      document.getElementById('config-lang-en').addEventListener('click', () => {
+        CSNAssistant.setLocale('en');
+      });
+    </script>
+  </body>
+</html>
