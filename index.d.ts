@@ -123,6 +123,17 @@ export interface AssistantConfig {
   isSuggestionsShow?: boolean;
   /** Alias for `isSuggestionsShow`. */
   showSuggestions?: boolean;
+  /**
+   * Optional host endpoint for link preview cards. Links in messages are
+   * always clickable; for the preview card (image, title, description,
+   * site) the widget calls GET `${linkPreviewUrl}?url=<encoded URL>` and
+   * expects JSON `{ title, description, image, siteName }` (any field
+   * may be missing). Without it, the widget tries to fetch the linked
+   * page itself and read its Open Graph tags — most sites block that
+   * with CORS, so a host endpoint is recommended for reliable previews.
+   * Script-tag embed: `data-link-preview-url`.
+   */
+  linkPreviewUrl?: string;
   /** Custom headers — sent on every REST call and as socket `auth`. */
   headers?: Record<string, string>;
   theme?: AssistantTheme;

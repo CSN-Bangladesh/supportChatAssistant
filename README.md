@@ -72,6 +72,7 @@ Full init — every option in one place (copy it, delete the lines you do not ne
     socketUrl: 'https://helpdesk.example.com',
     locale: 'en', // en | bn | it built in, or any language you add in config
     isSuggestionsShow: true, // show the quick-reply chips (false hides them, list is kept)
+    linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards (see below)
     headers: { 'X-Site-Key': 'your-site' }, // custom headers, every call + socket auth
     theme: { // visual only: logo, colour, position, offsets
       logo: "/images/chat-avatar.png",
@@ -146,6 +147,39 @@ CSNAssistant.setConfig({ en: { helpBubble: 'Chat with us' } });
 CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title only
 CSNAssistant.setConfig({ en: { greetingRest: 'How can I help you today?' } }); // normal text only
 ```
+
+### Links and link previews
+
+A link in a message is clickable, like WhatsApp / Messenger —
+`https://…`, `http://…` and `www.…` addresses open in a new tab, and
+the first link in a message also gets a preview card under the text
+(image, title, description and site/domain), when preview metadata can
+be loaded.
+
+For reliable previews, point `linkPreviewUrl` at a host (or Helpdesk)
+endpoint that fetches the page's Open Graph tags server-side. The
+widget calls it with the link as a query parameter:
+
+```
+GET https://helpdesk.example.com/api/link-preview?url=https%3A%2F%2Fexample.com%2Fpage
+```
+
+and expects JSON back — any field may be missing:
+
+```json
+{
+  "title": "Example page",
+  "description": "What the page is about.",
+  "image": "https://example.com/cover.jpg",
+  "siteName": "Example"
+}
+```
+
+Without `linkPreviewUrl`, the widget tries to fetch the linked page
+itself and read its Open Graph tags. Most sites block that with CORS,
+so the card often will not appear — the link stays clickable either
+way. A host endpoint is recommended for reliable previews. A script
+tag can set it with `data-link-preview-url`.
 
 ### Position and offsets
 
@@ -357,6 +391,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
 | `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
+| `linkPreviewUrl` | — | Optional host endpoint for link preview cards: `GET ${linkPreviewUrl}?url=<encoded>` returning JSON `{ title, description, image, siteName }`; without it the widget tries a direct fetch of the linked page, which many sites block with CORS (links stay clickable either way); script tag: `data-link-preview-url` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
 | `theme.position` | `bottom-right` | `bottom-right` / `bottom-left` / `top-right` / `top-left` — which corner the bubble and panel sit in |
@@ -437,7 +472,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.0.2.js`) and long cache headers.
+with a versioned filename (`widget-2.1.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

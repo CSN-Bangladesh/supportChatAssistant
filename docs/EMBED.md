@@ -25,6 +25,7 @@ That is the whole config. Everything else has a default:
 | `headers` | No | `X-Site-Key` is added from `siteKey` automatically |
 | `theme` | No | teal `#237697`, logo, position, offsets |
 | `isSuggestionsShow` | No | `true` — `false` hides the quick-reply chips |
+| `linkPreviewUrl` | No | host endpoint for link preview cards (see below) |
 
 No config file to edit, no build step on the host site. The big
 `dist/widget.js` file is the **built bundle** (widget code + socket.io
@@ -77,6 +78,8 @@ ignored with a warning), `data-color`,
 edge, e.g. `data-top="100"` for pixels or `data-top="5rem"` — `top` only
 applies to top positions, `bottom` only to bottom ones),
 `data-avatar` / `data-logo` (logo image URL — aliases),
+`data-link-preview-url` (host endpoint for link preview cards — see
+"Links and link previews" below),
 `data-is-suggestions-show="false"` (hide the quick-reply chips),
 `data-auto-open="true"`, `data-headers` (a JSON string).
 
@@ -107,6 +110,7 @@ applies to top positions, `bottom` only to bottom ones),
       'X-Project-Id': '123',
     },
     isSuggestionsShow: true, // false hides the quick-reply chips (list is kept)
+    linkPreviewUrl: 'https://helpdesk.example.com/api/link-preview', // optional: link preview cards
     theme: { // visual only: colour, position, offsets, logo
       color: '#237697',
       position: 'bottom-right', // bottom-right / bottom-left / top-right / top-left
@@ -174,6 +178,39 @@ CSNAssistant.setLocale('it'); // switch language live — greeting, suggestions 
 CSNAssistant.setLocale('en'); // back to English
 ```
 
+## Links and link previews
+
+A link in a message is clickable, like WhatsApp / Messenger —
+`https://…`, `http://…` and `www.…` addresses open in a new tab, and
+the first link in a message also gets a preview card under the text
+(image, title, description and site/domain), when preview metadata can
+be loaded.
+
+For reliable previews, point `linkPreviewUrl` at a host (or Helpdesk)
+endpoint that fetches the page's Open Graph tags server-side. The
+widget calls it with the link as a query parameter:
+
+```
+GET https://helpdesk.example.com/api/link-preview?url=https%3A%2F%2Fexample.com%2Fpage
+```
+
+and expects JSON back — any field may be missing:
+
+```json
+{
+  "title": "Example page",
+  "description": "What the page is about.",
+  "image": "https://example.com/cover.jpg",
+  "siteName": "Example"
+}
+```
+
+Without `linkPreviewUrl`, the widget tries to fetch the linked page
+itself and read its Open Graph tags. Most sites block that with CORS,
+so the card often will not appear — the link stays clickable either
+way. A host endpoint is recommended for reliable previews. A script
+tag can set it with `data-link-preview-url`.
+
 ## Customising language strings (config)
 
 All texts — title, greeting, suggestions, phone/name prompts, placeholders,
@@ -229,5 +266,5 @@ websocket), and the avatar URL in `img-src` if you set `theme.avatarUrl`.
 ## Versioning
 
 Pin a version when you embed in production, e.g.
-`https://chat.csnitalia.com/widget-2.0.2.js`, so a new release never
+`https://chat.csnitalia.com/widget-2.1.0.js`, so a new release never
 changes your site without you deploying it.

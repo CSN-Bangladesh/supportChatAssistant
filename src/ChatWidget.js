@@ -26,6 +26,117 @@ function icon(name, size = 18) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
+// URLs in message text: http(s):// and www. only — never javascript:,
+// data: or any other scheme a message could try to smuggle in.
+const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+
+// Sentence punctuation after a link is not part of the link:
+// "see https://example.com/page." links without the full stop, and
+// "(https://example.com/page)" without the closing bracket — while a
+// balanced bracket inside the URL itself is kept.
+function trimUrlCandidate(candidate) {
+  let url = candidate;
+  while (url) {
+    const last = url[url.length - 1];
+    if ('.,!?;:'.includes(last)) {
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (')]}'.includes(last)) {
+      const opening = { ')': '(', ']': '[', '}': '{' }[last];
+      const opens = url.split(opening).length - 1;
+      const closes = url.split(last).length - 1;
+      if (closes > opens) {
+        url = url.slice(0, -1);
+        continue;
+      }
+    }
+    break;
+  }
+  return url;
+}
+
+// A matched URL as a safe href, or null when it is not a real
+// http(s) address. www. links get https:// in front.
+function normaliseUrl(raw) {
+  try {
+    const url = new URL(/^www\./i.test(raw) ? `https://${raw}` : raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (!url.hostname) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+// Every link in a piece of message text: the text as written, its safe
+// href, and where it sits in the string.
+function findUrls(value) {
+  if (!value) return [];
+  const urls = [];
+  for (const match of String(value).matchAll(URL_PATTERN)) {
+    const raw = trimUrlCandidate(match[0]);
+    const href = raw && normaliseUrl(raw);
+    if (href) urls.push({ raw, href, index: match.index });
+  }
+  return urls;
+}
+
+function previewDomain(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+function cleanPreviewText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// Link-preview metadata, whichever source it came from, cleaned up:
+// strings only, an http(s) image only, and no card at all when there is
+// neither a title nor an image to show.
+function normalisePreview(data, url) {
+  if (!data || typeof data !== 'object') return null;
+  const title = cleanPreviewText(data.title);
+  const description = cleanPreviewText(data.description);
+  const siteName = cleanPreviewText(data.siteName) || previewDomain(url);
+  let image = '';
+  const rawImage = cleanPreviewText(data.image);
+  if (rawImage) {
+    try {
+      const imageUrl = new URL(rawImage, url);
+      if (imageUrl.protocol === 'http:' || imageUrl.protocol === 'https:') {
+        image = imageUrl.href;
+      }
+    } catch {
+      image = '';
+    }
+  }
+  if (!title && !image) return null;
+  return { title, description, image, siteName };
+}
+
+// Open Graph metadata from a fetched page — og:title / og:description /
+// og:image / og:site_name, with the <title> and meta description as
+// fallbacks. Parsed with DOMParser, never injected into the page.
+function parseLinkPreview(html, url) {
+  if (typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const meta = (selector) => doc.querySelector(selector)?.getAttribute('content') || '';
+  return normalisePreview(
+    {
+      title: meta('meta[property="og:title"]') || doc.title || '',
+      description:
+        meta('meta[property="og:description"]') || meta('meta[name="description"]'),
+      image: meta('meta[property="og:image"]'),
+      siteName: meta('meta[property="og:site_name"]'),
+    },
+    url,
+  );
+}
+
 // Same rule as widget.js normaliseLength: a number means pixels, a
 // string is a CSS length used as-is. Kept here so setTheme() (which
 // merges raw values, bypassing normaliseConfig) still gets clean values.
@@ -116,6 +227,10 @@ export class Widget {
     this.typingEl = null;
     this.stepFormEl = null;
     this.stepFormStep = null;
+    // Link previews, fetched at most once per URL for the whole session:
+    // URL -> Promise of metadata (or null). Failures are cached too, so
+    // a re-render or locale change never refetches.
+    this.linkPreviewCache = new Map();
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -242,25 +357,151 @@ export class Widget {
     ]);
   }
 
+  // Append message text with its links clickable, like WhatsApp /
+  // Messenger: text nodes and <a> elements only, never innerHTML.
+  appendLinkified(parent, value) {
+    const text = String(value || '');
+    let cursor = 0;
+    for (const { raw, href, index } of findUrls(text)) {
+      if (index > cursor) parent.append(document.createTextNode(text.slice(cursor, index)));
+      const link = document.createElement('a');
+      link.className = 'csn-message-link';
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = raw;
+      parent.append(link);
+      cursor = index + raw.length;
+    }
+    if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  // The preview metadata for a URL, from the cache when it was already
+  // fetched (successfully or not) this session.
+  linkPreview(url) {
+    if (!this.linkPreviewCache.has(url)) {
+      this.linkPreviewCache.set(url, this.fetchLinkPreview(url).catch(() => null));
+    }
+    return this.linkPreviewCache.get(url);
+  }
+
+  // Fetch a link's preview metadata. With a host `linkPreviewUrl`
+  // endpoint, that endpoint returns the metadata as JSON — the reliable
+  // path, since it can read Open Graph tags server-side. Without one,
+  // the page itself is fetched and parsed; most sites block that with
+  // CORS, which fails silently (no card, the link stays clickable).
+  async fetchLinkPreview(url) {
+    try {
+      const endpoint = this.config.linkPreviewUrl;
+      if (endpoint) {
+        const separator = endpoint.includes('?') ? '&' : '?';
+        const response = await fetch(`${endpoint}${separator}url=${encodeURIComponent(url)}`, {
+          headers: { Accept: 'application/json' },
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        });
+        if (!response.ok) return null;
+        return normalisePreview(await response.json(), url);
+      }
+
+      const response = await fetch(url, {
+        headers: { Accept: 'text/html' },
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok) return null;
+      return parseLinkPreview(await response.text(), url);
+    } catch {
+      return null;
+    }
+  }
+
+  // The preview card for a link: image, site/domain, title and
+  // description — the whole card opens the link in a new tab. Every
+  // text goes in with textContent, never innerHTML.
+  linkPreviewCard(url, preview) {
+    const card = document.createElement('a');
+    card.className = 'csn-link-preview';
+    card.href = url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.dataset.url = url;
+
+    if (preview.image) {
+      const image = document.createElement('img');
+      image.className = 'csn-link-preview-image';
+      image.src = preview.image;
+      image.alt = '';
+      card.append(image);
+    }
+
+    const body = document.createElement('span');
+    body.className = 'csn-link-preview-body';
+    if (preview.siteName) {
+      const site = document.createElement('span');
+      site.className = 'csn-link-preview-site';
+      site.textContent = preview.siteName;
+      body.append(site);
+    }
+    if (preview.title) {
+      const title = document.createElement('span');
+      title.className = 'csn-link-preview-title';
+      title.textContent = preview.title;
+      body.append(title);
+    }
+    if (preview.description) {
+      const description = document.createElement('span');
+      description.className = 'csn-link-preview-description';
+      description.textContent = preview.description;
+      body.append(description);
+    }
+    card.append(body);
+    return card;
+  }
+
+  // Show the preview card for a message's first link, once its metadata
+  // arrives. Nothing shows while loading; the card is inserted into its
+  // own bubble (before the anchor fillBubble left for it), so the rest
+  // of the list is never rebuilt.
+  addLinkPreview(bubble, message, anchor) {
+    const first = findUrls(message.text)[0] || findUrls(message.rest)[0];
+    if (!first) return;
+    this.linkPreview(first.href)
+      .then((preview) => {
+        if (!preview || anchor.parentNode !== bubble) return;
+        if (bubble.querySelector('.csn-link-preview')) return;
+        bubble.insertBefore(this.linkPreviewCard(first.href, preview), anchor);
+        this.scrollToBottom();
+      })
+      .catch(() => {});
+  }
+
   // Fill a bubble with a message's contents. Built with DOM APIs on
   // purpose: a visitor's message (or an operator's) is never parsed as
   // HTML.
   fillBubble(bubble, message) {
     bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
     bubble.replaceChildren();
-    bubble.append(document.createTextNode(message.text || ''));
+    this.appendLinkified(bubble, message.text || '');
     if (message.strong) {
       const strong = document.createElement('strong');
       strong.textContent = message.strong;
       bubble.append(strong);
     }
-    if (message.rest) bubble.append(document.createTextNode(message.rest));
+    if (message.rest) this.appendLinkified(bubble, message.rest);
+
+    // Invisible anchor where the link preview card will land, below the
+    // text and above any files / note, when its metadata arrives.
+    const previewAnchor = document.createComment('csn-link-preview');
+    bubble.append(previewAnchor);
+    this.addLinkPreview(bubble, message, previewAnchor);
 
     for (const file of message.files || []) {
       const link = document.createElement('a');
+      link.className = 'csn-file-link';
       link.href = file.src;
       link.target = '_blank';
-      link.rel = 'noopener';
+      link.rel = 'noopener noreferrer';
       link.textContent = `📎 ${file.name}`;
       bubble.append(link);
     }

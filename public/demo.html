@@ -62,6 +62,18 @@
     <button id="config-lang-it" type="button">Italiano (it)</button>
     <button id="config-lang-en" type="button" class="secondary">English (en)</button>
 
+    <h2>Try links &amp; link previews</h2>
+    <p>
+      Open the chat and send a message with a link in it, e.g.
+      <code>Have a look at https://example.com/page</code> — the link is
+      clickable, and a preview card (image, title, description, site)
+      appears under it when preview metadata can be loaded. For reliable
+      previews a host passes <code>linkPreviewUrl</code> (an endpoint
+      returning the metadata as JSON); without it the widget fetches the
+      page itself, which many sites block with CORS.
+    </p>
+    <button id="config-open-link" type="button">Open the chat</button>
+
     <h2>Try another socket URL</h2>
     <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
     <label for="socket-url">Socket URL:</label>
@@ -117,6 +129,8 @@
       });
 
       document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
+
+      document.getElementById('config-open-link').addEventListener('click', () => CSNAssistant.open());
 
       document.getElementById('config-suggestions-show').addEventListener('click', () => {
         CSNAssistant.setShowSuggestions(true);

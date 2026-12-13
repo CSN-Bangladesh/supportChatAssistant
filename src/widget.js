@@ -81,6 +81,15 @@ function normaliseConfig(config = {}) {
     strings,
     customStrings,
     isSuggestionsShow,
+    // Optional host endpoint for link preview cards: GET
+    // `${linkPreviewUrl}?url=<encoded>` returning JSON
+    // { title, description, image, siteName }. Without it the widget
+    // tries to fetch the linked page itself, which most sites block
+    // with CORS — the link stays clickable either way.
+    linkPreviewUrl:
+      typeof config.linkPreviewUrl === 'string' && config.linkPreviewUrl.trim()
+        ? config.linkPreviewUrl.trim()
+        : null,
     headers: { ...(config.headers || {}) },
     theme: {
       color: config.theme?.color || '#237697',
@@ -199,7 +208,7 @@ function autoInitFromScriptTag() {
   if (!script || !script.dataset) return;
 
   const data = script.dataset;
-  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'avatar', 'logo', 'isSuggestionsShow', 'showSuggestions', 'autoInit'].some(
+  const hasConfig = ['siteKey', 'type', 'apiUrl', 'socketUrl', 'locale', 'config', 'color', 'position', 'top', 'bottom', 'left', 'right', 'avatar', 'logo', 'isSuggestionsShow', 'showSuggestions', 'linkPreviewUrl', 'autoInit'].some(
     (key) => data[key] !== undefined,
   );
   if (!hasConfig) return;
@@ -240,6 +249,7 @@ function autoInitFromScriptTag() {
     locale: data.locale,
     config: customConfig,
     isSuggestionsShow,
+    linkPreviewUrl: data.linkPreviewUrl,
     headers,
     theme: {
       color: data.color,
