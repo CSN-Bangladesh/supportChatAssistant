@@ -44,6 +44,15 @@ export interface AssistantLocaleStrings {
   perfectWithName?: (name: string) => string;
   perfectWithoutName?: string;
   skipForNow?: string;
+  /** Course and session cards under a reply: their link's text. */
+  viewCourse?: string;
+  register?: string;
+  /** A course card's price when it costs nothing. */
+  free?: string;
+  /** A session card's lowest price of several levels, e.g. "from €300". */
+  priceFrom?: (price: string) => string;
+  /** What a course card's price is for, by its period (lifetime: none). */
+  pricePeriods?: Partial<Record<'monthly' | 'quarterly' | 'yearly', string>>;
 }
 
 /** Map of locale code -> that language's strings. */

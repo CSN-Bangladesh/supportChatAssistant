@@ -174,6 +174,29 @@ like ChatGPT. The reply itself (`kind: "message"`) takes that bubble's
 place; `kind: "stopped"` (the assistant gave up, or the visitor wrote
 again) removes it. A colleague's reply keeps the typing dots.
 
+### Cards and replies to tap
+
+A reply from Helpdesk may carry `blocks`, shown under it (the Cepron
+chat's AI sends them):
+
+```json
+"blocks": [
+  { "type": "course_cards", "items": [{ "id": 12, "title": "Corso di Italiano", "image": "https://…/cover.jpg", "price": 50, "regular_price": null, "period": "monthly", "url": "https://cepron.org/details/12" }] },
+  { "type": "session_cards", "items": [{ "id": 94, "title": "Esame Di Lingua Italiana", "level": "B1 - Cittadinanza", "price": 350, "from": false, "date": "2027-02-17", "city": "Roma", "url": "https://cepron.org/exam/details/94" }] },
+  { "type": "buttons", "items": ["Italian A1", "Talk to the team"] }
+]
+```
+
+- **Cards** sit in a row under the bubble that scrolls sideways; each
+  opens its page in a new tab. Prices and dates are written in the
+  chat's language (`viewCourse`, `register`, `free`, `priceFrom` and
+  `pricePeriods` strings).
+- **Buttons** show as quick-reply chips above the composer while that
+  reply is the chat's last; a tap sends the button's text as the
+  visitor's message.
+- A block type the widget doesn't know is skipped, and the reply's text
+  still shows — so Helpdesk can add new kinds before every site updates.
+
 ### Links and link previews
 
 A link in a message is clickable, like WhatsApp / Messenger —
@@ -556,7 +579,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.7.0.js`) and long cache headers.
+with a versioned filename (`widget-2.8.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

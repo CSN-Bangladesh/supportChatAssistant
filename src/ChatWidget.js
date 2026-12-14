@@ -357,6 +357,8 @@ export class Widget {
     // the bubbles, tracked separately for the same reason.
     this.bubbleEls = new Map();
     this.bubbleSigs = new Map();
+    // Message id -> the row of course / session cards under its bubble.
+    this.cardEls = new Map();
     this.draftEl = null;
     this.draftShown = '';
     this.typingEl = null;
@@ -1016,6 +1018,153 @@ export class Widget {
     }
   }
 
+  // A reply's course and session cards (Helpdesk's blocks), in a row that
+  // scrolls sideways under its bubble: built once, removed with it.
+  renderCards(message, bubble) {
+    if (this.cardEls.has(message.id)) return;
+
+    const row = document.createElement('div');
+    row.className = 'csn-cards';
+    for (const block of message.blocks || []) {
+      for (const item of block.items || []) {
+        const card = block.type === 'course_cards' ? this.courseCard(item)
+          : block.type === 'session_cards' ? this.sessionCard(item)
+          : null;
+        if (card) row.append(card);
+      }
+    }
+    if (!row.childElementCount) return;
+
+    bubble.after(row);
+    this.cardEls.set(message.id, row);
+  }
+
+  // The replies to tap of the team's last message, while it is the chat's last.
+  lastButtons() {
+    const last = this.messages[this.messages.length - 1];
+    if (last?.from !== 'bot') return [];
+    const block = (last.blocks || []).find((each) => each.type === 'buttons');
+    return (block?.items || []).filter((item) => typeof item === 'string' && item.trim());
+  }
+
+  // A course: its picture, name, price and a link to its page.
+  courseCard(course) {
+    const card = this.cardLink(course.url);
+    if (!card) return null;
+
+    const media = document.createElement('div');
+    media.className = 'csn-card-media';
+    if (course.image && normaliseUrl(course.image)) {
+      const image = document.createElement('img');
+      image.src = normaliseUrl(course.image);
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      media.append(image);
+    }
+
+    const price = document.createElement('span');
+    price.className = 'csn-card-price';
+    if (course.price === 0) {
+      price.textContent = this.t.free;
+    } else if (typeof course.price === 'number') {
+      if (course.regular_price > course.price) {
+        const was = document.createElement('s');
+        was.textContent = this.formatPrice(course.regular_price);
+        price.append(was);
+      }
+      const period = this.t.pricePeriods?.[course.period];
+      price.append(`${this.formatPrice(course.price)}${period ? ` ${period}` : ''}`);
+    }
+
+    card.append(media, this.cardBody(course.title, null, price, this.t.viewCourse));
+    return card;
+  }
+
+  // An exam session: its date, exam and level, city, price and a link to
+  // its page, where it is enrolled in.
+  sessionCard(session) {
+    const card = this.cardLink(session.url);
+    if (!card) return null;
+
+    const date = document.createElement('div');
+    date.className = 'csn-card-date';
+    date.textContent = this.formatDate(session.date);
+
+    const price = document.createElement('span');
+    price.className = 'csn-card-price';
+    if (typeof session.price === 'number') {
+      const amount = this.formatPrice(session.price);
+      price.textContent = session.from && typeof this.t.priceFrom === 'function' ? this.t.priceFrom(amount) : amount;
+    }
+
+    const meta = [session.level, session.city].filter(Boolean).join(' · ');
+    card.append(date, this.cardBody(session.title || session.level || '', meta, price, this.t.register));
+    return card;
+  }
+
+  // A card: a link to its page in a new tab, http(s) only.
+  cardLink(url) {
+    const href = typeof url === 'string' ? normaliseUrl(url) : null;
+    if (!href) return null;
+
+    const card = document.createElement('a');
+    card.className = 'csn-card';
+    card.href = href;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    return card;
+  }
+
+  cardBody(title, meta, price, action) {
+    const body = document.createElement('span');
+    body.className = 'csn-card-body';
+
+    const name = document.createElement('span');
+    name.className = 'csn-card-title';
+    name.textContent = title;
+    body.append(name);
+
+    if (meta) {
+      const line = document.createElement('span');
+      line.className = 'csn-card-meta';
+      line.textContent = meta;
+      body.append(line);
+    }
+    if (price.childNodes.length) body.append(price);
+
+    const link = document.createElement('span');
+    link.className = 'csn-card-action';
+    link.textContent = `${action} →`;
+    body.append(link);
+    return body;
+  }
+
+  // A price in euros, in the chat's language; whole euros without cents.
+  formatPrice(value) {
+    try {
+      return new Intl.NumberFormat(this.config.locale || 'en', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: value % 1 ? 2 : 0,
+      }).format(value);
+    } catch {
+      return `€${value}`;
+    }
+  }
+
+  // A YYYY-MM-DD date as the day, short month and year, in the chat's language.
+  formatDate(value) {
+    const [year, month, day] = String(value || '').split('-').map(Number);
+    if (!year || !month || !day) return String(value || '');
+    try {
+      return new Intl.DateTimeFormat(this.config.locale || 'en', { day: 'numeric', month: 'short', year: 'numeric' })
+        .format(new Date(year, month - 1, day));
+    } catch {
+      return String(value);
+    }
+  }
+
   render() {
     // Append-only message bubbles, keyed by message id: a new message
     // appends one bubble, a socket typing event touches none — the list
@@ -1030,8 +1179,10 @@ export class Widget {
     for (const [id, bubble] of this.bubbleEls) {
       if (!liveIds.has(id)) {
         bubble.remove();
+        this.cardEls.get(id)?.remove();
         this.bubbleEls.delete(id);
         this.bubbleSigs.delete(id);
+        this.cardEls.delete(id);
       }
     }
 
@@ -1060,6 +1211,7 @@ export class Widget {
         this.fillBubble(bubble, message);
         this.bubbleSigs.set(message.id, this.bubbleSig(message));
       }
+      this.renderCards(message, bubble);
     }
 
     // The assistant's reply as it is written, in place of the typing dots:
@@ -1119,13 +1271,17 @@ export class Widget {
       this.messagesEl.append(this.stepFormEl);
     }
 
-    // Quick-reply chips, only on the greeting step — and only when the
-    // host has not turned them off with isSuggestionsShow: false.
-    const showSuggestions = this.showSuggestions && this.step === 'greet' && !this.typing && this.suggestions.length > 0;
+    // Quick-reply chips: on the greeting step the host's suggestions
+    // (unless turned off with isSuggestionsShow: false); in the chat the
+    // replies to tap of the team's last message, until the visitor writes.
+    let chips = [];
+    if (this.step === 'greet' && this.showSuggestions) chips = this.suggestions;
+    if (this.step === 'chat' && !this.replying) chips = this.lastButtons();
+    const showSuggestions = !this.typing && chips.length > 0;
     this.suggestionsEl.hidden = !showSuggestions;
     if (showSuggestions) {
       this.suggestionsEl.replaceChildren();
-      for (const suggestion of this.suggestions) {
+      for (const suggestion of chips) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'csn-suggestion';
@@ -1756,6 +1912,8 @@ export class Widget {
       text: message.message,
       markdown: Boolean(message.is_received),
       files: message.attachments ?? [],
+      // The assistant's cards and replies to tap (renderCards(), lastButtons()).
+      blocks: Array.isArray(message.blocks) ? message.blocks : [],
     };
   }
 

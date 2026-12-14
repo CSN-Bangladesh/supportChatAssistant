@@ -49,6 +49,11 @@ export const STRINGS = {
     perfectWithName: (name) => `Perfect, ${name}! ✅ `,
     perfectWithoutName: 'Perfect! ✅ ',
     skipForNow: 'Skip for now',
+    viewCourse: 'View course',
+    register: 'Register',
+    free: 'Free',
+    priceFrom: (price) => `from ${price}`,
+    pricePeriods: { monthly: '/ month', quarterly: '/ quarter', yearly: '/ year' },
   },
   bn: {
     title: 'CSN Assistant',
@@ -93,6 +98,11 @@ export const STRINGS = {
     perfectWithName: (name) => `দারুণ, ${name}! ✅ `,
     perfectWithoutName: 'দারুণ! ✅ ',
     skipForNow: 'এখন এড়িয়ে যান',
+    viewCourse: 'কোর্সের বিস্তারিত',
+    register: 'রেজিস্ট্রেশন',
+    free: 'ফ্রি',
+    priceFrom: (price) => `${price} থেকে`,
+    pricePeriods: { monthly: '/ মাস', quarterly: '/ ৩ মাস', yearly: '/ বছর' },
   },
   it: {
     title: 'CSN Assistant',
@@ -137,6 +147,11 @@ export const STRINGS = {
     perfectWithName: (name) => `Perfetto, ${name}! ✅ `,
     perfectWithoutName: 'Perfetto! ✅ ',
     skipForNow: 'Salta per ora',
+    viewCourse: 'Dettagli del corso',
+    register: 'Iscrizione',
+    free: 'Gratis',
+    priceFrom: (price) => `da ${price}`,
+    pricePeriods: { monthly: '/ mese', quarterly: '/ trimestre', yearly: '/ anno' },
   },
 };
 
