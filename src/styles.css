@@ -378,12 +378,6 @@ button {
   background: var(--csn-surface-blue);
 }
 
-/* A reply that was on screen as it was written: it takes that bubble's
-   place without sliding in again. */
-.csn-message-instant {
-  animation: none;
-}
-
 /* A link inside message text — inline, underlined, and readable on
    both the cream user bubble and the light-blue bot bubble. */
 .csn-message-link {

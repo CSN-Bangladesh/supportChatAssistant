@@ -165,14 +165,14 @@ Here are some courses you may like:
 Which one would you like to know more about?
 ```
 
-### Replies as they are written
+### Typing dots
 
-While the AI assistant writes a reply, Helpdesk sends the text so far
-on the socket (`clientMessageReceived`, `kind: "writing"`, `text`), and
-the widget shows it growing in a bubble in place of the typing dots,
-like ChatGPT. The reply itself (`kind: "message"`) takes that bubble's
-place; `kind: "stopped"` (the assistant gave up, or the visitor wrote
-again) removes it. A colleague's reply keeps the typing dots.
+When the AI assistant begins a reply, Helpdesk says so on the socket
+(`clientMessageReceived`, `kind: "writing"`), and the widget shows the
+typing dots, as for a person typing. The reply comes whole
+(`kind: "message"`), never word by word; `kind: "stopped"` (the
+assistant gave up, or the visitor wrote again) removes the dots, and so
+do 60 seconds without the reply.
 
 ### Cards and replies to tap
 
@@ -594,7 +594,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.10.0.js`) and long cache headers.
+with a versioned filename (`widget-2.11.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

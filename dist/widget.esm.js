@@ -3,7 +3,7 @@ var Pt = (n) => {
   throw TypeError(n);
 };
 var Os = (n, e, t) => e in n ? Is(n, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : n[e] = t;
-var E = (n, e, t) => Os(n, typeof e != "symbol" ? e + "" : e, t), qs = (n, e, t) => e.has(n) || Pt("Cannot " + t);
+var S = (n, e, t) => Os(n, typeof e != "symbol" ? e + "" : e, t), qs = (n, e, t) => e.has(n) || Pt("Cannot " + t);
 var Lt = (n, e, t) => e.has(n) ? Pt("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(n) : e.set(n, t);
 var ie = (n, e, t) => (qs(n, e, "access private method"), t);
 function pt() {
@@ -14,14 +14,14 @@ function Jt(n) {
   te = n;
 }
 var G = { exec: () => null };
-function X(n) {
+function Y(n) {
   let e = [];
   return (t) => {
     let s = Math.max(0, Math.min(3, t - 1)), i = e[s];
     return i || (i = n(s), e[s] = i), i;
   };
 }
-function m(n, e = "") {
+function g(n, e = "") {
   let t = typeof n == "string" ? n : n.source, s = { replace: (i, r) => {
     let o = typeof r == "string" ? r : r.source;
     return o = o.replace(v.caret, "$1"), t = t.replace(i, o), s;
@@ -34,8 +34,8 @@ var Qe = ((n = "") => {
   } catch {
     return !1;
   }
-})(), es = "^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)", v = { codeRemoveIndent: /^(?: {0,3}\t| {1,4})/gm, listInterruptsParagraph: /^ {0,3}(?:[*+-]|0{0,8}1[.)])[ \t]+[^ \t\n]/, outputLinkReplace: /\\([\[\]])/g, indentCodeCompensation: /^( {1,3})(?:`{3}|~{3})/, beginningSpace: /^[ \t]{1,3}/, endingHash: /#$/, startingSpaceChar: /^ /, endingSpaceChar: / $/, endingSpaceTabChar: /[ \t]$/, nonSpaceChar: /[^ ]/, newLineCharGlobal: /\n/g, tabCharGlobal: /\t/g, leadingSpaceTab: /^[ \t]+/, multipleSpaceGlobal: /\s+/g, multipleSpaceTabGlobal: /[ \t\r\n]+/g, blankLine: /^[ \t]*$/, doubleBlankLine: /\n[ \t]*\n[ \t]*$/, textIndentedContinuation: /^(?:\n(?: {4}| {0,3}\t)[ \t]*[^ \t\n][^\n]*)+/, blockquoteStart: /^ {0,3}>/, blockquoteSetextReplace: /\n {0,3}((?:=+|-+)[ \t]*)(?=\n|$)/g, blockquoteSetextReplace2: /^ {0,3}>[ \t]?/gm, blockquoteMarkerWhitespace: /^( {0,3}>)(\t[ \t]*)/gm, blockquoteFenceOpen: /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/, blockquoteFenceClose: /^ {0,3}(`{3,}|~{3,})[ \t]*$/, blockquoteListItemStart: /^ {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)/, nestedBlockMarker: /^ {0,3}(?:(?:[*+-]|\d{1,9}[.)])(?: |$)|> ?)/, listSetextUnderline: /^ {0,3}(?:=+|-+)[ \t]*$/, listReplaceNesting: /^ {1,4}(?=( {4})*[^ ])/g, listIsTask: /^\[[ xX]\][ \t]+\S/, listReplaceTask: /^\[[ xX]\][ \t]+/, listTaskCheckbox: /\[[ xX]\]/, anyLine: /\n.*\n/, hrefBrackets: /^<(.*)>$/, tableHeader: new RegExp(es + "(?:\\n|$)"), tableDelimiter: /[:|]/, tableContent: /[^ \t\r\n]/, tableAlignChars: /^\||\| *$/g, tableRowBlankLine: /\n[ \t]*$/, tableAlignRight: /^ *-+: *$/, tableAlignCenter: /^ *:-+: *$/, tableAlignLeft: /^ *:-+ *$/, startATag: /^<a /i, endATag: /^<\/a>/i, startPreScriptTag: /^<(pre|code|kbd|script)(\s|>)/i, endPreScriptTag: /^<\/(pre|code|kbd|script)(\s|>)/i, startAngleBracket: /^</, endAngleBracket: />$/, pedanticHrefTitle: /^([^'"]*[^\s])\s+(['"])(.*)\2/, unicodeAlphaNumeric: /[\p{L}\p{N}]/u, numericCharacterReference: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));/, numericCharacterReferenceOrAmpersand: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, escapeTest: /[&<>"']/, escapeReplace: /[&<>"']/g, escapeTestNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/, escapeReplaceNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, caret: /(^|[^\[])\^/g, percentDecode: /%25/g, findPipe: /\|/g, splitPipe: / \|/, slashPipe: /\\\|/g, carriageReturn: /\r\n|\r/g, spaceLine: /^ +$/gm, notSpaceStart: /^\S*/, endingNewline: /\n$/, listItemRegex: (n) => new RegExp(`^( {0,3}${n})((?:[	 ][^\\n]*)?(?:\\n|$))`), nextBulletRegex: X((n) => new RegExp(`^ {0,${n}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`)), hrRegex: X((n) => new RegExp(`^ {0,${n}}((?:-[ 	]*){3,}|(?:_[ 	]*){3,}|(?:\\*[ 	]*){3,})(?:\\n+|$)`)), fencesBeginRegex: X((n) => new RegExp(`^ {0,${n}}(?:\`{3,}(?=[^\`\\n]*(?:\\n|$))|~~~)`)), headingBeginRegex: X((n) => new RegExp(`^ {0,${n}}#{1,6}(?:[ \\t\\n]|$)`)), pedanticHeadingBeginRegex: X((n) => new RegExp(`^ {0,${n}}#`)), htmlBeginRegex: X((n) => new RegExp(`^ {0,${n}}(?:</?(?:${ut})(?:[ \\t]+|\\n|$|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)`, "i")), blockquoteBeginRegex: X((n) => new RegExp(`^ {0,${n}}>`)), nestedContainerMarkers: /^(?: {0,3}(?:(?:[*+-]|\d{1,9}[.)])[ \t]+|>[ \t]?))+/, listTextInterrupt: /^(?:[><]|#{1,6}(?:[ \t]|$)|```|~~~|(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)|(?:=+|-+)[ \t]*$|(?:[-*_][ \t]*){3,}$)|\|/ }, zs = /^(?:[ \t]*(?:\n|$))+/, Ms = /^((?: {4}| {0,3}\t)[^\n]+(?:\n(?:[ \t]*(?:\n|$))*)?)+/, Fs = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}(?:(?=`)\1`*|(?=~)\1~*)[ \t]*(?=\n|$)|$)/, ye = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/, Ds = /^ {0,3}(#{1,6})(?=[ \t\n]|$)(.*)(?:\n+|$)/, we = / {0,3}#{1,6}(?:[ \t\n]|$)/, dt = / {0,3}(?:[*+-]|\d{1,9}[.)])/, ut = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul", ve = m(" {0,3}(?:</?(?:tag)(?:[ \\t]+|\\n|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)").replace("tag", ut).getRegex(), ts = /^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?![ \t]*\n|bull |fences|blockquote|heading|hr|html|table))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/, ss = (n) => m(ts).replace(/bull/g, dt).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, n).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/\|table/g, "").replace(/html/g, ve).getRegex(), $t = ss(we), Nt = m(ts).replace(/bull/g, dt).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, we).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).replace(/html/g, ve).getRegex(), ft = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/, Us = /^[^\n]+/, gt = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]|\n(?![ \t]*\n))+/, Hs = m(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<(?:\\.|[^\n<>\\])*>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", gt).replace("title", /(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\\n]|\n(?!\n))*'|\((?:\\[\s\S]|[^()\\])*\))/).getRegex(), Ws = m(/^(bull)([ \t][^\n]*?)?(?:\n|$)/).replace(/bull/g, dt).getRegex(), mt = /<!--(?:-?>|[\s\S]*?(?:-->|$))/, js = m("^ {0,3}(?:<(script|pre|style|textarea)(?:[\\s>]|$)[\\s\\S]*?(?:</\\1>[^\\n]*\\n*|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>[^\\n]*\\n*|$)|<![A-Z][\\s\\S]*?(?:>[^\\n]*\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>[^\\n]*\\n*|$)|</?(tag)(?:[ \\t]+|\\n|/?>|$)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!(?:script|pre|style|textarea)(?![a-z0-9-]))([a-z][a-z0-9-]*)(?:attribute)*?[ \\t]*/?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</[a-z][a-z0-9-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", mt).replace("tag", ut).replace("attribute", /[ \t]+[a-zA-Z:_][\w.:-]*(?:[ \t]*=[ \t]*"[^"\n]*"|[ \t]*=[ \t]*'[^'\n]*'|[ \t]*=[ \t]*[^\s"'=<>`]+)?/).getRegex(), bt = (n, e = we) => m(ft).replace("hr", ye).replace("heading", e).replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", n).replace("html", ve).getRegex(), Ks = bt(v.listInterruptsParagraph), ns = / {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|\n|$)/, Vs = bt(ns), Bt = / {0,3}> ?(?:(?!blank)(paragraph)|[^\n]*)(?:\n|$)/, is = (n) => m(/^(first)(?:next)*/).replace("first", m(Bt).replace("blank", /[ \t]*(?:\n|$)| {4}/).getRegex()).replace("next", m(Bt).replace("blank", /[ \t]*(?:\n|$)/).getRegex()).replace(/paragraph/g, n).getRegex(), Zs = is(Vs), xt = { blockquote: Zs, code: Ms, def: Hs, fences: Fs, heading: Ds, hr: ye, html: js, lheading: $t, lheadingAfterDef: m($t).replace("(?: {4}| {0,3}\\t)|", "").getRegex(), list: Ws, newline: zs, paragraph: Ks, table: G, text: Us }, Xs = m(es + "(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", ye).replace("heading", we).replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", " {0,3}(?:[*+-]|0{0,8}1[.)])[ \\t]").replace("html", ve).getRegex(), Ys = { ...xt, lheading: Nt, lheadingAfterDef: m(Nt).replace("(?: {4}| {0,3}\\t)|", "").getRegex(), table: Xs, paragraph: m(ft).replace("hr", ye).replace("heading", we).replace("|lheading", "").replace("table", v.tableHeader).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", v.listInterruptsParagraph).replace("html", ve).getRegex() }, rs = / {0,3}#{1,6}(?:\s|$)/, Gs = ss(rs), Qs = { ...xt, blockquote: is(bt(ns, rs)), html: m(`^ *(?:comment(?: *\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1>(?: *\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?>(?: *\\n{2,}|\\s*$))`).replace("comment", mt).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(), def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/, heading: /^(#{1,6})(.*)(?:\n+|$)/, fences: G, lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/, paragraph: m(ft).replace("hr", ye).replace("heading", ` *#{1,6} *[^
-]`).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").replace("lheading", Gs).getRegex() }, Js = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/, en = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/, os = /^( {2,}|\\)\n(?!\s*$)[ \t]*/, tn = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/, F = /[\p{P}\p{S}]/u, ae = /[\s\p{P}\p{S}]/u, le = /[^\s\p{P}\p{S}]/u, sn = m(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, ae).getRegex(), nn = /[\p{Pi}\p{Ps}"']/u, as = /(?!~)[\p{P}\p{S}]/u, rn = /(?!~)[\s\p{P}\p{S}]/u, on = /(?:[^\s\p{P}\p{S}]|~)/u, an = m(/link|precode-code|html/, "g").replace("link", /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-", Qe ? "(?<!`)()" : "(^^|[^`])").replace("code", /(?<b>`+)[^`]+\k<b>(?!`)/).replace("html", /<(?! )[^<>]*?>/).getRegex(), ls = /^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/, ln = m(ls, "u").replace(/punct/g, F).getRegex(), cn = m(ls, "u").replace(/punct/g, as).getRegex(), hn = /^(?:\*+(?:((?!\*)(?!openQuote)punct)|([^\s*]))?)|^_+(?:((?!_)(?!openQuote)punct)|([^\s_]))?/, pn = m(hn, "u").replace(/openQuote/g, nn).replace(/punct/g, F).getRegex(), cs = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)", dn = m(cs, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), un = m(cs, "gu").replace(/\(\?=\[\\s\]\|\$\)/g, "(?=~*(?:[\\s]|$))").replace(/\(\?=punctSpace\|\$\)/g, "(?=~*(?:punctSpace|$))").replace(/\(\?=notPunctSpace\)/g, `(?=~*${le.source})`).replace(/\(\?=punct\)/g, "(?=~*punct)").replace(/notPunctSpace/g, on).replace(/punctSpace/g, rn).replace(/punct/g, as).getRegex(), fn = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)[\\s](\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|(?:(?!\\*)punct|notPunctSpace)(\\*+)(?!\\*)(?=notPunctSpace)", gn = m(fn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), mn = m("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), bn = "^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)[\\s](_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)|(?:(?!_)punct|notPunctSpace)(_+)(?!_)(?=notPunctSpace)", xn = m(bn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), kn = m(/^~~?(?:((?!~)punct)|[^\s~])/, "u").replace(/punct/g, F).getRegex(), yn = "^[^~]+(?=[^~])|(?!~)punct(~~?)(?=[\\s]|$)|notPunctSpace(~~?)(?!~)(?=punctSpace|$)|(?!~)punctSpace(~~?)(?=notPunctSpace)|[\\s](~~?)(?!~)(?=punct)|(?!~)punct(~~?)(?!~)(?=punct)|notPunctSpace(~~?)(?=notPunctSpace)", wn = m(yn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), vn = m(/\\(punct)/, "gu").replace(/punct/g, F).getRegex(), En = m(/(`+)(?:[^`]|[^`][\s\S]*?[^`])\1(?!`)|`+|\\(punct)/, "gu").replace(/punct/g, F).getRegex(), Sn = m(/^<(scheme:[^ \x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(), _n = m(mt).replace("(?:-->|$)", "-->").getRegex(), Cn = m("^comment|^</[a-zA-Z][a-zA-Z0-9-]*\\s*>|^<[a-zA-Z][a-zA-Z0-9-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", _n).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(), hs = /\[(?:\\[\s\S]|[^\[\]\\])*\]/, ze = m(/(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/).replace("brackets", hs).getRegex(), De = /\\[^ \t\n\x00-\x1f]|\\(?=[ \t\n])|[^ \t\n\x00-\x1f\\()]/, An = m(/\((?:char)*\)/).replace("char", De).getRegex(), Tn = m(/\((?:char|p1)*\)/).replace("char", De).replace("p1", An).getRegex(), Rn = m(/\((?:char|p2)*\)/).replace("char", De).replace("p2", Tn).getRegex(), Pn = m(/(?!<)(?:char|p3)+/).replace("char", De).replace("p3", Rn).getRegex(), Ln = m(/^!?\[(label)\]\([ \t\n]*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?[ \t\n]*\)/).replace("label", ze).replace("href", m(/<(?:\\.|[^\n<>\\])*>|bareHref|(?=\))/).replace("bareHref", Pn).getRegex()).replace("title", /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^()\\])*\)/).getRegex(), $n = m(/^!?\[(label)\]\[(ref)\]/).replace("label", ze).replace("ref", gt).getRegex(), Nn = m(/^!?\[(ref)\](?:\[\])?/).replace("ref", gt).getRegex(), It = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\]){1,999}/, Bn = m(/(?:[^\[\]\\`]*(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))){0,999}?[^\[\]\\`]*?/).replace("brackets", hs).getRegex(), In = m("reflink|nolink(?!\\()", "g").replace("reflink", m(/^!?\[(label)\]\[(ref)\]/).replace("label", Bn).replace("ref", It).getRegex()).replace("nolink", m(/^!?\[(ref)\](?:\[\])?/).replace("ref", It).getRegex()).getRegex(), Ot = /[hH][tT][tT][pP][sS]?|[fF][tT][pP]/, On = /[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/, qn = m(/(?:mailto:email|xmpp:email(?:\/[A-Za-z0-9@.]+)?)/).replace(/email/g, On).getRegex(), kt = { _backpedal: G, anyPunctuation: vn, anyPunctuationOutsideCode: En, autolink: Sn, blockSkip: an, br: os, code: en, del: G, delLDelim: G, delRDelim: G, emStrongLDelim: ln, emStrongRDelimAst: dn, emStrongRDelimUnd: mn, escape: Js, link: Ln, nolink: Nn, punctuation: sn, reflink: $n, reflinkSearch: In, tag: Cn, text: tn, url: G }, zn = { ...kt, emStrongLDelim: pn, emStrongRDelimAst: gn, emStrongRDelimUnd: xn, link: m(/^!?\[(label)\]\((.*?)\)/).replace("label", ze).getRegex(), reflink: m(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", ze).getRegex() }, Je = { ...kt, emStrongRDelimAst: un, emStrongLDelim: cn, delLDelim: kn, delRDelim: wn, url: m(/^emailProtocol|^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("emailProtocol", qn).replace("protocol", Ot).replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/).getRegex(), _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/, del: /^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/, text: m(/^(?:[A-Za-z0-9.+-]+(?=@)|[^a-zA-Z0-9](?=emailProtocol)|(`+|~+|[^`~])(?:(?=[`~])|(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocolStart(?:protocol):\/\/|wwwStart|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9](?=emailProtocol)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@))))/).replace("protocolStart", Qe ? "(?<![a-zA-Z])" : "").replace("protocol", Ot).replace(/emailProtocol/g, /(?:mailto|xmpp):/).replace("wwwStart", Qe ? "(?<![^\\s*_~(])www\\." : "www\\.").getRegex() }, Mn = { ...Je, br: m(os).replace("{2,}", "*").getRegex(), text: m(Je.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex() }, _e = { normal: xt, gfm: Ys, pedantic: Qs }, fe = { normal: kt, gfm: Je, breaks: Mn, pedantic: zn }, Fn = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }, qt = (n) => Fn[n];
+})(), es = "^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)", v = { codeRemoveIndent: /^(?: {0,3}\t| {1,4})/gm, listInterruptsParagraph: /^ {0,3}(?:[*+-]|0{0,8}1[.)])[ \t]+[^ \t\n]/, outputLinkReplace: /\\([\[\]])/g, indentCodeCompensation: /^( {1,3})(?:`{3}|~{3})/, beginningSpace: /^[ \t]{1,3}/, endingHash: /#$/, startingSpaceChar: /^ /, endingSpaceChar: / $/, endingSpaceTabChar: /[ \t]$/, nonSpaceChar: /[^ ]/, newLineCharGlobal: /\n/g, tabCharGlobal: /\t/g, leadingSpaceTab: /^[ \t]+/, multipleSpaceGlobal: /\s+/g, multipleSpaceTabGlobal: /[ \t\r\n]+/g, blankLine: /^[ \t]*$/, doubleBlankLine: /\n[ \t]*\n[ \t]*$/, textIndentedContinuation: /^(?:\n(?: {4}| {0,3}\t)[ \t]*[^ \t\n][^\n]*)+/, blockquoteStart: /^ {0,3}>/, blockquoteSetextReplace: /\n {0,3}((?:=+|-+)[ \t]*)(?=\n|$)/g, blockquoteSetextReplace2: /^ {0,3}>[ \t]?/gm, blockquoteMarkerWhitespace: /^( {0,3}>)(\t[ \t]*)/gm, blockquoteFenceOpen: /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/, blockquoteFenceClose: /^ {0,3}(`{3,}|~{3,})[ \t]*$/, blockquoteListItemStart: /^ {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)/, nestedBlockMarker: /^ {0,3}(?:(?:[*+-]|\d{1,9}[.)])(?: |$)|> ?)/, listSetextUnderline: /^ {0,3}(?:=+|-+)[ \t]*$/, listReplaceNesting: /^ {1,4}(?=( {4})*[^ ])/g, listIsTask: /^\[[ xX]\][ \t]+\S/, listReplaceTask: /^\[[ xX]\][ \t]+/, listTaskCheckbox: /\[[ xX]\]/, anyLine: /\n.*\n/, hrefBrackets: /^<(.*)>$/, tableHeader: new RegExp(es + "(?:\\n|$)"), tableDelimiter: /[:|]/, tableContent: /[^ \t\r\n]/, tableAlignChars: /^\||\| *$/g, tableRowBlankLine: /\n[ \t]*$/, tableAlignRight: /^ *-+: *$/, tableAlignCenter: /^ *:-+: *$/, tableAlignLeft: /^ *:-+ *$/, startATag: /^<a /i, endATag: /^<\/a>/i, startPreScriptTag: /^<(pre|code|kbd|script)(\s|>)/i, endPreScriptTag: /^<\/(pre|code|kbd|script)(\s|>)/i, startAngleBracket: /^</, endAngleBracket: />$/, pedanticHrefTitle: /^([^'"]*[^\s])\s+(['"])(.*)\2/, unicodeAlphaNumeric: /[\p{L}\p{N}]/u, numericCharacterReference: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));/, numericCharacterReferenceOrAmpersand: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, escapeTest: /[&<>"']/, escapeReplace: /[&<>"']/g, escapeTestNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/, escapeReplaceNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, caret: /(^|[^\[])\^/g, percentDecode: /%25/g, findPipe: /\|/g, splitPipe: / \|/, slashPipe: /\\\|/g, carriageReturn: /\r\n|\r/g, spaceLine: /^ +$/gm, notSpaceStart: /^\S*/, endingNewline: /\n$/, listItemRegex: (n) => new RegExp(`^( {0,3}${n})((?:[	 ][^\\n]*)?(?:\\n|$))`), nextBulletRegex: Y((n) => new RegExp(`^ {0,${n}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`)), hrRegex: Y((n) => new RegExp(`^ {0,${n}}((?:-[ 	]*){3,}|(?:_[ 	]*){3,}|(?:\\*[ 	]*){3,})(?:\\n+|$)`)), fencesBeginRegex: Y((n) => new RegExp(`^ {0,${n}}(?:\`{3,}(?=[^\`\\n]*(?:\\n|$))|~~~)`)), headingBeginRegex: Y((n) => new RegExp(`^ {0,${n}}#{1,6}(?:[ \\t\\n]|$)`)), pedanticHeadingBeginRegex: Y((n) => new RegExp(`^ {0,${n}}#`)), htmlBeginRegex: Y((n) => new RegExp(`^ {0,${n}}(?:</?(?:${dt})(?:[ \\t]+|\\n|$|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)`, "i")), blockquoteBeginRegex: Y((n) => new RegExp(`^ {0,${n}}>`)), nestedContainerMarkers: /^(?: {0,3}(?:(?:[*+-]|\d{1,9}[.)])[ \t]+|>[ \t]?))+/, listTextInterrupt: /^(?:[><]|#{1,6}(?:[ \t]|$)|```|~~~|(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)|(?:=+|-+)[ \t]*$|(?:[-*_][ \t]*){3,}$)|\|/ }, zs = /^(?:[ \t]*(?:\n|$))+/, Ms = /^((?: {4}| {0,3}\t)[^\n]+(?:\n(?:[ \t]*(?:\n|$))*)?)+/, Fs = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}(?:(?=`)\1`*|(?=~)\1~*)[ \t]*(?=\n|$)|$)/, ye = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/, Ds = /^ {0,3}(#{1,6})(?=[ \t\n]|$)(.*)(?:\n+|$)/, we = / {0,3}#{1,6}(?:[ \t\n]|$)/, ut = / {0,3}(?:[*+-]|\d{1,9}[.)])/, dt = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul", ve = g(" {0,3}(?:</?(?:tag)(?:[ \\t]+|\\n|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)").replace("tag", dt).getRegex(), ts = /^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?![ \t]*\n|bull |fences|blockquote|heading|hr|html|table))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/, ss = (n) => g(ts).replace(/bull/g, ut).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, n).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/\|table/g, "").replace(/html/g, ve).getRegex(), Nt = ss(we), $t = g(ts).replace(/bull/g, ut).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, we).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).replace(/html/g, ve).getRegex(), ft = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/, Us = /^[^\n]+/, gt = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]|\n(?![ \t]*\n))+/, Hs = g(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<(?:\\.|[^\n<>\\])*>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", gt).replace("title", /(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\\n]|\n(?!\n))*'|\((?:\\[\s\S]|[^()\\])*\))/).getRegex(), Ws = g(/^(bull)([ \t][^\n]*?)?(?:\n|$)/).replace(/bull/g, ut).getRegex(), mt = /<!--(?:-?>|[\s\S]*?(?:-->|$))/, js = g("^ {0,3}(?:<(script|pre|style|textarea)(?:[\\s>]|$)[\\s\\S]*?(?:</\\1>[^\\n]*\\n*|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>[^\\n]*\\n*|$)|<![A-Z][\\s\\S]*?(?:>[^\\n]*\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>[^\\n]*\\n*|$)|</?(tag)(?:[ \\t]+|\\n|/?>|$)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!(?:script|pre|style|textarea)(?![a-z0-9-]))([a-z][a-z0-9-]*)(?:attribute)*?[ \\t]*/?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</[a-z][a-z0-9-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", mt).replace("tag", dt).replace("attribute", /[ \t]+[a-zA-Z:_][\w.:-]*(?:[ \t]*=[ \t]*"[^"\n]*"|[ \t]*=[ \t]*'[^'\n]*'|[ \t]*=[ \t]*[^\s"'=<>`]+)?/).getRegex(), bt = (n, e = we) => g(ft).replace("hr", ye).replace("heading", e).replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", n).replace("html", ve).getRegex(), Ks = bt(v.listInterruptsParagraph), ns = / {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|\n|$)/, Vs = bt(ns), Bt = / {0,3}> ?(?:(?!blank)(paragraph)|[^\n]*)(?:\n|$)/, is = (n) => g(/^(first)(?:next)*/).replace("first", g(Bt).replace("blank", /[ \t]*(?:\n|$)| {4}/).getRegex()).replace("next", g(Bt).replace("blank", /[ \t]*(?:\n|$)/).getRegex()).replace(/paragraph/g, n).getRegex(), Zs = is(Vs), xt = { blockquote: Zs, code: Ms, def: Hs, fences: Fs, heading: Ds, hr: ye, html: js, lheading: Nt, lheadingAfterDef: g(Nt).replace("(?: {4}| {0,3}\\t)|", "").getRegex(), list: Ws, newline: zs, paragraph: Ks, table: G, text: Us }, Ys = g(es + "(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", ye).replace("heading", we).replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", " {0,3}(?:[*+-]|0{0,8}1[.)])[ \\t]").replace("html", ve).getRegex(), Xs = { ...xt, lheading: $t, lheadingAfterDef: g($t).replace("(?: {4}| {0,3}\\t)|", "").getRegex(), table: Ys, paragraph: g(ft).replace("hr", ye).replace("heading", we).replace("|lheading", "").replace("table", v.tableHeader).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", v.listInterruptsParagraph).replace("html", ve).getRegex() }, rs = / {0,3}#{1,6}(?:\s|$)/, Gs = ss(rs), Qs = { ...xt, blockquote: is(bt(ns, rs)), html: g(`^ *(?:comment(?: *\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1>(?: *\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?>(?: *\\n{2,}|\\s*$))`).replace("comment", mt).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(), def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/, heading: /^(#{1,6})(.*)(?:\n+|$)/, fences: G, lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/, paragraph: g(ft).replace("hr", ye).replace("heading", ` *#{1,6} *[^
+]`).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").replace("lheading", Gs).getRegex() }, Js = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/, en = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/, os = /^( {2,}|\\)\n(?!\s*$)[ \t]*/, tn = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/, F = /[\p{P}\p{S}]/u, ae = /[\s\p{P}\p{S}]/u, le = /[^\s\p{P}\p{S}]/u, sn = g(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, ae).getRegex(), nn = /[\p{Pi}\p{Ps}"']/u, as = /(?!~)[\p{P}\p{S}]/u, rn = /(?!~)[\s\p{P}\p{S}]/u, on = /(?:[^\s\p{P}\p{S}]|~)/u, an = g(/link|precode-code|html/, "g").replace("link", /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-", Qe ? "(?<!`)()" : "(^^|[^`])").replace("code", /(?<b>`+)[^`]+\k<b>(?!`)/).replace("html", /<(?! )[^<>]*?>/).getRegex(), ls = /^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/, ln = g(ls, "u").replace(/punct/g, F).getRegex(), cn = g(ls, "u").replace(/punct/g, as).getRegex(), hn = /^(?:\*+(?:((?!\*)(?!openQuote)punct)|([^\s*]))?)|^_+(?:((?!_)(?!openQuote)punct)|([^\s_]))?/, pn = g(hn, "u").replace(/openQuote/g, nn).replace(/punct/g, F).getRegex(), cs = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)", un = g(cs, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), dn = g(cs, "gu").replace(/\(\?=\[\\s\]\|\$\)/g, "(?=~*(?:[\\s]|$))").replace(/\(\?=punctSpace\|\$\)/g, "(?=~*(?:punctSpace|$))").replace(/\(\?=notPunctSpace\)/g, `(?=~*${le.source})`).replace(/\(\?=punct\)/g, "(?=~*punct)").replace(/notPunctSpace/g, on).replace(/punctSpace/g, rn).replace(/punct/g, as).getRegex(), fn = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)[\\s](\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|(?:(?!\\*)punct|notPunctSpace)(\\*+)(?!\\*)(?=notPunctSpace)", gn = g(fn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), mn = g("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), bn = "^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)[\\s](_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)|(?:(?!_)punct|notPunctSpace)(_+)(?!_)(?=notPunctSpace)", xn = g(bn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), kn = g(/^~~?(?:((?!~)punct)|[^\s~])/, "u").replace(/punct/g, F).getRegex(), yn = "^[^~]+(?=[^~])|(?!~)punct(~~?)(?=[\\s]|$)|notPunctSpace(~~?)(?!~)(?=punctSpace|$)|(?!~)punctSpace(~~?)(?=notPunctSpace)|[\\s](~~?)(?!~)(?=punct)|(?!~)punct(~~?)(?!~)(?=punct)|notPunctSpace(~~?)(?=notPunctSpace)", wn = g(yn, "gu").replace(/notPunctSpace/g, le).replace(/punctSpace/g, ae).replace(/punct/g, F).getRegex(), vn = g(/\\(punct)/, "gu").replace(/punct/g, F).getRegex(), Sn = g(/(`+)(?:[^`]|[^`][\s\S]*?[^`])\1(?!`)|`+|\\(punct)/, "gu").replace(/punct/g, F).getRegex(), En = g(/^<(scheme:[^ \x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(), _n = g(mt).replace("(?:-->|$)", "-->").getRegex(), Cn = g("^comment|^</[a-zA-Z][a-zA-Z0-9-]*\\s*>|^<[a-zA-Z][a-zA-Z0-9-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", _n).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(), hs = /\[(?:\\[\s\S]|[^\[\]\\])*\]/, ze = g(/(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/).replace("brackets", hs).getRegex(), De = /\\[^ \t\n\x00-\x1f]|\\(?=[ \t\n])|[^ \t\n\x00-\x1f\\()]/, An = g(/\((?:char)*\)/).replace("char", De).getRegex(), Tn = g(/\((?:char|p1)*\)/).replace("char", De).replace("p1", An).getRegex(), Rn = g(/\((?:char|p2)*\)/).replace("char", De).replace("p2", Tn).getRegex(), Pn = g(/(?!<)(?:char|p3)+/).replace("char", De).replace("p3", Rn).getRegex(), Ln = g(/^!?\[(label)\]\([ \t\n]*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?[ \t\n]*\)/).replace("label", ze).replace("href", g(/<(?:\\.|[^\n<>\\])*>|bareHref|(?=\))/).replace("bareHref", Pn).getRegex()).replace("title", /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^()\\])*\)/).getRegex(), Nn = g(/^!?\[(label)\]\[(ref)\]/).replace("label", ze).replace("ref", gt).getRegex(), $n = g(/^!?\[(ref)\](?:\[\])?/).replace("ref", gt).getRegex(), It = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\]){1,999}/, Bn = g(/(?:[^\[\]\\`]*(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))){0,999}?[^\[\]\\`]*?/).replace("brackets", hs).getRegex(), In = g("reflink|nolink(?!\\()", "g").replace("reflink", g(/^!?\[(label)\]\[(ref)\]/).replace("label", Bn).replace("ref", It).getRegex()).replace("nolink", g(/^!?\[(ref)\](?:\[\])?/).replace("ref", It).getRegex()).getRegex(), Ot = /[hH][tT][tT][pP][sS]?|[fF][tT][pP]/, On = /[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/, qn = g(/(?:mailto:email|xmpp:email(?:\/[A-Za-z0-9@.]+)?)/).replace(/email/g, On).getRegex(), kt = { _backpedal: G, anyPunctuation: vn, anyPunctuationOutsideCode: Sn, autolink: En, blockSkip: an, br: os, code: en, del: G, delLDelim: G, delRDelim: G, emStrongLDelim: ln, emStrongRDelimAst: un, emStrongRDelimUnd: mn, escape: Js, link: Ln, nolink: $n, punctuation: sn, reflink: Nn, reflinkSearch: In, tag: Cn, text: tn, url: G }, zn = { ...kt, emStrongLDelim: pn, emStrongRDelimAst: gn, emStrongRDelimUnd: xn, link: g(/^!?\[(label)\]\((.*?)\)/).replace("label", ze).getRegex(), reflink: g(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", ze).getRegex() }, Je = { ...kt, emStrongRDelimAst: dn, emStrongLDelim: cn, delLDelim: kn, delRDelim: wn, url: g(/^emailProtocol|^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("emailProtocol", qn).replace("protocol", Ot).replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/).getRegex(), _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/, del: /^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/, text: g(/^(?:[A-Za-z0-9.+-]+(?=@)|[^a-zA-Z0-9](?=emailProtocol)|(`+|~+|[^`~])(?:(?=[`~])|(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocolStart(?:protocol):\/\/|wwwStart|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9](?=emailProtocol)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@))))/).replace("protocolStart", Qe ? "(?<![a-zA-Z])" : "").replace("protocol", Ot).replace(/emailProtocol/g, /(?:mailto|xmpp):/).replace("wwwStart", Qe ? "(?<![^\\s*_~(])www\\." : "www\\.").getRegex() }, Mn = { ...Je, br: g(os).replace("{2,}", "*").getRegex(), text: g(Je.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex() }, _e = { normal: xt, gfm: Xs, pedantic: Qs }, fe = { normal: kt, gfm: Je, breaks: Mn, pedantic: zn }, Fn = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }, qt = (n) => Fn[n];
 function R(n, e) {
   if (e) {
     if (v.escapeTest.test(n)) return n.replace(v.escapeReplace, qt);
@@ -131,7 +131,7 @@ function ps(n, e, t) {
   let s = (i = oe.get(n)) == null ? void 0 : i.at(-1);
   return s && s.maskedSrc === e ? s.lastPossibleEmStrongCloserIndex[t] : yt(e).lastPossibleEmStrongCloserIndex[t];
 }
-function ds(n, e) {
+function us(n, e) {
   var s;
   let t = (s = oe.get(n)) == null ? void 0 : s.at(-1);
   return t && t.maskedSrc === e ? t.lastPossibleDelCloserIndex : yt(e).lastPossibleDelCloserIndex;
@@ -201,15 +201,15 @@ function Kn(n, e) {
 function Ut(n, e, t, s, i) {
   let r = e.href, o = e.title || null, a = Kn(n[1], i), l = n[0].charAt(0) === "!", p = s.state.inLink, c = s.state.linkEmitted, h = s.state.inRawBlock;
   s.state.inLink = !0, s.state.linkEmitted = !1;
-  let g = s.inlineTokens(a), d = s.state.linkEmitted;
+  let m = s.inlineTokens(a), u = s.state.linkEmitted;
   if (s.state.linkEmitted = c, s.state.inLink = p, !l) {
-    if (d) {
+    if (u) {
       s.state.inRawBlock = h;
       return;
     }
     s.state.linkEmitted = !0;
   }
-  return { type: l ? "image" : "link", raw: t, href: r, title: o, text: a, tokens: g };
+  return { type: l ? "image" : "link", raw: t, href: r, title: o, text: a, tokens: m };
 }
 function Vn(n, e, t, s) {
   let i = n.match(t.other.indentCodeCompensation);
@@ -258,9 +258,9 @@ function Wt(n, e, t, s) {
 }
 var Q = class {
   constructor(n) {
-    E(this, "options");
-    E(this, "rules");
-    E(this, "lexer");
+    S(this, "options");
+    S(this, "rules");
+    S(this, "lexer");
     this.options = n || te;
   }
   space(n) {
@@ -328,20 +328,20 @@ var Q = class {
         s = s ? `${s}
 ${p}` : p, i = i ? `${i}
 ${c}` : c;
-        let h = this.lexer.state.top, g = this.lexer.state.inBlockquote, d = this.lexer.state.lastToken;
-        if (this.lexer.state.top = !0, this.lexer.state.inBlockquote = !0, this.lexer.blockTokens(c, r, !0), this.lexer.state.top = h, this.lexer.state.inBlockquote = g, t.length === 0) break;
-        let u = r.length - 1;
-        for (; !this.options.pedantic && u >= 0 && r[u].type === "space"; ) u--;
-        let f = r[u], x = r.slice(u + 1).map((C) => C.raw).join("");
+        let h = this.lexer.state.top, m = this.lexer.state.inBlockquote, u = this.lexer.state.lastToken;
+        if (this.lexer.state.top = !0, this.lexer.state.inBlockquote = !0, this.lexer.blockTokens(c, r, !0), this.lexer.state.top = h, this.lexer.state.inBlockquote = m, t.length === 0) break;
+        let d = r.length - 1;
+        for (; !this.options.pedantic && d >= 0 && r[d].type === "space"; ) d--;
+        let f = r[d], x = r.slice(d + 1).map((C) => C.raw).join("");
         if ((f == null ? void 0 : f.type) === "code" || (f == null ? void 0 : f.type) === "heading" || (f == null ? void 0 : f.type) === "hr" || (f == null ? void 0 : f.type) === "html" || (f == null ? void 0 : f.type) === "table") break;
         if ((f == null ? void 0 : f.type) === "blockquote") {
           let C = f, k = t.join(`
 `), w = C.raw + x + `
 ` + k.replace(this.rules.other.blockquoteSetextReplace2, "");
-          this.lexer.state.inBlockquote = !0, this.lexer.state.lastToken = r[u - 1];
+          this.lexer.state.inBlockquote = !0, this.lexer.state.lastToken = r[d - 1];
           let P = this.blockquote(w);
-          this.lexer.state.inBlockquote = g, this.lexer.state.lastToken = d, r.splice(u, r.length - u, P);
-          let S = w.substring(P.raw.length).replace(/^\n/, ""), O = S ? S.split(`
+          this.lexer.state.inBlockquote = m, this.lexer.state.lastToken = u, r.splice(d, r.length - d, P);
+          let E = w.substring(P.raw.length).replace(/^\n/, ""), O = E ? E.split(`
 `).length : 0, D = O ? t.slice(0, -O) : t;
           if (D.length > 0 && (s = `${s}
 ${D.join(`
@@ -351,19 +351,19 @@ ${D.join(`
           let C = f, k = C.raw + x + `
 ` + t.join(`
 `);
-          this.lexer.state.inBlockquote = !0, this.lexer.state.lastToken = r[u - 1];
+          this.lexer.state.inBlockquote = !0, this.lexer.state.lastToken = r[d - 1];
           let w = this.list(k);
-          this.lexer.state.top = h, this.lexer.state.inBlockquote = g, this.lexer.state.lastToken = d, r.splice(u, r.length - u, w);
-          let P = C.raw.length + x.length, S = w.raw.length > P ? k.slice(P + 1, w.raw.length).split(`
+          this.lexer.state.top = h, this.lexer.state.inBlockquote = m, this.lexer.state.lastToken = u, r.splice(d, r.length - d, w);
+          let P = C.raw.length + x.length, E = w.raw.length > P ? k.slice(P + 1, w.raw.length).split(`
 `).length : 0;
-          if (S > 0) {
-            let O = t.slice(0, S).join(`
+          if (E > 0) {
+            let O = t.slice(0, E).join(`
 `);
             s = `${s}
 ${O}`, i = `${i}
 ${O}`;
           }
-          if (t = t.slice(S), t.length > 0 && !this.rules.other.blockquoteStart.test(t[0])) break;
+          if (t = t.slice(E), t.length > 0 && !this.rules.other.blockquoteStart.test(t[0])) break;
           continue;
         }
       }
@@ -379,93 +379,93 @@ ${O}`;
       r = o ? `\\d{1,9}\\${r.slice(-1)}` : `\\${r}`, this.options.pedantic && (r = o ? r : "[*+-]");
       let l = this.rules.other.listItemRegex(r), p = !1;
       for (; n; ) {
-        let d = !1, u = "";
+        let u = !1, d = "";
         if (!(e = l.exec(n)) || this.rules.block.hr.test(n)) break;
         let f = i();
         n = n.substring(e[0].length);
         let x = e[2].split(`
 `, 1)[0], C = e[1].length, k = this.options.pedantic ? ge(x, C) : x.replace(this.rules.other.leadingSpaceTab, (D) => ge(D, C)), w = n.split(`
-`, 1)[0], P = !k.trim(), S = 0;
-        if (this.options.pedantic ? (S = 2, u = k.trimStart()) : P ? S = C + 1 : (S = k.search(this.rules.other.nonSpaceChar), S = S > 4 ? 1 : S, u = k.slice(S), k = u, S += C), P && this.rules.other.blankLine.test(w) && (n = n.substring(w.length + 1), d = !0), !d) {
-          let D = this.rules.other.nextBulletRegex(S), se = this.rules.other.hrRegex(S), Z = this.rules.other.fencesBeginRegex(S), he = this.options.pedantic ? this.rules.other.pedanticHeadingBeginRegex(S) : this.rules.other.headingBeginRegex(S), pe = this.rules.other.htmlBeginRegex(S), Bs = this.rules.other.blockquoteBeginRegex(S), Ee = !1, K = this.options.pedantic ? -2 : -1, At = 0, Se = 0;
+`, 1)[0], P = !k.trim(), E = 0;
+        if (this.options.pedantic ? (E = 2, d = k.trimStart()) : P ? E = C + 1 : (E = k.search(this.rules.other.nonSpaceChar), E = E > 4 ? 1 : E, d = k.slice(E), k = d, E += C), P && this.rules.other.blankLine.test(w) && (n = n.substring(w.length + 1), u = !0), !u) {
+          let D = this.rules.other.nextBulletRegex(E), se = this.rules.other.hrRegex(E), Z = this.rules.other.fencesBeginRegex(E), he = this.options.pedantic ? this.rules.other.pedanticHeadingBeginRegex(E) : this.rules.other.headingBeginRegex(E), pe = this.rules.other.htmlBeginRegex(E), Bs = this.rules.other.blockquoteBeginRegex(E), Se = !1, K = this.options.pedantic ? -2 : -1, At = 0, Ee = 0;
           for (; n; ) {
             let Tt = n.split(`
 `, 1)[0], U;
             if (w = Tt, this.options.pedantic ? (w = w.replace(this.rules.other.listReplaceNesting, "  "), U = w) : U = w.replace(this.rules.other.leadingSpaceTab, (H) => ge(H)), Z.test(w) || he.test(w) || pe.test(w) || Bs.test(w) || D.test(w) || se.test(w)) break;
-            if (U.search(this.rules.other.nonSpaceChar) >= S || !w.trim()) u += `
-` + U.slice(S), Ee = !1;
+            if (U.search(this.rules.other.nonSpaceChar) >= E || !w.trim()) d += `
+` + U.slice(E), Se = !1;
             else {
               if (P) break;
-              if (K > -2 && Se <= u.length) {
-                for (let T of u.slice(Se).split(`
+              if (K > -2 && Ee <= d.length) {
+                for (let T of d.slice(Ee).split(`
 `)) {
                   let ne = T.search(this.rules.other.nonSpaceChar);
                   if (K >= 0 && ne >= 0 && (ne >= K + 4 || !this.rules.other.listTextInterrupt.test(T.slice(ne)))) continue;
                   K = -1;
-                  let W = T.includes("	") ? T : Ht(T, se, this.rules), ue = W.search(this.rules.other.nonSpaceChar);
-                  if (ue < 0 || ue > 3) continue;
-                  let je = W.slice(ue);
+                  let W = T.includes("	") ? T : Ht(T, se, this.rules), de = W.search(this.rules.other.nonSpaceChar);
+                  if (de < 0 || de > 3) continue;
+                  let je = W.slice(de);
                   if (!this.rules.other.listTextInterrupt.test(je)) K = T.length - je.length, At = W === T ? K + 4 : 0;
                   else if ("`~<".includes(je[0])) {
                     K = -2;
                     break;
                   }
                 }
-                Se = u.length + 1;
+                Ee = d.length + 1;
               }
               let H = k;
-              if (!this.options.pedantic && !u.includes(`
+              if (!this.options.pedantic && !d.includes(`
 `) && !k.includes("	") && (H = Ht(k, se, this.rules), !H.trim())) break;
               let We = H.replace(this.rules.other.tabCharGlobal, "    ").search(this.rules.other.nonSpaceChar) >= 4;
               if (We && K < 0 || Z.test(H) || he.test(H) || pe.test(H) || se.test(H)) break;
-              if (!this.options.pedantic && !Ee) {
+              if (!this.options.pedantic && !Se) {
                 let T = k.replace(this.rules.other.nestedContainerMarkers, "");
                 if (this.rules.block.fences.test(T) || this.rules.block.heading.test(T) || this.rules.block.hr.test(T)) break;
               }
               let Rt = !this.options.pedantic && this.rules.other.listSetextUnderline.test(w) && (We || !w.includes("	") && this.rules.block.lheading.test(`${k}
-${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedantic && !Ee && U.startsWith("    ") ? this.rules.block.list.exec(k) : null;
-              if (de != null && de[2]) {
-                let T = de[1].length, ne = de[2].replace(this.rules.other.leadingSpaceTab, (ue) => ge(ue, T)), W = ne.search(this.rules.other.nonSpaceChar);
+${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, ue = !this.options.pedantic && !Se && U.startsWith("    ") ? this.rules.block.list.exec(k) : null;
+              if (ue != null && ue[2]) {
+                let T = ue[1].length, ne = ue[2].replace(this.rules.other.leadingSpaceTab, (de) => ge(de, T)), W = ne.search(this.rules.other.nonSpaceChar);
                 W > 0 && W <= 4 && !this.rules.other.nestedBlockMarker.test(ne.slice(W)) && U.search(this.rules.other.nonSpaceChar) >= T + W && this.rules.other.listInterruptsParagraph.test(U.slice(T + W)) && (Rt = `    ${U}`);
               }
-              u += `
-` + Rt, Se = u.length + 1, Ee = !0;
+              d += `
+` + Rt, Ee = d.length + 1, Se = !0;
             }
-            P = !w.trim(), n = n.substring(Tt.length + 1), k = U.slice(S);
+            P = !w.trim(), n = n.substring(Tt.length + 1), k = U.slice(E);
           }
         }
         let O = s.slice(f, i());
-        a.loose || (p ? a.loose = !0 : this.rules.other.doubleBlankLine.test(O) && (p = !0)), a.items.push({ type: "list_item", raw: O, task: !!this.options.gfm && this.rules.other.listIsTask.test(u), loose: !1, text: u, tokens: [] });
+        a.loose || (p ? a.loose = !0 : this.rules.other.doubleBlankLine.test(O) && (p = !0)), a.items.push({ type: "list_item", raw: O, task: !!this.options.gfm && this.rules.other.listIsTask.test(d), loose: !1, text: d, tokens: [] });
       }
       let c = a.items.at(-1);
       if (c) c.raw = c.raw.trimEnd(), c.text = c.text.trimEnd();
       else return;
       a.raw = s.slice(0, i()).trimEnd();
-      let h = [], g = this.lexer.state.top;
-      for (let d of a.items) if (this.lexer.state.top = !1, h.push(this.lexer.inlineQueue.length), d.tokens = this.lexer.blockTokens(d.text, []), !a.loose) {
-        let u = d.tokens.filter((x) => x.type === "space"), f = u.length > 0 && u.some((x) => this.rules.other.anyLine.test(x.raw));
+      let h = [], m = this.lexer.state.top;
+      for (let u of a.items) if (this.lexer.state.top = !1, h.push(this.lexer.inlineQueue.length), u.tokens = this.lexer.blockTokens(u.text, []), !a.loose) {
+        let d = u.tokens.filter((x) => x.type === "space"), f = d.length > 0 && d.some((x) => this.rules.other.anyLine.test(x.raw));
         a.loose = f;
       }
-      this.lexer.state.top = g;
-      for (let d = 0; d < a.items.length; d++) {
-        let u = a.items[d], f = u.tokens[0];
-        if (u.task && ((f == null ? void 0 : f.type) === "text" || (f == null ? void 0 : f.type) === "paragraph")) {
-          u.text = u.text.replace(this.rules.other.listReplaceTask, ""), f.raw = f.raw.replace(this.rules.other.listReplaceTask, ""), f.text = f.text.replace(this.rules.other.listReplaceTask, "");
+      this.lexer.state.top = m;
+      for (let u = 0; u < a.items.length; u++) {
+        let d = a.items[u], f = d.tokens[0];
+        if (d.task && ((f == null ? void 0 : f.type) === "text" || (f == null ? void 0 : f.type) === "paragraph")) {
+          d.text = d.text.replace(this.rules.other.listReplaceTask, ""), f.raw = f.raw.replace(this.rules.other.listReplaceTask, ""), f.text = f.text.replace(this.rules.other.listReplaceTask, "");
           let x = this.lexer.inlineQueue;
-          for (let k = h[d]; k < x.length; k++) if (x[k].tokens === f.tokens) {
+          for (let k = h[u]; k < x.length; k++) if (x[k].tokens === f.tokens) {
             x[k].src = x[k].src.replace(this.rules.other.listReplaceTask, "");
             break;
           }
-          let C = this.rules.other.listTaskCheckbox.exec(u.raw);
+          let C = this.rules.other.listTaskCheckbox.exec(d.raw);
           if (C) {
             let k = { type: "checkbox", raw: C[0] + " ", checked: C[0] !== "[ ]" };
-            u.checked = k.checked, a.loose ? u.tokens[0] && ["paragraph", "text"].includes(u.tokens[0].type) && "tokens" in u.tokens[0] && u.tokens[0].tokens ? (u.tokens[0].raw = k.raw + u.tokens[0].raw, u.tokens[0].text = k.raw + u.tokens[0].text, u.tokens[0].tokens.unshift(k)) : u.tokens.unshift({ type: "paragraph", raw: k.raw, text: k.raw, tokens: [k] }) : u.tokens.unshift(k);
+            d.checked = k.checked, a.loose ? d.tokens[0] && ["paragraph", "text"].includes(d.tokens[0].type) && "tokens" in d.tokens[0] && d.tokens[0].tokens ? (d.tokens[0].raw = k.raw + d.tokens[0].raw, d.tokens[0].text = k.raw + d.tokens[0].text, d.tokens[0].tokens.unshift(k)) : d.tokens.unshift({ type: "paragraph", raw: k.raw, text: k.raw, tokens: [k] }) : d.tokens.unshift(k);
           }
-        } else u.task && (u.task = !1);
+        } else d.task && (d.task = !1);
       }
-      if (a.loose) for (let d of a.items) {
-        d.loose = !0;
-        for (let u of d.tokens) u.type === "text" && (u.type = "paragraph");
+      if (a.loose) for (let u of a.items) {
+        u.loose = !0;
+        for (let d of u.tokens) d.type === "text" && (d.type = "paragraph");
       }
       return a;
     }
@@ -599,28 +599,28 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     if (s[4] && t.match(this.rules.other.unicodeAlphaNumeric)) return;
     let h = s[1] || s[3] || "";
     if (!h || !t || c) {
-      let g = [...s[0]].length - 1, d, u, f = g, x = 0, C = o - a + g, k = !this.options.pedantic && !!l.trim() && (!!h || i === "*" && !p);
+      let m = [...s[0]].length - 1, u, d, f = m, x = 0, C = o - a + m, k = !this.options.pedantic && !!l.trim() && (!!h || i === "*" && !p);
       if (i !== "*" && i !== "_") return;
-      let w = i === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd, P = ps(this, e, i), S = e.length - n.length + g;
-      if (P < S) return;
-      e = e.slice(-1 * n.length + g);
-      let O = P - S;
+      let w = i === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd, P = ps(this, e, i), E = e.length - n.length + m;
+      if (P < E) return;
+      e = e.slice(-1 * n.length + m);
+      let O = P - E;
       for (w.lastIndex = 0; (s = w.exec(e)) !== null && !(s.index > O); ) {
-        if (d = s[1] || s[2] || s[3] || s[4] || s[5] || s[6], !d) continue;
-        u = [...d].length;
-        let D = u > f - g;
+        if (u = s[1] || s[2] || s[3] || s[4] || s[5] || s[6], !u) continue;
+        d = [...u].length;
+        let D = d > f - m;
         if (s[3] || s[4]) {
-          f += u;
+          f += d;
           continue;
-        } else if ((s[5] || s[6] || k && D) && C % 3 && !((C + u) % 3)) {
+        } else if ((s[5] || s[6] || k && D) && C % 3 && !((C + d) % 3)) {
           if (r && (s[5] || s[6])) break;
-          x += u;
+          x += d;
           continue;
         }
-        if (f -= u, f > 0) continue;
-        u = Math.min(u, u + f + x);
-        let se = [...s[0]][0].length, Z = n.slice(0, g + s.index + se + u);
-        if (Math.min(g, u) % 2) {
+        if (f -= d, f > 0) continue;
+        d = Math.min(d, d + f + x);
+        let se = [...s[0]][0].length, Z = n.slice(0, m + s.index + se + d);
+        if (Math.min(m, d) % 2) {
           let pe = Z.slice(1, -1);
           return { type: "em", raw: Z, text: pe, tokens: this.lexer.inlineTokens(pe) };
         }
@@ -647,7 +647,7 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     if (n.charCodeAt(0) !== 126) return;
     let s = this.rules.inline.delLDelim.exec(n);
     if (s && (!s[1] || !t || this.rules.inline.punctuation.exec(t))) {
-      let i = [...s[0]].length - 1, r, o, a = i, l = this.rules.inline.delRDelim, p = ds(this, e), c = e.length - n.length + i;
+      let i = [...s[0]].length - 1, r, o, a = i, l = this.rules.inline.delRDelim, p = us(this, e), c = e.length - n.length + i;
       if (p < c) return;
       e = e.slice(-1 * n.length + i);
       let h = p - c;
@@ -659,8 +659,8 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
         }
         if (a -= o, a > 0) continue;
         o = Math.min(o, o + a);
-        let g = [...s[0]][0].length, d = n.slice(0, i + s.index + g + o), u = d.slice(i, -i);
-        return { type: "del", raw: d, text: u, tokens: this.lexer.inlineTokens(u) };
+        let m = [...s[0]][0].length, u = n.slice(0, i + s.index + m + o), d = u.slice(i, -i);
+        return { type: "del", raw: u, text: d, tokens: this.lexer.inlineTokens(d) };
       }
     }
   }
@@ -695,14 +695,14 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
       return { type: "text", raw: e[0], text: t ? e[0] : Dn(e[0]), escaped: t };
     }
   }
-}, I, us, et, fs, gs, J, N = (J = class {
+}, I, ds, et, fs, gs, J, $ = (J = class {
   constructor(e) {
     Lt(this, I);
-    E(this, "tokens");
-    E(this, "options");
-    E(this, "state");
-    E(this, "inlineQueue");
-    E(this, "tokenizer");
+    S(this, "tokens");
+    S(this, "options");
+    S(this, "state");
+    S(this, "inlineQueue");
+    S(this, "tokenizer");
     this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || te, this.options.tokenizer = this.options.tokenizer || new Q(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = { inLink: !1, inRawBlock: !1, linkEmitted: !1, linkParenPossible: !0, top: !0, inBlockquote: !1 };
     let t = { other: v, block: _e.normal, inline: fe.normal };
     this.options.pedantic ? (t.block = _e.pedantic, t.inline = fe.pedantic) : this.options.gfm && (t.block = _e.gfm, this.options.breaks ? t.inline = fe.breaks : t.inline = fe.gfm), this.tokenizer.rules = t;
@@ -741,21 +741,21 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
       }
       this.state.lastToken = t.at(-1);
       let h;
-      if ((p = (l = this.options.extensions) == null ? void 0 : l.block) != null && p.some((d) => (h = d.call({ lexer: this }, e, t)) ? (e = e.substring(h.raw.length), t.push(h), !0) : !1)) continue;
+      if ((p = (l = this.options.extensions) == null ? void 0 : l.block) != null && p.some((u) => (h = u.call({ lexer: this }, e, t)) ? (e = e.substring(h.raw.length), t.push(h), !0) : !1)) continue;
       if (h = this.tokenizer.space(e)) {
         e = e.substring(h.raw.length);
-        let d = t.at(-1);
-        h.raw.length === 1 && d !== void 0 ? d.raw += `
+        let u = t.at(-1);
+        h.raw.length === 1 && u !== void 0 ? u.raw += `
 ` : t.push(h);
         continue;
       }
       if (h = this.tokenizer.code(e)) {
         e = e.substring(h.raw.length);
-        let d = t.at(-1);
-        (d == null ? void 0 : d.type) === "paragraph" || (d == null ? void 0 : d.type) === "text" ? (d.raw += (d.raw.endsWith(`
+        let u = t.at(-1);
+        (u == null ? void 0 : u.type) === "paragraph" || (u == null ? void 0 : u.type) === "text" ? (u.raw += (u.raw.endsWith(`
 `) ? "" : `
-`) + h.raw, d.text += `
-` + h.text, this.inlineQueue.at(-1).src = d.text) : t.push(h);
+`) + h.raw, u.text += `
+` + h.text, this.inlineQueue.at(-1).src = u.text) : t.push(h);
         continue;
       }
       if (h = this.tokenizer.fences(e)) {
@@ -784,11 +784,11 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
       }
       if (h = this.tokenizer.def(e)) {
         e = e.substring(h.raw.length);
-        let d = t.at(-1);
-        (d == null ? void 0 : d.type) === "paragraph" || (d == null ? void 0 : d.type) === "text" ? (d.raw += (d.raw.endsWith(`
+        let u = t.at(-1);
+        (u == null ? void 0 : u.type) === "paragraph" || (u == null ? void 0 : u.type) === "text" ? (u.raw += (u.raw.endsWith(`
 `) ? "" : `
-`) + h.raw, d.text += `
-` + h.raw, this.inlineQueue.at(-1).src = d.text) : (this.tokens.links[h.tag] || (this.tokens.links[h.tag] = { href: h.href, title: h.title }), t.push(h));
+`) + h.raw, u.text += `
+` + h.raw, this.inlineQueue.at(-1).src = u.text) : (this.tokens.links[h.tag] || (this.tokens.links[h.tag] = { href: h.href, title: h.title }), t.push(h));
         continue;
       }
       if (h = this.tokenizer.table(e)) {
@@ -799,28 +799,28 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
         e = e.substring(h.raw.length), t.push(h);
         continue;
       }
-      let g = e;
+      let m = e;
       if ((c = this.options.extensions) != null && c.startBlock) {
-        let d = 1 / 0, u = e.slice(1), f;
+        let u = 1 / 0, d = e.slice(1), f;
         this.options.extensions.startBlock.forEach((x) => {
-          f = x.call({ lexer: this }, u), typeof f == "number" && f >= 0 && (d = Math.min(d, f));
-        }), d < 1 / 0 && d >= 0 && (g = e.substring(0, d + 1));
+          f = x.call({ lexer: this }, d), typeof f == "number" && f >= 0 && (u = Math.min(u, f));
+        }), u < 1 / 0 && u >= 0 && (m = e.substring(0, u + 1));
       }
-      if (this.state.top && (h = this.tokenizer.paragraph(g))) {
-        let d = t.at(-1);
-        (s || d === o && a) && (d == null ? void 0 : d.type) === "paragraph" ? (d.raw += (d.raw.endsWith(`
+      if (this.state.top && (h = this.tokenizer.paragraph(m))) {
+        let u = t.at(-1);
+        (s || u === o && a) && (u == null ? void 0 : u.type) === "paragraph" ? (u.raw += (u.raw.endsWith(`
 `) ? "" : `
-`) + h.raw, d.text += `
-` + h.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = d.text, o = d) : (t.push(h), o = h), s = g.length !== e.length, e = e.substring(h.raw.length);
+`) + h.raw, u.text += `
+` + h.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = u.text, o = u) : (t.push(h), o = h), s = m.length !== e.length, e = e.substring(h.raw.length);
         continue;
       }
       if (h = this.tokenizer.text(e)) {
         e = e.substring(h.raw.length);
-        let d = t.at(-1);
-        (d == null ? void 0 : d.type) === "text" ? (d.raw += (d.raw.endsWith(`
+        let u = t.at(-1);
+        (u == null ? void 0 : u.type) === "text" ? (u.raw += (u.raw.endsWith(`
 `) ? "" : `
-`) + h.raw, d.text += `
-` + h.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = d.text) : t.push(h);
+`) + h.raw, u.text += `
+` + h.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = u.text) : t.push(h);
         continue;
       }
       if (e) {
@@ -848,7 +848,7 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     let s = this.state.linkParenPossible;
     this.state.linkParenPossible = e.includes(")");
     try {
-      return ie(this, I, us).call(this, e, t);
+      return ie(this, I, ds).call(this, e, t);
     } finally {
       this.state.linkParenPossible = s;
     }
@@ -858,7 +858,7 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     if (this.options.silent) console.error(t);
     else throw new Error(t);
   }
-}, I = new WeakSet(), us = function(e, t) {
+}, I = new WeakSet(), ds = function(e, t) {
   var r;
   let s = e.includes("*") || e.includes("_") || e.includes("~"), i = s || (r = this.options.hooks) != null && r.emStrongMask || this.tokenizer.emStrong !== Q.prototype.emStrong || this.tokenizer.del !== Q.prototype.del ? ie(this, I, gs).call(this, e) : e;
   if (!s) return ie(this, I, et).call(this, e, i, t);
@@ -879,7 +879,7 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     }
     i || (r = ""), i = !1;
     let c;
-    if ((l = (a = this.options.extensions) == null ? void 0 : a.inline) != null && l.some((d) => (c = d.call({ lexer: this }, e, s)) ? (e = e.substring(c.raw.length), s.push(c), !0) : !1)) continue;
+    if ((l = (a = this.options.extensions) == null ? void 0 : a.inline) != null && l.some((u) => (c = u.call({ lexer: this }, e, s)) ? (e = e.substring(c.raw.length), s.push(c), !0) : !1)) continue;
     if (c = this.tokenizer.escape(e)) {
       e = e.substring(c.raw.length), s.push(c);
       continue;
@@ -894,27 +894,27 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
     }
     if (c = this.tokenizer.reflink(e, this.tokens.links)) {
       e = e.substring(c.raw.length);
-      let d = s.at(-1);
-      c.type === "text" && (d == null ? void 0 : d.type) === "text" ? (d.raw += c.raw, d.text += c.text) : s.push(c);
+      let u = s.at(-1);
+      c.type === "text" && (u == null ? void 0 : u.type) === "text" ? (u.raw += c.raw, u.text += c.text) : s.push(c);
       continue;
     }
     let h = e[0];
     if (h === "*" || h === "_") {
-      let d = t.length - e.length;
-      if (ps(this.tokenizer, t, h) <= d) {
-        let u = 1;
-        for (; u < e.length && e.charCodeAt(u) === h.charCodeAt(0); ) u++;
-        let f = e.substring(0, u), x = s.at(-1);
-        (x == null ? void 0 : x.type) === "text" && !!x.escaped === this.state.inRawBlock ? (x.raw += f, x.text += f) : s.push({ type: "text", raw: f, text: f, escaped: this.state.inRawBlock }), e = e.substring(u), r = h, i = !0;
+      let u = t.length - e.length;
+      if (ps(this.tokenizer, t, h) <= u) {
+        let d = 1;
+        for (; d < e.length && e.charCodeAt(d) === h.charCodeAt(0); ) d++;
+        let f = e.substring(0, d), x = s.at(-1);
+        (x == null ? void 0 : x.type) === "text" && !!x.escaped === this.state.inRawBlock ? (x.raw += f, x.text += f) : s.push({ type: "text", raw: f, text: f, escaped: this.state.inRawBlock }), e = e.substring(d), r = h, i = !0;
         continue;
       }
     } else if (h === "~") {
-      let d = t.length - e.length;
-      if (ds(this.tokenizer, t) <= d) {
-        let u = 1;
-        for (; u < e.length && e.charCodeAt(u) === 126; ) u++;
-        let f = e.substring(0, u), x = s.at(-1);
-        (x == null ? void 0 : x.type) === "text" && !!x.escaped === this.state.inRawBlock ? (x.raw += f, x.text += f) : s.push({ type: "text", raw: f, text: f, escaped: this.state.inRawBlock }), e = e.substring(u), r = h, i = !0;
+      let u = t.length - e.length;
+      if (us(this.tokenizer, t) <= u) {
+        let d = 1;
+        for (; d < e.length && e.charCodeAt(d) === 126; ) d++;
+        let f = e.substring(0, d), x = s.at(-1);
+        (x == null ? void 0 : x.type) === "text" && !!x.escaped === this.state.inRawBlock ? (x.raw += f, x.text += f) : s.push({ type: "text", raw: f, text: f, escaped: this.state.inRawBlock }), e = e.substring(d), r = h, i = !0;
         continue;
       }
     }
@@ -942,17 +942,17 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
       e = e.substring(c.raw.length), s.push(c);
       continue;
     }
-    let g = e;
+    let m = e;
     if ((p = this.options.extensions) != null && p.startInline) {
-      let d = 1 / 0, u = e.slice(1), f;
+      let u = 1 / 0, d = e.slice(1), f;
       this.options.extensions.startInline.forEach((x) => {
-        f = x.call({ lexer: this }, u), typeof f == "number" && f >= 0 && (d = Math.min(d, f));
-      }), d < 1 / 0 && d >= 0 && (g = e.substring(0, d + 1));
+        f = x.call({ lexer: this }, d), typeof f == "number" && f >= 0 && (u = Math.min(u, f));
+      }), u < 1 / 0 && u >= 0 && (m = e.substring(0, u + 1));
     }
-    if (c = this.tokenizer.inlineText(g)) {
+    if (c = this.tokenizer.inlineText(m)) {
       e = e.substring(c.raw.length), c.raw.slice(-1) !== "_" && (r = c.raw.slice(-1)), i = !0;
-      let d = s.at(-1);
-      (d == null ? void 0 : d.type) === "text" ? (d.raw += c.raw, d.text += c.text) : s.push(c);
+      let u = s.at(-1);
+      (u == null ? void 0 : u.type) === "text" ? (u.raw += c.raw, u.text += c.text) : s.push(c);
       continue;
     }
     if (e) {
@@ -966,12 +966,12 @@ ${w}`)) ? " ".repeat(We ? At : 4) + w.trimStart() : w, de = !this.options.pedant
   for (s.lastIndex = 0; l = s.exec(e); ) {
     let p = l.index + (l[2] ? l[2].length : 0), c = l.index + l[0].length;
     if (e.charAt(p) === "<") {
-      let h = t.slice(p), g = i.exec(h) || r.exec(h);
-      if (!g) {
+      let h = t.slice(p), m = i.exec(h) || r.exec(h);
+      if (!m) {
         s.lastIndex = p + 1;
         continue;
       }
-      c = p + g[0].length, s.lastIndex = c;
+      c = p + m[0].length, s.lastIndex = c;
     }
     o += e.slice(a, p) + "[" + "a".repeat(c - p - 2) + "]", a = c;
   }
@@ -1013,8 +1013,8 @@ function tt(n, e = !1) {
 }
 var Fe = class {
   constructor(n) {
-    E(this, "options");
-    E(this, "parser");
+    S(this, "options");
+    S(this, "parser");
     this.options = n || te;
   }
   space(n) {
@@ -1131,7 +1131,7 @@ ${n}</tr>
   }
 }, wt = class {
   constructor() {
-    E(this, "parser");
+    S(this, "parser");
   }
   strong({ text: n, tokens: e }) {
     return e ? this.parser.parseInline(e, this) : n;
@@ -1166,9 +1166,9 @@ ${n}</tr>
   }
 }, B = class st {
   constructor(e) {
-    E(this, "options");
-    E(this, "renderer");
-    E(this, "textRenderer");
+    S(this, "options");
+    S(this, "renderer");
+    S(this, "textRenderer");
     this.options = e || te, this.options.renderer = this.options.renderer || new Fe(), this.renderer = this.options.renderer, this.renderer.options = this.options, this.renderer.parser = this, this.textRenderer = new wt(), this.textRenderer.parser = this;
   }
   static parse(e, t) {
@@ -1317,10 +1317,10 @@ ${n}</tr>
     }
     return s;
   }
-}, Le, Y = (Le = class {
+}, Le, X = (Le = class {
   constructor(n) {
-    E(this, "options");
-    E(this, "block");
+    S(this, "options");
+    S(this, "block");
     this.options = n || te;
   }
   preprocess(n) {
@@ -1336,28 +1336,28 @@ ${n}</tr>
     return n;
   }
   provideLexer(n = this.block) {
-    return n ? N.lex : N.lexInline;
+    return n ? $.lex : $.lexInline;
   }
   provideParser(n = this.block) {
     return n ? B.parse : B.parseInline;
   }
-}, E(Le, "passThroughHooks", /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens", "emStrongMask"])), E(Le, "passThroughHooksRespectAsync", /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens"])), Le);
+}, S(Le, "passThroughHooks", /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens", "emStrongMask"])), S(Le, "passThroughHooksRespectAsync", /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens"])), Le);
 function V(n, e) {
   if (Array.isArray(e)) for (let t = 0; t < e.length; t++) n.push(e[t]);
   else n.push(e);
 }
 var Zn = class {
   constructor(...n) {
-    E(this, "defaults", pt());
-    E(this, "options", this.setOptions);
-    E(this, "parse", this.parseMarkdown(!0));
-    E(this, "parseInline", this.parseMarkdown(!1));
-    E(this, "Parser", B);
-    E(this, "Renderer", Fe);
-    E(this, "TextRenderer", wt);
-    E(this, "Lexer", N);
-    E(this, "Tokenizer", Q);
-    E(this, "Hooks", Y);
+    S(this, "defaults", pt());
+    S(this, "options", this.setOptions);
+    S(this, "parse", this.parseMarkdown(!0));
+    S(this, "parseInline", this.parseMarkdown(!1));
+    S(this, "Parser", B);
+    S(this, "Renderer", Fe);
+    S(this, "TextRenderer", wt);
+    S(this, "Lexer", $);
+    S(this, "Tokenizer", Q);
+    S(this, "Hooks", X);
     this.use(...n);
   }
   walkTokens(n, e) {
@@ -1437,30 +1437,30 @@ var Zn = class {
         s.tokenizer = i;
       }
       if (t.hooks) {
-        let i = this.defaults.hooks || new Y();
+        let i = this.defaults.hooks || new X();
         for (let r in t.hooks) {
           if (!(r in i)) throw new Error(`hook '${r}' does not exist`);
           if (["options", "block"].includes(r)) continue;
           let o = r, a = t.hooks[o];
           if (a === void 0) continue;
           let l = i[o];
-          if (Y.passThroughHooks.has(r)) {
-            let p = Y.passThroughHooksRespectAsync.has(r);
+          if (X.passThroughHooks.has(r)) {
+            let p = X.passThroughHooksRespectAsync.has(r);
             i[o] = function(c) {
-              var d, u;
-              let h = (this && typeof this == "object" ? "options" in this && this.options ? this : "lexer" in this ? (u = (d = this.lexer) == null ? void 0 : d.options) == null ? void 0 : u.hooks : void 0 : void 0) ?? i;
+              var u, d;
+              let h = (this && typeof this == "object" ? "options" in this && this.options ? this : "lexer" in this ? (d = (u = this.lexer) == null ? void 0 : u.options) == null ? void 0 : d.hooks : void 0 : void 0) ?? i;
               if (p && h.options.async) return (async () => {
                 let f = await a.call(h, c);
                 return l.call(h, f);
               })();
-              let g = a.call(h, c);
-              return l.call(h, g);
+              let m = a.call(h, c);
+              return l.call(h, m);
             };
           } else i[o] = function(...p) {
             let c = this && typeof this == "object" && this.options ? this : i;
             if (c.options.async) return (async () => {
-              let g = await a.apply(c, p);
-              return g === !1 && (g = await l.apply(c, p)), g;
+              let m = await a.apply(c, p);
+              return m === !1 && (m = await l.apply(c, p)), m;
             })();
             let h = a.apply(c, p);
             return h === !1 && (h = l.apply(c, p)), h;
@@ -1482,7 +1482,7 @@ var Zn = class {
     return this.defaults = { ...this.defaults, ...n }, this;
   }
   lexer(n, e) {
-    return N.lex(n, e ?? this.defaults);
+    return $.lex(n, e ?? this.defaults);
   }
   parser(n, e) {
     return B.parse(n, e ?? this.defaults);
@@ -1493,15 +1493,15 @@ var Zn = class {
       if (this.defaults.async === !0 && s.async === !1) return r(new Error("marked(): The async option was set to true by an extension. Remove async: false from the parse options object to return a Promise."));
       if (typeof e > "u" || e === null) return r(new Error("marked(): input parameter is undefined or null"));
       if (typeof e != "string") return r(new Error("marked(): input parameter is of type " + Object.prototype.toString.call(e) + ", string expected"));
-      if (i.hooks && ((i.async || i.hooks !== this.defaults.hooks) && Object.getPrototypeOf(i.hooks) === Y.prototype && (i.hooks = Object.assign(Object.create(Y.prototype), i.hooks)), i.hooks.options = i, i.hooks.block = n), i.async) return (async () => {
-        let o = i.hooks ? await i.hooks.preprocess(e) : e, a = await (i.hooks ? await i.hooks.provideLexer(n) : n ? N.lex : N.lexInline)(o, i), l = i.hooks ? await i.hooks.processAllTokens(a) : a;
+      if (i.hooks && ((i.async || i.hooks !== this.defaults.hooks) && Object.getPrototypeOf(i.hooks) === X.prototype && (i.hooks = Object.assign(Object.create(X.prototype), i.hooks)), i.hooks.options = i, i.hooks.block = n), i.async) return (async () => {
+        let o = i.hooks ? await i.hooks.preprocess(e) : e, a = await (i.hooks ? await i.hooks.provideLexer(n) : n ? $.lex : $.lexInline)(o, i), l = i.hooks ? await i.hooks.processAllTokens(a) : a;
         i.walkTokens && await Promise.all(this.walkTokens(l, i.walkTokens));
         let p = await (i.hooks ? await i.hooks.provideParser(n) : n ? B.parse : B.parseInline)(l, i);
         return i.hooks ? await i.hooks.postprocess(p) : p;
       })().catch(r);
       try {
         i.hooks && (e = i.hooks.preprocess(e));
-        let o = (i.hooks ? i.hooks.provideLexer(n) : n ? N.lex : N.lexInline)(e, i);
+        let o = (i.hooks ? i.hooks.provideLexer(n) : n ? $.lex : $.lexInline)(e, i);
         i.hooks && (o = i.hooks.processAllTokens(o)), i.walkTokens && this.walkTokens(o, i.walkTokens);
         let a = (i.hooks ? i.hooks.provideParser(n) : n ? B.parse : B.parseInline)(o, i);
         return i.hooks && (a = i.hooks.postprocess(a)), a;
@@ -1530,7 +1530,7 @@ Please report this to https://github.com/markedjs/marked.`;
 function _(n, e) {
   return ee.parse(n, e);
 }
-function Xn(n, e) {
+function Yn(n, e) {
   return ee.parseInline(n, e);
 }
 _.options = _.setOptions = function(n) {
@@ -1538,29 +1538,29 @@ _.options = _.setOptions = function(n) {
 };
 _.getDefaults = pt;
 _.defaults = te;
-function Yn(...n) {
+function Xn(...n) {
   return ee.use(...n), _.defaults = ee.defaults, Jt(_.defaults), _;
 }
-_.use = Yn;
+_.use = Xn;
 _.walkTokens = function(n, e) {
   return ee.walkTokens(n, e);
 };
-_.parseInline = Xn;
+_.parseInline = Yn;
 _.Parser = B;
 _.parser = B.parse;
 _.Renderer = Fe;
 _.TextRenderer = wt;
-_.Lexer = N;
-_.lexer = N.lex;
+_.Lexer = $;
+_.lexer = $.lex;
 _.Tokenizer = Q;
-_.Hooks = Y;
+_.Hooks = X;
 _.parse = _;
 _.options;
 _.setOptions;
 _.walkTokens;
 _.parseInline;
 B.parse;
-var Gn = N.lex;
+var Gn = $.lex;
 class Qn {
   constructor({ apiUrl: e, siteKey: t, type: s, locale: i, headers: r = {} }) {
     this.apiUrl = e.replace(/\/$/, ""), this.siteKey = t, this.type = s, this.locale = i, this.headers = { ...r };
@@ -1862,9 +1862,9 @@ M.pong = "3";
 M.message = "4";
 M.upgrade = "5";
 M.noop = "6";
-const $e = /* @__PURE__ */ Object.create(null);
+const Ne = /* @__PURE__ */ Object.create(null);
 Object.keys(M).forEach((n) => {
-  $e[M[n]] = n;
+  Ne[M[n]] = n;
 });
 const rt = { type: "error", data: "parser error" }, ms = typeof Blob == "function" || typeof Blob < "u" && Object.prototype.toString.call(Blob) === "[object BlobConstructor]", bs = typeof ArrayBuffer == "function", xs = (n) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(n) : n && n.buffer instanceof ArrayBuffer, vt = ({ type: n, data: e }, t, s) => ms && e instanceof Blob ? t ? s(e) : Vt(e, s) : bs && (e instanceof ArrayBuffer || xs(e)) ? t ? s(e) : Vt(new Blob([e]), s) : s(M[n] + (e || "")), Vt = (n, e) => {
   const t = new FileReader();
@@ -1886,9 +1886,9 @@ function ei(n, e) {
     Ve || (Ve = new TextEncoder()), e(Ve.encode(t));
   });
 }
-const Xt = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", xe = typeof Uint8Array > "u" ? [] : new Uint8Array(256);
-for (let n = 0; n < Xt.length; n++)
-  xe[Xt.charCodeAt(n)] = n;
+const Yt = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", xe = typeof Uint8Array > "u" ? [] : new Uint8Array(256);
+for (let n = 0; n < Yt.length; n++)
+  xe[Yt.charCodeAt(n)] = n;
 const ti = (n) => {
   let e = n.length * 0.75, t = n.length, s, i = 0, r, o, a, l;
   n[n.length - 1] === "=" && (e--, n[n.length - 2] === "=" && e--);
@@ -1896,7 +1896,7 @@ const ti = (n) => {
   for (s = 0; s < t; s += 4)
     r = xe[n.charCodeAt(s)], o = xe[n.charCodeAt(s + 1)], a = xe[n.charCodeAt(s + 2)], l = xe[n.charCodeAt(s + 3)], c[i++] = r << 2 | o >> 4, c[i++] = (o & 15) << 4 | a >> 2, c[i++] = (a & 3) << 6 | l & 63;
   return p;
-}, si = typeof ArrayBuffer == "function", Et = (n, e) => {
+}, si = typeof ArrayBuffer == "function", St = (n, e) => {
   if (typeof n != "string")
     return {
       type: "message",
@@ -1906,11 +1906,11 @@ const ti = (n) => {
   return t === "b" ? {
     type: "message",
     data: ni(n.substring(1), e)
-  } : $e[t] ? n.length > 1 ? {
-    type: $e[t],
+  } : Ne[t] ? n.length > 1 ? {
+    type: Ne[t],
     data: n.substring(1)
   } : {
-    type: $e[t]
+    type: Ne[t]
   } : rt;
 }, ni = (n, e) => {
   if (si) {
@@ -1937,7 +1937,7 @@ const ti = (n) => {
 }, ri = (n, e) => {
   const t = n.split(ys), s = [];
   for (let i = 0; i < t.length; i++) {
-    const r = Et(t[i], e);
+    const r = St(t[i], e);
     if (s.push(r), r.type === "error")
       break;
   }
@@ -2008,7 +2008,7 @@ function ai(n, e) {
           if (Ce(t) < i)
             break;
           const l = Ae(t, i);
-          a.enqueue(Et(r ? l : Ze.decode(l), e)), s = 0;
+          a.enqueue(St(r ? l : Ze.decode(l), e)), s = 0;
         }
         if (i === 0 || i > n) {
           a.enqueue(rt);
@@ -2076,9 +2076,9 @@ const hi = L.setTimeout, pi = L.clearTimeout;
 function He(n, e) {
   e.useNativeTimers ? (n.setTimeoutFn = hi.bind(L), n.clearTimeoutFn = pi.bind(L)) : (n.setTimeoutFn = L.setTimeout.bind(L), n.clearTimeoutFn = L.clearTimeout.bind(L));
 }
-const di = 1.33;
-function ui(n) {
-  return typeof n == "string" ? fi(n) : Math.ceil((n.byteLength || n.size) * di);
+const ui = 1.33;
+function di(n) {
+  return typeof n == "string" ? fi(n) : Math.ceil((n.byteLength || n.size) * ui);
 }
 function fi(n) {
   let e = 0, t = 0;
@@ -2086,7 +2086,7 @@ function fi(n) {
     e = n.charCodeAt(s), e < 128 ? t += 1 : e < 2048 ? t += 2 : e < 55296 || e >= 57344 ? t += 3 : (s++, t += 4);
   return t;
 }
-function Es() {
+function Ss() {
   return Date.now().toString(36).substring(3) + Math.random().toString(36).substring(2, 5);
 }
 function gi(n) {
@@ -2108,7 +2108,7 @@ class bi extends Error {
     super(e), this.description = t, this.context = s, this.type = "TransportError";
   }
 }
-class St extends A {
+class Et extends A {
   /**
    * Transport abstract constructor.
    *
@@ -2165,7 +2165,7 @@ class St extends A {
    * @protected
    */
   onData(e) {
-    const t = Et(e, this.socket.binaryType);
+    const t = St(e, this.socket.binaryType);
     this.onPacket(t);
   }
   /**
@@ -2206,7 +2206,7 @@ class St extends A {
     return t.length ? "?" + t : "";
   }
 }
-class xi extends St {
+class xi extends Et {
   constructor() {
     super(...arguments), this._polling = !1;
   }
@@ -2295,15 +2295,15 @@ class xi extends St {
    */
   uri() {
     const e = this.opts.secure ? "https" : "http", t = this.query || {};
-    return this.opts.timestampRequests !== !1 && (t[this.opts.timestampParam] = Es()), !this.supportsBinary && !t.sid && (t.b64 = 1), this.createUri(e, t);
+    return this.opts.timestampRequests !== !1 && (t[this.opts.timestampParam] = Ss()), !this.supportsBinary && !t.sid && (t.b64 = 1), this.createUri(e, t);
   }
 }
-let Ss = !1;
+let Es = !1;
 try {
-  Ss = typeof XMLHttpRequest < "u" && "withCredentials" in new XMLHttpRequest();
+  Es = typeof XMLHttpRequest < "u" && "withCredentials" in new XMLHttpRequest();
 } catch {
 }
-const ki = Ss;
+const ki = Es;
 function yi() {
 }
 class wi extends xi {
@@ -2449,13 +2449,13 @@ z.requestsCount = 0;
 z.requests = {};
 if (typeof document < "u") {
   if (typeof attachEvent == "function")
-    attachEvent("onunload", Yt);
+    attachEvent("onunload", Xt);
   else if (typeof addEventListener == "function") {
     const n = "onpagehide" in L ? "pagehide" : "unload";
-    addEventListener(n, Yt, !1);
+    addEventListener(n, Xt, !1);
   }
 }
-function Yt() {
+function Xt() {
   for (let n in z.requests)
     z.requests.hasOwnProperty(n) && z.requests[n].abort();
 }
@@ -2465,7 +2465,7 @@ const vi = (function() {
   });
   return n && n.responseType !== null;
 })();
-class Ei extends wi {
+class Si extends wi {
   constructor(e) {
     super(e);
     const t = e && e.forceBase64;
@@ -2489,7 +2489,7 @@ function _s(n) {
     }
 }
 const Cs = typeof navigator < "u" && typeof navigator.product == "string" && navigator.product.toLowerCase() === "reactnative";
-class Si extends St {
+class Ei extends Et {
   get name() {
     return "websocket";
   }
@@ -2542,19 +2542,19 @@ class Si extends St {
    */
   uri() {
     const e = this.opts.secure ? "wss" : "ws", t = this.query || {};
-    return this.opts.timestampRequests && (t[this.opts.timestampParam] = Es()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
+    return this.opts.timestampRequests && (t[this.opts.timestampParam] = Ss()), this.supportsBinary || (t.b64 = 1), this.createUri(e, t);
   }
 }
-const Xe = L.WebSocket || L.MozWebSocket;
-class _i extends Si {
+const Ye = L.WebSocket || L.MozWebSocket;
+class _i extends Ei {
   createSocket(e, t, s) {
-    return Cs ? new Xe(e, t, s) : t ? new Xe(e, t) : new Xe(e);
+    return Cs ? new Ye(e, t, s) : t ? new Ye(e, t) : new Ye(e);
   }
   doWrite(e, t) {
     this.ws.send(t);
   }
 }
-class Ci extends St {
+class Ci extends Et {
   get name() {
     return "webtransport";
   }
@@ -2603,7 +2603,7 @@ class Ci extends St {
 const Ai = {
   websocket: _i,
   webtransport: Ci,
-  polling: Ei
+  polling: Si
 }, Ti = /^(?:(?![^:@\/?#]+:[^:@\/]*@)(http|https|ws|wss):\/\/)?((?:(([^:@\/?#]*)(?::([^:@\/?#]*))?)?@)?((?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/, Ri = [
   "source",
   "protocol",
@@ -2640,9 +2640,9 @@ function Li(n, e) {
     i && (t[i] = r);
   }), t;
 }
-const at = typeof addEventListener == "function" && typeof removeEventListener == "function", Ne = [];
+const at = typeof addEventListener == "function" && typeof removeEventListener == "function", $e = [];
 at && addEventListener("offline", () => {
-  Ne.forEach((n) => n());
+  $e.forEach((n) => n());
 }, !1);
 let As = class re extends A {
   constructor(e, t = {}) {
@@ -2676,7 +2676,7 @@ let As = class re extends A {
       this._onClose("transport close", {
         description: "network connection lost"
       });
-    }, Ne.push(this._offlineEventListener))), this.opts.withCredentials && (this._cookieJar = void 0), this._open();
+    }, $e.push(this._offlineEventListener))), this.opts.withCredentials && (this._cookieJar = void 0), this._open();
   }
   /**
    * Creates transport of the given type.
@@ -2741,8 +2741,8 @@ let As = class re extends A {
               s || this.readyState !== "closed" && (c(), this.setTransport(t), t.send([{ type: "upgrade" }]), this.emitReserved("upgrade", t), t = null, this.upgrading = !1, this.flush());
             });
           } else {
-            const g = new Error("probe error");
-            g.transport = t.name, this.emitReserved("upgradeError", g);
+            const m = new Error("probe error");
+            m.transport = t.name, this.emitReserved("upgradeError", m);
           }
       }));
     };
@@ -2750,8 +2750,8 @@ let As = class re extends A {
       s || (s = !0, c(), t.close(), t = null);
     }
     const o = (h) => {
-      const g = new Error("probe error: " + h);
-      g.transport = t.name, r(), this.emitReserved("upgradeError", g);
+      const m = new Error("probe error: " + h);
+      m.transport = t.name, r(), this.emitReserved("upgradeError", m);
     };
     function a() {
       o("transport closed");
@@ -2854,7 +2854,7 @@ let As = class re extends A {
     let t = 1;
     for (let s = 0; s < this.writeBuffer.length; s++) {
       const i = this.writeBuffer[s].data;
-      if (i && (t += ui(i)), s > 0 && t > this._maxPayload)
+      if (i && (t += di(i)), s > 0 && t > this._maxPayload)
         return this.writeBuffer.slice(0, s);
       t += 2;
     }
@@ -2953,8 +2953,8 @@ let As = class re extends A {
   _onClose(e, t) {
     if (this.readyState === "opening" || this.readyState === "open" || this.readyState === "closing") {
       if (this.clearTimeoutFn(this._pingTimeoutTimer), this.transport.removeAllListeners("close"), this.transport.close(), this.transport.removeAllListeners(), at && (this._beforeunloadEventListener && removeEventListener("beforeunload", this._beforeunloadEventListener, !1), this._offlineEventListener)) {
-        const s = Ne.indexOf(this._offlineEventListener);
-        s !== -1 && Ne.splice(s, 1);
+        const s = $e.indexOf(this._offlineEventListener);
+        s !== -1 && $e.splice(s, 1);
       }
       this.readyState = "closed", this.id = null, this.emitReserved("close", e, t), this.writeBuffer = [], this._prevBufferLen = 0;
     }
@@ -2973,15 +2973,15 @@ let As = class re extends A {
   }
 };
 As.protocol = ws;
-function $i(n, e = "", t) {
+function Ni(n, e = "", t) {
   let s = n;
   t = t || typeof location < "u" && location, n == null && (n = t.protocol + "//" + t.host), typeof n == "string" && (n.charAt(0) === "/" && (n.charAt(1) === "/" ? n = t.protocol + n : n = t.host + n), /^(https?|wss?):\/\//.test(n) || (typeof t < "u" ? n = t.protocol + "//" + n : n = "https://" + n), s = ot(n)), s.port || (/^(http|ws)$/.test(s.protocol) ? s.port = "80" : /^(http|ws)s$/.test(s.protocol) && (s.port = "443")), s.path = s.path || "/";
   const r = s.host.indexOf(":") !== -1 ? "[" + s.host + "]" : s.host;
   return s.id = s.protocol + "://" + r + ":" + s.port + e, s.href = s.protocol + "://" + r + (t && t.port === s.port ? "" : ":" + s.port), s;
 }
-const Ni = typeof ArrayBuffer == "function", Bi = (n) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(n) : n.buffer instanceof ArrayBuffer, Ts = Object.prototype.toString, Ii = typeof Blob == "function" || typeof Blob < "u" && Ts.call(Blob) === "[object BlobConstructor]", Oi = typeof File == "function" || typeof File < "u" && Ts.call(File) === "[object FileConstructor]";
+const $i = typeof ArrayBuffer == "function", Bi = (n) => typeof ArrayBuffer.isView == "function" ? ArrayBuffer.isView(n) : n.buffer instanceof ArrayBuffer, Ts = Object.prototype.toString, Ii = typeof Blob == "function" || typeof Blob < "u" && Ts.call(Blob) === "[object BlobConstructor]", Oi = typeof File == "function" || typeof File < "u" && Ts.call(File) === "[object FileConstructor]";
 function _t(n) {
-  return Ni && (n instanceof ArrayBuffer || Bi(n)) || Ii && n instanceof Blob || Oi && n instanceof File;
+  return $i && (n instanceof ArrayBuffer || Bi(n)) || Ii && n instanceof Blob || Oi && n instanceof File;
 }
 function Be(n, e) {
   if (!n || typeof n != "object")
@@ -3260,7 +3260,7 @@ const Hi = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
     return y;
   }
 }, Symbol.toStringTag, { value: "Module" }));
-function $(n, e, t) {
+function N(n, e, t) {
   return n.on(e, t), function() {
     n.off(e, t);
   };
@@ -3308,10 +3308,10 @@ class Rs extends A {
       return;
     const e = this.io;
     this.subs = [
-      $(e, "open", this.onopen.bind(this)),
-      $(e, "packet", this.onpacket.bind(this)),
-      $(e, "error", this.onerror.bind(this)),
-      $(e, "close", this.onclose.bind(this))
+      N(e, "open", this.onopen.bind(this)),
+      N(e, "packet", this.onpacket.bind(this)),
+      N(e, "error", this.onerror.bind(this)),
+      N(e, "close", this.onclose.bind(this))
     ];
   }
   /**
@@ -3943,11 +3943,11 @@ class ct extends A {
     this.engine = new As(this.uri, this.opts);
     const t = this.engine, s = this;
     this._readyState = "opening", this.skipReconnect = !1;
-    const i = $(t, "open", function() {
+    const i = N(t, "open", function() {
       s.onopen(), e && e();
     }), r = (a) => {
       this.cleanup(), this._readyState = "closed", this.emitReserved("error", a), e ? e(a) : this.maybeReconnectOnOpen();
-    }, o = $(t, "error", r);
+    }, o = N(t, "error", r);
     if (this._timeout !== !1) {
       const a = this._timeout, l = this.setTimeoutFn(() => {
         i(), r(new Error("timeout")), t.close();
@@ -3976,12 +3976,12 @@ class ct extends A {
     this.cleanup(), this._readyState = "open", this.emitReserved("open");
     const e = this.engine;
     this.subs.push(
-      $(e, "ping", this.onping.bind(this)),
-      $(e, "data", this.ondata.bind(this)),
-      $(e, "error", this.onerror.bind(this)),
-      $(e, "close", this.onclose.bind(this)),
+      N(e, "ping", this.onping.bind(this)),
+      N(e, "data", this.ondata.bind(this)),
+      N(e, "error", this.onerror.bind(this)),
+      N(e, "close", this.onclose.bind(this)),
       // @ts-ignore
-      $(this.decoder, "decoded", this.ondecoded.bind(this))
+      N(this.decoder, "decoded", this.ondecoded.bind(this))
     );
   }
   /**
@@ -4130,7 +4130,7 @@ class ct extends A {
 const me = {};
 function Oe(n, e) {
   typeof n == "object" && (e = n, n = void 0), e = e || {};
-  const t = $i(n, e.path || "/socket.io"), s = t.source, i = t.id, r = t.path, o = me[i] && r in me[i].nsps, a = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
+  const t = Ni(n, e.path || "/socket.io"), s = t.source, i = t.id, r = t.path, o = me[i] && r in me[i].nsps, a = e.forceNew || e["force new connection"] || e.multiplex === !1 || o;
   let l;
   return a ? l = new ct(s, e) : (me[i] || (me[i] = new ct(s, e)), l = me[i]), t.query && !e.query && (e.query = t.queryKey), l.socket(t.path, e);
 }
@@ -4184,7 +4184,7 @@ class ji {
     (e = this.socket) == null || e.disconnect(), this.socket = null;
   }
 }
-const Ki = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);max-width:calc(100dvw - 24px);transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out,top .2s ease-out,right .2s ease-out,bottom .2s ease-out,left .2s ease-out,border-radius .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(max-width:639px){.csn-panel{--csn-safe-top: env(safe-area-inset-top, 0px);--csn-safe-right: env(safe-area-inset-right, 0px);--csn-safe-bottom: env(safe-area-inset-bottom, 0px);--csn-safe-left: env(safe-area-inset-left, 0px);right:calc(12px + var(--csn-safe-right));bottom:calc(12px + var(--csn-safe-bottom));left:calc(12px + var(--csn-safe-left));width:auto;height:calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));border-radius:22px;box-shadow:0 24px 64px #00000040}:host([data-position^="top-"]) .csn-panel{top:calc(12px + var(--csn-safe-top));bottom:auto}.csn-panel.csn-expanded,:host([data-position^="top-"]) .csn-panel.csn-expanded{top:var(--csn-safe-top);right:0;bottom:auto;left:0;height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-width:100vw;max-width:100dvw;border-radius:0;box-shadow:none}}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:min(480px,calc(100vw - 40px));width:min(480px,calc(100dvw - 40px));height:min(720px,calc(100vh - 40px));height:min(720px,calc(100dvh - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100vw - 40px));width:min(880px,calc(100dvw - 40px));height:calc(100vh - 40px);height:calc(100dvh - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-header-text h2{padding-right:72px}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-instant{animation:none}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-markdown{white-space:normal}.csn-markdown>*,.csn-markdown li>*{margin:0}.csn-markdown>*+*,.csn-markdown li>*+*{margin-top:8px}.csn-markdown ul,.csn-markdown ol{padding-left:20px}.csn-markdown li+li{margin-top:4px}.csn-markdown li::marker{color:var(--csn-brand)}.csn-markdown strong{font-weight:600}.csn-markdown code{padding:1px 4px;border-radius:4px;background:#0000000f;font-size:13px}.csn-markdown pre{overflow-x:auto;padding:8px 10px;border-radius:8px;background:#0000000f}.csn-markdown pre code{padding:0;background:none}.csn-markdown blockquote{padding-left:10px;border-left:3px solid var(--csn-line);color:var(--csn-ink-muted)}.csn-markdown hr{border:0;border-top:1px solid var(--csn-line)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px}.csn-media-grid .csn-message-media-button{width:100%;margin-top:0}.csn-media-grid .csn-message-image{width:100%;max-height:none;aspect-ratio:1;border-radius:8px;object-fit:cover}.csn-upload-progress{display:block;height:3px;margin-top:8px;overflow:hidden;border-radius:999px;background:var(--csn-line)}.csn-upload-progress>span{display:block;width:0;height:100%;background:var(--csn-brand);transition:width .2s ease}.csn-panel.csn-dropping{outline:2px dashed var(--csn-brand);outline-offset:-6px}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-cards{position:relative}.csn-cards-track{display:flex;gap:10px;margin:0 -16px;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}.csn-cards-track::-webkit-scrollbar{display:none}.csn-cards-arrow{position:absolute;top:calc(50% - 2px);z-index:1;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--csn-line);border-radius:999px;background:#fff;box-shadow:0 2px 8px #0000002e;color:var(--csn-brand-dark);cursor:pointer;transform:translateY(-50%);transition:opacity .15s ease,visibility .15s ease,background .15s ease,color .15s ease}@media(hover:hover){.csn-cards-arrow:hover{border-color:var(--csn-brand);background:var(--csn-brand);color:#fff}}.csn-cards-arrow:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px}.csn-cards-arrow[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none}.csn-cards-prev{left:-10px}.csn-cards-next{right:-10px}.csn-card{display:flex;flex:0 0 210px;flex-direction:column;overflow:hidden;border:1px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);text-decoration:none;scroll-snap-align:start;transition:border-color .15s ease,box-shadow .15s ease}.csn-card:hover{border-color:var(--csn-brand);box-shadow:0 2px 10px #00000014}.csn-card:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px}.csn-card-media{aspect-ratio:16 / 9;background:var(--csn-surface-blue)}.csn-card-media img{display:block;width:100%;height:100%;object-fit:cover}.csn-card-date{padding:12px 12px 10px;background:var(--csn-surface-blue);color:var(--csn-brand-dark);font-size:17px;font-weight:700;line-height:1.2}.csn-card-body{display:flex;flex:1;flex-direction:column;gap:4px;padding:10px 12px 12px}.csn-card-title{display:-webkit-box;overflow:hidden;font-size:14px;font-weight:600;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-card-meta{color:var(--csn-ink-muted);font-size:12.5px;line-height:1.3}.csn-card-price{font-size:14px;font-weight:600}.csn-card-price s{margin-right:6px;color:var(--csn-ink-muted);font-weight:400}.csn-card-action{margin-top:auto;padding-top:6px;color:var(--csn-brand-dark);font-size:13px;font-weight:600}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-attach{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-brand);transition:border-color .15s ease,opacity .15s ease}.csn-attach[hidden]{display:none}.csn-attach:enabled{cursor:pointer}.csn-attach:enabled:hover{border-color:var(--csn-brand)}.csn-attach:disabled{opacity:.4}.csn-attachment-input{display:none}.csn-attachment-previews{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}.csn-attachment-previews[hidden]{display:none}.csn-attachment-chip{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 8px 6px 6px;border:1px solid var(--csn-line);border-radius:12px;background:var(--csn-surface-muted)}.csn-attachment-thumb{flex-shrink:0;width:40px;height:40px;border-radius:8px;object-fit:cover}.csn-attachment-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}.csn-attachment-name{max-width:160px;overflow:hidden;color:var(--csn-ink);font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}.csn-attachment-size{color:var(--csn-ink-muted);font-size:12px}.csn-attachment-remove{display:grid;flex-shrink:0;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--csn-ink-muted);font-size:18px;line-height:1;cursor:pointer}.csn-attachment-remove:hover{background:var(--csn-line);color:var(--csn-ink)}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0;opacity:0;transition:opacity .22s ease-out}.csn-lightbox.csn-lightbox-open{opacity:1}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox.csn-lightbox-open .csn-lightbox-image,.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf{opacity:1;transform:scale(1)}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}.csn-lightbox-nav{position:absolute;top:50%;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transform:translateY(-50%);transition:background .15s ease}.csn-lightbox-nav:hover,.csn-lightbox-nav:focus-visible{background:#ffffff47;outline:none}.csn-lightbox-nav[hidden]{display:none}.csn-lightbox-prev{left:16px}.csn-lightbox-next{right:16px}@media(prefers-reduced-motion:reduce){.csn-lightbox,.csn-lightbox-image,.csn-lightbox-pdf{transition:none}}', Vi = 700, Zi = 5e3, Xi = 220, Yi = {
+const Ki = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red-dark: #b91c1c;--csn-surface-blue: #e5f7ff;--csn-surface-cream-2: #fbf1de;--csn-surface-muted: #f5f5f2;--csn-ink: #1f1f1d;--csn-ink-muted: #6b6a67;--csn-line: #e7e6e2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--csn-ink)}*,*:before,*:after{box-sizing:border-box}button{font:inherit}.csn-bubble{position:fixed;bottom:var(--csn-offset-bottom, 24px);right:var(--csn-offset-right, 16px);z-index:50;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:0;border-radius:999px;background:var(--csn-brand);color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px #0000002e;transition:background .15s ease,opacity .2s ease,transform .2s ease}.csn-bubble:hover{background:var(--csn-brand-dark)}.csn-bubble[hidden]{display:none}:host([data-position="bottom-left"]) .csn-bubble{right:auto;left:var(--csn-offset-left, 16px)}:host([data-position="top-right"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px)}:host([data-position="top-left"]) .csn-bubble{bottom:auto;top:var(--csn-offset-top, 24px);right:auto;left:var(--csn-offset-left, 16px)}@media(min-width:640px){.csn-bubble{right:var(--csn-offset-right, 24px)}:host([data-position="bottom-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}:host([data-position="top-left"]) .csn-bubble{left:var(--csn-offset-left, 24px)}}.csn-panel{position:fixed;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:#fff;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);max-width:calc(100dvw - 24px);transform-origin:bottom right;transition:opacity .2s ease-out,transform .2s ease-out,width .2s ease-out,height .2s ease-out,top .2s ease-out,right .2s ease-out,bottom .2s ease-out,left .2s ease-out,border-radius .2s ease-out}.csn-panel[hidden]{display:none}:host([data-position="bottom-left"]) .csn-panel{transform-origin:bottom left}:host([data-position="top-right"]) .csn-panel{transform-origin:top right}:host([data-position="top-left"]) .csn-panel{transform-origin:top left}@media(max-width:639px){.csn-panel{--csn-safe-top: env(safe-area-inset-top, 0px);--csn-safe-right: env(safe-area-inset-right, 0px);--csn-safe-bottom: env(safe-area-inset-bottom, 0px);--csn-safe-left: env(safe-area-inset-left, 0px);right:calc(12px + var(--csn-safe-right));bottom:calc(12px + var(--csn-safe-bottom));left:calc(12px + var(--csn-safe-left));width:auto;height:calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));border-radius:22px;box-shadow:0 24px 64px #00000040}:host([data-position^="top-"]) .csn-panel{top:calc(12px + var(--csn-safe-top));bottom:auto}.csn-panel.csn-expanded,:host([data-position^="top-"]) .csn-panel.csn-expanded{top:var(--csn-safe-top);right:0;bottom:auto;left:0;height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));max-height:calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));max-width:100vw;max-width:100dvw;border-radius:0;box-shadow:none}}@media(min-width:640px){.csn-panel{inset:auto;right:var(--csn-offset-right, 20px);bottom:var(--csn-offset-bottom, 20px);width:min(480px,calc(100vw - 40px));width:min(480px,calc(100dvw - 40px));height:min(720px,calc(100vh - 40px));height:min(720px,calc(100dvh - 40px));border-radius:22px;box-shadow:0 24px 64px #00000040}.csn-panel.csn-expanded{width:min(880px,calc(100vw - 40px));width:min(880px,calc(100dvw - 40px));height:calc(100vh - 40px);height:calc(100dvh - 40px)}:host([data-position="bottom-left"]) .csn-panel{right:auto;left:var(--csn-offset-left, 20px)}:host([data-position="top-right"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-right"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}:host([data-position="top-left"]) .csn-panel{bottom:auto;top:var(--csn-offset-top, 20px);right:auto;left:var(--csn-offset-left, 20px);height:min(720px,calc(100vh - var(--csn-offset-top, 20px) - 20px));height:min(720px,calc(100dvh - var(--csn-offset-top, 20px) - 20px))}:host([data-position="top-left"]) .csn-panel.csn-expanded{height:calc(100vh - var(--csn-offset-top, 20px) - 20px);height:calc(100dvh - var(--csn-offset-top, 20px) - 20px)}}.csn-panel.csn-entering{opacity:0;transform:translateY(12px) scale(.95)}:host([data-position^="top-"]) .csn-panel.csn-entering{transform:translateY(-12px) scale(.95)}.csn-header{position:relative;display:flex;align-items:center;gap:12px;padding:18px 20px;background:var(--csn-brand);color:#fff}.csn-avatar{display:grid;flex-shrink:0;place-items:center;width:48px;height:48px;padding:6px;border-radius:999px;background:#fff;color:var(--csn-brand)}.csn-avatar img,.csn-avatar svg{width:100%;height:100%;object-fit:contain}.csn-header-text{min-width:0;flex:1}.csn-header-text h2{margin:0;padding-right:40px;font-size:24px;font-weight:700;line-height:1.2}.csn-header-text p{margin:0;font-size:14px;line-height:1.4;color:#ffffffe6}@media(min-width:640px){.csn-header-text h2{padding-right:64px}.csn-header-text p{font-size:16px}}.csn-header-actions{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px}.csn-icon-btn{padding:4px;border:0;border-radius:6px;background:transparent;color:#ffffffd9;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-icon-btn:hover{background:#ffffff26;color:#fff}@media(max-width:639px){.csn-header-text h2{padding-right:72px}}.csn-scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}.csn-messages{display:flex;flex-direction:column;gap:10px}.csn-message{max-width:85%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:break-word;animation:csn-message-in .2s ease-out}.csn-message-user{align-self:flex-end;background:var(--csn-surface-cream-2)}.csn-message-bot{align-self:flex-start;background:var(--csn-surface-blue)}.csn-message-link{color:var(--csn-brand-dark);text-decoration:underline;overflow-wrap:anywhere}.csn-message-link:hover{color:var(--csn-brand)}.csn-markdown{white-space:normal}.csn-markdown>*,.csn-markdown li>*{margin:0}.csn-markdown>*+*,.csn-markdown li>*+*{margin-top:8px}.csn-markdown ul,.csn-markdown ol{padding-left:20px}.csn-markdown li+li{margin-top:4px}.csn-markdown li::marker{color:var(--csn-brand)}.csn-markdown strong{font-weight:600}.csn-markdown code{padding:1px 4px;border-radius:4px;background:#0000000f;font-size:13px}.csn-markdown pre{overflow-x:auto;padding:8px 10px;border-radius:8px;background:#0000000f}.csn-markdown pre code{padding:0;background:none}.csn-markdown blockquote{padding-left:10px;border-left:3px solid var(--csn-line);color:var(--csn-ink-muted)}.csn-markdown hr{border:0;border-top:1px solid var(--csn-line)}.csn-file-link{display:block;margin-top:4px;color:inherit}.csn-message-media-button{display:block;max-width:100%;margin-top:8px;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-message-media-button:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px;border-radius:10px}.csn-message-media{display:block;max-width:100%;max-height:320px;border-radius:10px}.csn-message-image{width:auto;height:auto;object-fit:contain;cursor:zoom-in}.csn-message-video{width:100%;margin-top:8px;background:#000}.csn-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px}.csn-media-grid .csn-message-media-button{width:100%;margin-top:0}.csn-media-grid .csn-message-image{width:100%;max-height:none;aspect-ratio:1;border-radius:8px;object-fit:cover}.csn-upload-progress{display:block;height:3px;margin-top:8px;overflow:hidden;border-radius:999px;background:var(--csn-line)}.csn-upload-progress>span{display:block;width:0;height:100%;background:var(--csn-brand);transition:width .2s ease}.csn-panel.csn-dropping{outline:2px dashed var(--csn-brand);outline-offset:-6px}.csn-pdf-preview{position:relative;display:flex;flex-direction:column;width:100%;max-width:100%;height:220px;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6}.csn-pdf-preview-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;pointer-events:none}.csn-pdf-preview-open{position:absolute;top:0;right:0;bottom:36px;left:0;padding:0;border:0;background:transparent;cursor:zoom-in}.csn-pdf-preview-open:focus-visible{outline:2px solid var(--csn-brand);outline-offset:-2px}.csn-pdf-preview-name{display:block;flex:none;height:36px;padding:8px 10px;overflow:hidden;border-top:1px solid var(--csn-line);color:inherit;font-size:13px;font-weight:600;line-height:20px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.csn-pdf-preview-name:hover{color:var(--csn-brand-dark);text-decoration:underline}.csn-link-preview{display:block;margin-top:8px;overflow:hidden;border:1px solid var(--csn-line);border-radius:10px;background:#ffffffa6;color:inherit;text-decoration:none}.csn-link-preview:hover{border-color:var(--csn-brand)}.csn-link-preview-image{display:block;width:100%;max-height:160px;object-fit:cover}.csn-link-preview-body{display:block;padding:8px 10px}.csn-link-preview-site{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--csn-ink-muted)}.csn-link-preview-title{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-link-preview-description{display:-webkit-box;margin-top:2px;overflow:hidden;font-size:13px;line-height:1.4;color:var(--csn-ink-muted);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-message small{display:block;margin-top:6px;font-size:12px;color:var(--csn-ink-muted)}@keyframes csn-message-in{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.csn-typing{display:flex;align-self:flex-start;gap:4px;padding:14px;border-radius:14px;background:var(--csn-surface-blue);animation:csn-message-in .2s ease-out}.csn-typing span{width:7px;height:7px;border-radius:999px;background:var(--csn-ink-muted);animation:csn-typing-dot 1s infinite}.csn-typing span:nth-child(2){animation-delay:.15s}.csn-typing span:nth-child(3){animation-delay:.3s}@keyframes csn-typing-dot{0%,60%,to{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}.csn-step-form{padding:12px;border:1px solid var(--csn-line);border-radius:14px;background:#fff;animation:csn-message-in .2s ease-out}.csn-phone-row{display:flex;overflow:hidden;border:1.5px solid var(--csn-line);border-radius:10px;transition:border-color .15s ease}.csn-phone-row:focus-within{border-color:var(--csn-brand)}.csn-phone-prefix{padding:12px;background:var(--csn-surface-muted);font-size:14px;white-space:nowrap}.csn-step-form input{min-width:0;flex:1;padding:12px;border:0;background:transparent;color:var(--csn-ink);font-size:15px;outline:none}.csn-step-form input::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-step-form input{font-size:16px}}.csn-name-input{width:100%;padding:12px;border:1.5px solid var(--csn-line);border-radius:10px;background:transparent;transition:border-color .15s ease}.csn-name-input:focus{border-color:var(--csn-brand)}.csn-error{margin:6px 0 0;font-size:12.5px;color:var(--csn-brand-red-dark)}.csn-privacy{margin:8px 0 0;font-size:12px;color:var(--csn-ink-muted)}.csn-form-actions{display:flex;gap:8px;margin-top:10px}.csn-btn{flex:1;padding:10px 16px;border:1.5px solid transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}.csn-btn-teal{background:var(--csn-brand);color:#fff}.csn-btn-teal:hover{background:var(--csn-brand-dark)}.csn-btn-outline-teal{border-color:var(--csn-brand);background:#fff;color:var(--csn-brand)}.csn-btn-outline-teal:hover{background:var(--csn-surface-blue)}.csn-cards{position:relative}.csn-cards-track{display:flex;gap:10px;margin:0 -16px;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}.csn-cards-track::-webkit-scrollbar{display:none}.csn-cards-arrow{position:absolute;top:calc(50% - 2px);z-index:1;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--csn-line);border-radius:999px;background:#fff;box-shadow:0 2px 8px #0000002e;color:var(--csn-brand-dark);cursor:pointer;transform:translateY(-50%);transition:opacity .15s ease,visibility .15s ease,background .15s ease,color .15s ease}@media(hover:hover){.csn-cards-arrow:hover{border-color:var(--csn-brand);background:var(--csn-brand);color:#fff}}.csn-cards-arrow:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px}.csn-cards-arrow[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none}.csn-cards-prev{left:-10px}.csn-cards-next{right:-10px}.csn-card{display:flex;flex:0 0 210px;flex-direction:column;overflow:hidden;border:1px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);text-decoration:none;scroll-snap-align:start;transition:border-color .15s ease,box-shadow .15s ease}.csn-card:hover{border-color:var(--csn-brand);box-shadow:0 2px 10px #00000014}.csn-card:focus-visible{outline:2px solid var(--csn-brand);outline-offset:2px}.csn-card-media{aspect-ratio:16 / 9;background:var(--csn-surface-blue)}.csn-card-media img{display:block;width:100%;height:100%;object-fit:cover}.csn-card-date{padding:12px 12px 10px;background:var(--csn-surface-blue);color:var(--csn-brand-dark);font-size:17px;font-weight:700;line-height:1.2}.csn-card-body{display:flex;flex:1;flex-direction:column;gap:4px;padding:10px 12px 12px}.csn-card-title{display:-webkit-box;overflow:hidden;font-size:14px;font-weight:600;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.csn-card-meta{color:var(--csn-ink-muted);font-size:12.5px;line-height:1.3}.csn-card-price{font-size:14px;font-weight:600}.csn-card-price s{margin-right:6px;color:var(--csn-ink-muted);font-weight:400}.csn-card-action{margin-top:auto;padding-top:6px;color:var(--csn-brand-dark);font-size:13px;font-weight:600}.csn-suggestions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}.csn-suggestions[hidden]{display:none}.csn-suggestion{padding:8px 14px;border:1px solid var(--csn-line);border-radius:999px;background:#fff;color:var(--csn-ink);font-size:13.5px;line-height:1.3;cursor:pointer;transition:border-color .15s ease}.csn-suggestion:hover{border-color:var(--csn-brand)}.csn-composer{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--csn-line)}.csn-composer textarea{min-width:0;flex:1;height:46px;padding:11px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-ink);font:inherit;font-size:14.5px;line-height:20px;resize:none;outline:none;transition:border-color .15s ease}.csn-composer textarea:focus{border-color:var(--csn-brand)}.csn-composer textarea:disabled{background:var(--csn-surface-muted)}.csn-composer textarea::placeholder{color:var(--csn-ink-muted)}@media(pointer:coarse){.csn-composer textarea{font-size:16px}}.csn-send{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:var(--csn-brand);color:#fff;transition:background .15s ease,opacity .15s ease}.csn-send:enabled{cursor:pointer}.csn-send:enabled:hover{background:var(--csn-brand-dark)}.csn-send:disabled{opacity:.4}.csn-attach{display:grid;flex-shrink:0;place-items:center;width:46px;height:46px;border:1.5px solid var(--csn-line);border-radius:12px;background:#fff;color:var(--csn-brand);transition:border-color .15s ease,opacity .15s ease}.csn-attach[hidden]{display:none}.csn-attach:enabled{cursor:pointer}.csn-attach:enabled:hover{border-color:var(--csn-brand)}.csn-attach:disabled{opacity:.4}.csn-attachment-input{display:none}.csn-attachment-previews{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}.csn-attachment-previews[hidden]{display:none}.csn-attachment-chip{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 8px 6px 6px;border:1px solid var(--csn-line);border-radius:12px;background:var(--csn-surface-muted)}.csn-attachment-thumb{flex-shrink:0;width:40px;height:40px;border-radius:8px;object-fit:cover}.csn-attachment-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}.csn-attachment-name{max-width:160px;overflow:hidden;color:var(--csn-ink);font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}.csn-attachment-size{color:var(--csn-ink-muted);font-size:12px}.csn-attachment-remove{display:grid;flex-shrink:0;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--csn-ink-muted);font-size:18px;line-height:1;cursor:pointer}.csn-attachment-remove:hover{background:var(--csn-line);color:var(--csn-ink)}.csn-lightbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000000e0;opacity:0;transition:opacity .22s ease-out}.csn-lightbox.csn-lightbox-open{opacity:1}.csn-lightbox[hidden]{display:none}.csn-lightbox-image{display:block;max-width:92vw;max-height:92vh;border-radius:10px;object-fit:contain;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox.csn-lightbox-open .csn-lightbox-image,.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf{opacity:1;transform:scale(1)}.csn-lightbox-image[hidden],.csn-lightbox-pdf[hidden]{display:none}.csn-lightbox-pdf{display:block;width:92vw;height:92vh;max-width:92vw;max-height:92vh;border:0;border-radius:10px;background:#fff;box-shadow:0 24px 64px #00000073;opacity:0;transform:scale(.96);transition:opacity .22s ease-out,transform .22s ease-out}.csn-lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transition:background .15s ease}.csn-lightbox-close:hover,.csn-lightbox-close:focus-visible{background:#ffffff47;outline:none}.csn-lightbox-nav{position:absolute;top:50%;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#ffffff24;color:#fff;cursor:pointer;transform:translateY(-50%);transition:background .15s ease}.csn-lightbox-nav:hover,.csn-lightbox-nav:focus-visible{background:#ffffff47;outline:none}.csn-lightbox-nav[hidden]{display:none}.csn-lightbox-prev{left:16px}.csn-lightbox-next{right:16px}@media(prefers-reduced-motion:reduce){.csn-lightbox,.csn-lightbox-image,.csn-lightbox-pdf{transition:none}}', Vi = 700, Zi = 5e3, Yi = 6e4, Xi = 220, Gi = {
   "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
   "maximize-2": '<path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" />',
@@ -4195,10 +4195,10 @@ const Ki = ':host{--csn-brand: #237697;--csn-brand-dark: #1a5a73;--csn-brand-red
   "chevron-right": '<path d="m9 18 6-6-6-6" />'
 };
 function q(n, e = 18) {
-  return `<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Yi[n] || ""}</svg>`;
+  return `<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Gi[n] || ""}</svg>`;
 }
-const Gi = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
-function Qi(n) {
+const Qi = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+function Ji(n) {
   let e = n;
   for (; e; ) {
     const t = e[e.length - 1];
@@ -4225,16 +4225,16 @@ function qe(n) {
     return null;
   }
 }
-function Ye(n) {
+function Xe(n) {
   if (!n) return [];
   const e = [];
-  for (const t of String(n).matchAll(Gi)) {
-    const s = Qi(t[0]), i = s && qe(s);
+  for (const t of String(n).matchAll(Qi)) {
+    const s = Ji(t[0]), i = s && qe(s);
     i && e.push({ raw: s, href: i, index: t.index });
   }
   return e;
 }
-async function Ji(n) {
+async function er(n) {
   var e, t;
   if (!/^image\/(jpeg|webp)$/i.test(n.type) || typeof createImageBitmap != "function") return n;
   try {
@@ -4248,10 +4248,6 @@ async function Ji(n) {
   } catch {
     return n;
   }
-}
-function er(n) {
-  let e = n.replace(/\*+$/, "");
-  return (e.match(/\*\*/g) || []).length % 2 && (e = e.replace(/\*\*(?=[^*]*$)/, "")), e;
 }
 function tr(n) {
   try {
@@ -4330,7 +4326,7 @@ function Ge(n, e) {
 function Re(n) {
   return typeof n == "string" ? n.trim() : "";
 }
-function $s(n, e) {
+function Ns(n, e) {
   if (!n || typeof n != "object") return null;
   const t = Re(n.title), s = Re(n.description), i = Re(n.siteName) || tr(e);
   let r = "";
@@ -4350,7 +4346,7 @@ function pr(n, e) {
     var r;
     return ((r = t.querySelector(i)) == null ? void 0 : r.getAttribute("content")) || "";
   };
-  return $s(
+  return Ns(
     {
       title: s('meta[property="og:title"]') || t.title || "",
       description: s('meta[property="og:description"]') || s('meta[name="description"]'),
@@ -4369,7 +4365,7 @@ function Qt(n) {
   }
   return null;
 }
-const dr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', ur = `
+const ur = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4" /><circle cx="12" cy="3" r="1" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /><path d="M9 17h6" /></svg>', dr = `
   <button type="button" class="csn-bubble" part="bubble"></button>
   <section class="csn-panel" role="dialog" aria-label="CSN Assistant" hidden>
     <header class="csn-header">
@@ -4405,9 +4401,9 @@ const dr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 `;
 class fr {
   constructor(e) {
-    this.config = e, this.strings = e.strings || it({}), this.customStrings = { ...e.customStrings || {} }, this.t = Kt(e.locale, this.strings), this.api = new Qn(e), this.socket = new ji(e), this.token = Jn(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.attachmentEnabled = this.config.attachment === !0, this.selectedFiles = [], this.selectedFileId = 0, this.firstAttachments = [], this.typing = !1, this.replying = !1, this.draft = "", this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.cardEls = /* @__PURE__ */ new Map(), this.cardsObserver = typeof ResizeObserver == "function" ? new ResizeObserver((t) => {
+    this.config = e, this.strings = e.strings || it({}), this.customStrings = { ...e.customStrings || {} }, this.t = Kt(e.locale, this.strings), this.api = new Qn(e), this.socket = new ji(e), this.token = Jn(e.siteKey, e.type), this.step = "greet", this.messages = [], this.suggestions = [...this.t.suggestions], this.showSuggestions = this.config.isSuggestionsShow !== !1, this.attachmentEnabled = this.config.attachment === !0, this.selectedFiles = [], this.selectedFileId = 0, this.firstAttachments = [], this.typing = !1, this.replying = !1, this.replyingTimer = null, this.expanded = !1, this.open = !1, this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.messageId = 0, this.bubbleEls = /* @__PURE__ */ new Map(), this.bubbleSigs = /* @__PURE__ */ new Map(), this.cardEls = /* @__PURE__ */ new Map(), this.cardsObserver = typeof ResizeObserver == "function" ? new ResizeObserver((t) => {
       for (const s of t) this.updateCardArrows(s.target.parentNode);
-    }) : null, this.draftEl = null, this.draftShown = "", this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.lightboxClosing = !1, this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxSeq = 0, this.onDocumentKeydown = (t) => {
+    }) : null, this.typingEl = null, this.stepFormEl = null, this.stepFormStep = null, this.linkPreviewCache = /* @__PURE__ */ new Map(), this.lightboxReturnFocus = null, this.lightboxClosing = !1, this.lightboxCloseTimer = null, this.lightboxFinishClose = null, this.lightboxSeq = 0, this.onDocumentKeydown = (t) => {
       t.key === "Escape" && this.lightbox && !this.lightbox.hidden && (t.preventDefault(), this.closeLightbox()), (t.key === "ArrowLeft" || t.key === "ArrowRight") && this.lightbox && !this.lightbox.hidden && this.lightboxGallery.length && (t.preventDefault(), this.stepLightbox(t.key === "ArrowLeft" ? -1 : 1));
     }, this.lightboxGallery = [], this.lightboxIndex = 0, this.run = 0, this.sending = Promise.resolve(), this.buildDom();
   }
@@ -4417,7 +4413,7 @@ class fr {
     const e = document.createElement("style");
     e.textContent = Ki, this.shadow.appendChild(e);
     const t = document.createElement("div");
-    for (t.innerHTML = ur; t.firstChild; ) this.shadow.appendChild(t.firstChild);
+    for (t.innerHTML = dr; t.firstChild; ) this.shadow.appendChild(t.firstChild);
     this.bubble = this.shadow.querySelector(".csn-bubble"), this.bubble.innerHTML = `${q("message-circle", 18)}<span></span>`, this.panel = this.shadow.querySelector(".csn-panel"), this.applyTheme(), this.expandBtn = this.shadow.querySelector(".csn-expand-btn"), this.expandBtn.innerHTML = q("maximize-2", 18), this.scroller = this.shadow.querySelector(".csn-scroller"), this.messagesEl = this.shadow.querySelector(".csn-messages"), this.suggestionsEl = this.shadow.querySelector(".csn-suggestions"), this.composerForm = this.shadow.querySelector(".csn-composer"), this.composer = this.shadow.querySelector(".csn-composer textarea"), this.sendBtn = this.shadow.querySelector(".csn-send"), this.attachBtn = this.shadow.querySelector(".csn-attach"), this.attachmentInput = this.shadow.querySelector(".csn-attachment-input"), this.attachmentInput.accept = or, this.attachmentPreviewsEl = this.shadow.querySelector(".csn-attachment-previews"), this.lightbox = this.shadow.querySelector(".csn-lightbox"), this.lightboxImage = this.shadow.querySelector(".csn-lightbox-image"), this.lightboxPdf = this.shadow.querySelector(".csn-lightbox-pdf"), this.lightboxCloseBtn = this.shadow.querySelector(".csn-lightbox-close"), this.lightboxPrevBtn = this.shadow.querySelector(".csn-lightbox-prev"), this.lightboxNextBtn = this.shadow.querySelector(".csn-lightbox-next"), this.lightboxPrevBtn.addEventListener("click", () => this.stepLightbox(-1)), this.lightboxNextBtn.addEventListener("click", () => this.stepLightbox(1)), this.lightbox.addEventListener("click", (s) => {
       s.target === this.lightbox && this.closeLightbox();
     }), this.lightboxCloseBtn.addEventListener("click", () => this.closeLightbox()), this.lightbox.addEventListener("transitionend", (s) => {
@@ -4487,7 +4483,7 @@ class fr {
   appendLinkified(e, t) {
     const s = String(t || "");
     let i = 0;
-    for (const { raw: r, href: o, index: a } of Ye(s)) {
+    for (const { raw: r, href: o, index: a } of Xe(s)) {
       a > i && e.append(document.createTextNode(s.slice(i, a)));
       const l = this.messageLink(o);
       l.textContent = r, e.append(l), i = a + r.length;
@@ -4609,7 +4605,7 @@ class fr {
           credentials: "omit",
           referrerPolicy: "no-referrer"
         });
-        return r.ok ? $s(await r.json(), e) : null;
+        return r.ok ? Ns(await r.json(), e) : null;
       }
       const s = await fetch(e, {
         headers: { Accept: "text/html" },
@@ -4762,14 +4758,14 @@ class fr {
   // purpose: a visitor's message (or an operator's) is never parsed as
   // HTML.
   fillBubble(e, t) {
-    if (e.className = `csn-message csn-message-${t.from === "user" ? "user" : "bot"}${t.instant ? " csn-message-instant" : ""}`, e.replaceChildren(), t.markdown ? this.appendMarkdown(e, t.text) : this.appendLinkified(e, t.text || ""), t.strong) {
+    if (e.className = `csn-message csn-message-${t.from === "user" ? "user" : "bot"}`, e.replaceChildren(), t.markdown ? this.appendMarkdown(e, t.text) : this.appendLinkified(e, t.text || ""), t.strong) {
       const c = document.createElement("strong");
       c.textContent = t.strong, e.append(c);
     }
     t.rest && this.appendLinkified(e, t.rest);
     const s = document.createComment("csn-link-preview");
     e.append(s);
-    const i = Ye(t.text)[0] || Ye(t.rest)[0], r = i ? be(i.href) : null;
+    const i = Xe(t.text)[0] || Xe(t.rest)[0], r = i ? be(i.href) : null;
     i && r ? e.insertBefore(
       this.mediaElement(i.href, r, Ge(null, i.href)),
       s
@@ -4778,8 +4774,8 @@ class fr {
     l && (l.className = "csn-media-grid", e.append(l));
     const p = a.map((c) => ({ src: Te((c == null ? void 0 : c.src) || (c == null ? void 0 : c.url)), label: Ge(c, (c == null ? void 0 : c.src) || (c == null ? void 0 : c.url) || "") })).filter((c) => c.src);
     for (const c of o) {
-      const h = !!l && a.includes(c), g = this.attachmentElement(c, p, h);
-      g && (h ? l : e).append(g);
+      const h = !!l && a.includes(c), m = this.attachmentElement(c, p, h);
+      m && (h ? l : e).append(m);
     }
     if (t.note) {
       const c = document.createElement("small");
@@ -4910,18 +4906,18 @@ class fr {
     for (const [c, h] of this.bubbleEls)
       if (!e.has(c)) {
         h.remove();
-        const g = this.cardEls.get(c);
-        g && ((o = this.cardsObserver) == null || o.unobserve(g.firstElementChild)), g == null || g.remove(), this.bubbleEls.delete(c), this.bubbleSigs.delete(c), this.cardEls.delete(c);
+        const m = this.cardEls.get(c);
+        m && ((o = this.cardsObserver) == null || o.unobserve(m.firstElementChild)), m == null || m.remove(), this.bubbleEls.delete(c), this.bubbleSigs.delete(c), this.cardEls.delete(c);
       }
     const t = () => {
-      var c, h, g;
-      return ((c = this.draftEl) == null ? void 0 : c.parentNode) === this.messagesEl ? this.draftEl : ((h = this.typingEl) == null ? void 0 : h.parentNode) === this.messagesEl ? this.typingEl : ((g = this.stepFormEl) == null ? void 0 : g.parentNode) === this.messagesEl ? this.stepFormEl : null;
+      var c, h;
+      return ((c = this.typingEl) == null ? void 0 : c.parentNode) === this.messagesEl ? this.typingEl : ((h = this.stepFormEl) == null ? void 0 : h.parentNode) === this.messagesEl ? this.stepFormEl : null;
     };
     for (const c of this.messages) {
       let h = this.bubbleEls.get(c.id);
       h ? this.bubbleSigs.get(c.id) !== this.bubbleSig(c) && (this.fillBubble(h, c), this.bubbleSigs.set(c.id, this.bubbleSig(c))) : (h = document.createElement("div"), this.fillBubble(h, c), this.bubbleEls.set(c.id, h), this.bubbleSigs.set(c.id, this.bubbleSig(c)), this.messagesEl.insertBefore(h, t())), this.renderCards(c, h);
     }
-    this.draft ? (this.draftEl || (this.draftEl = document.createElement("div"), this.draftEl.className = "csn-message csn-message-bot", this.messagesEl.insertBefore(this.draftEl, t())), this.draftShown !== this.draft && (this.draftEl.replaceChildren(), this.appendMarkdown(this.draftEl, er(this.draft)), this.draftShown = this.draft)) : this.draftEl && (this.draftEl.remove(), this.draftEl = null, this.draftShown = ""), (this.typing || this.replying) && !this.draft ? this.typingEl || (this.typingEl = document.createElement("div"), this.typingEl.className = "csn-typing", this.typingEl.append(
+    this.typing || this.replying ? this.typingEl || (this.typingEl = document.createElement("div"), this.typingEl.className = "csn-typing", this.typingEl.append(
       document.createElement("span"),
       document.createElement("span"),
       document.createElement("span")
@@ -5021,7 +5017,7 @@ class fr {
   // queued.
   async addSelectedFiles(e) {
     if (!this.attachmentEnabled || this.locked || this.typing) return;
-    const t = await Promise.all(e.map(Ji)), s = /* @__PURE__ */ new Set();
+    const t = await Promise.all(e.map(er)), s = /* @__PURE__ */ new Set();
     for (const i of t) {
       if (this.selectedFiles.length >= sr) {
         s.add(this.t.attachmentTooMany);
@@ -5116,13 +5112,13 @@ ${t}` : t
     };
   }
   start() {
-    this.run++, this.messages = [], this.typing = !1, this.replying = !1, this.draft = "", this.step = "greet", this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.firstAttachments = [], this.clearSelectedFiles(), this.renderAttachmentChips(), this.botSay(this.greetingMessage());
+    this.run++, this.messages = [], this.typing = !1, this.replying = !1, this.step = "greet", this.phone = "", this.phoneError = "", this.name = "", this.firstMessage = "", this.firstAttachments = [], this.clearSelectedFiles(), this.renderAttachmentChips(), this.botSay(this.greetingMessage());
   }
   // A returning visitor, still signed in to Helpdesk: their chat so far,
   // straight to the composer.
   async resume() {
     const e = ++this.run;
-    this.messages = [], this.replying = !1, this.draft = "", this.step = "chat", this.typing = !0, this.render();
+    this.messages = [], this.replying = !1, this.step = "chat", this.typing = !0, this.render();
     try {
       const { messages: t } = await this.connect();
       if (e !== this.run) return;
@@ -5218,7 +5214,7 @@ ${t}` : t
   // the socket (onChatEvent).
   post(e, t = [], s = null) {
     const i = this.run;
-    this.replying = !1, this.draft = "", this.render(), this.sending = this.sending.then(async () => {
+    this.replying = !1, this.render(), this.sending = this.sending.then(async () => {
       var r;
       try {
         if (t.length) {
@@ -5256,19 +5252,14 @@ ${e}` : e, this.firstAttachments = [...this.firstAttachments, ...t]) : (this.fir
       type: this.config.type
     }), this.socket.onChatEvent((t) => this.onChatEvent(t)));
   }
-  // Helpdesk's chat events: the team's replies, and the assistant's being
-  // written.
+  // Helpdesk's chat events: the team's replies, and the assistant's
+  // "typing...".
   onChatEvent(e) {
-    var t;
     if (!e.branch_id) {
-      if (e.kind === "writing") {
-        const s = this.messages[this.messages.length - 1];
-        if (e.text && (s == null ? void 0 : s.from) === "bot" && ((t = s.text) != null && t.startsWith(e.text))) return;
-        this.replying = !0, e.text && (this.draft = e.text);
-      }
-      if (e.kind === "stopped" && (this.replying = !1, this.draft = ""), e.kind === "message" && !e.from_client) {
-        const s = !!this.draft;
-        this.replying = !1, this.draft = "", this.pushMessage({ ...this.fromApi(e), ...s ? { instant: s } : {} });
+      if (e.kind === "writing" && (this.replying = !0, clearTimeout(this.replyingTimer), this.replyingTimer = setTimeout(() => {
+        this.replying = !1, this.render();
+      }, Yi)), e.kind === "stopped" && (this.replying = !1), e.kind === "message" && !e.from_client) {
+        this.replying = !1, this.pushMessage(this.fromApi(e));
         return;
       }
       this.render();
@@ -5356,12 +5347,12 @@ ${e}` : e, this.firstAttachments = [...this.firstAttachments, ...t]) : (this.fir
       const i = document.createElement("img");
       i.src = e.avatarUrl, i.alt = "", s.appendChild(i);
     } else
-      s.innerHTML = dr;
+      s.innerHTML = ur;
     this.shadow.querySelector(".csn-header-text h2").textContent = this.t.title, this.shadow.querySelector(".csn-header-text p").textContent = this.t.subtitle;
   }
   destroy() {
     var e;
-    this.clearSelectedFiles(), this.cancelLightboxClose(), document.removeEventListener("keydown", this.onDocumentKeydown), (e = this.cardsObserver) == null || e.disconnect(), this.socket.disconnect(), this.host.remove();
+    this.clearSelectedFiles(), this.cancelLightboxClose(), clearTimeout(this.replyingTimer), document.removeEventListener("keydown", this.onDocumentKeydown), (e = this.cardsObserver) == null || e.disconnect(), this.socket.disconnect(), this.host.remove();
   }
 }
 const gr = "https://helpdesk.test/api";
@@ -5382,7 +5373,7 @@ function Pe(n) {
   return null;
 }
 function br(n = {}) {
-  var l, p, c, h, g, d, u, f, x, C;
+  var l, p, c, h, m, u, d, f, x, C;
   const e = (n.apiUrl || gr).replace(/\/$/, ""), t = (n.socketUrl || mr(e) || "").replace(/\/$/, ""), s = {
     ...n.messages || {},
     ...n.i18n || {},
@@ -5416,11 +5407,11 @@ function br(n = {}) {
       // A number means pixels, a string is a CSS length ('80px', '5rem').
       top: Pe((c = n.theme) == null ? void 0 : c.top),
       bottom: Pe((h = n.theme) == null ? void 0 : h.bottom),
-      left: Pe((g = n.theme) == null ? void 0 : g.left),
-      right: Pe((d = n.theme) == null ? void 0 : d.right),
+      left: Pe((m = n.theme) == null ? void 0 : m.left),
+      right: Pe((u = n.theme) == null ? void 0 : u.right),
       // Logo is dynamic per host: `logo` and `avatarUrl` are aliases for
       // the same header image — pass either one, the other follows.
-      logo: ((u = n.theme) == null ? void 0 : u.logo) || ((f = n.theme) == null ? void 0 : f.avatarUrl) || null,
+      logo: ((d = n.theme) == null ? void 0 : d.logo) || ((f = n.theme) == null ? void 0 : f.avatarUrl) || null,
       avatarUrl: ((x = n.theme) == null ? void 0 : x.avatarUrl) || ((C = n.theme) == null ? void 0 : C.logo) || null
       // NOTE: title, subtitle, bubble text, welcome message and
       // suggestions are NOT theme fields. They are language strings and
@@ -5442,7 +5433,7 @@ function xr(n) {
   };
   return document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e, { once: !0 }) : e(), b;
 }
-const Ns = {
+const $s = {
   init(n = {}) {
     return n.siteKey || console.warn('[CSN Assistant] init() called without siteKey — using "default". Pass a siteKey so each site keeps its own chat.'), b && b.destroy(), b = null, xr(br(n));
   },
@@ -5507,7 +5498,7 @@ function kr() {
       console.warn("[CSN Assistant] data-config is not valid JSON — ignoring it.");
     }
   const r = e.isSuggestionsShow ?? e.showSuggestions, o = r === void 0 ? void 0 : r !== "false", a = e.attachment === "true";
-  Ns.init({
+  $s.init({
     siteKey: e.siteKey,
     type: e.type,
     apiUrl: e.apiUrl,
@@ -5532,8 +5523,8 @@ function kr() {
   });
 }
 kr();
-typeof window < "u" && (window.CSNAssistant = Ns);
+typeof window < "u" && (window.CSNAssistant = $s);
 export {
-  Ns as default
+  $s as default
 };
 //# sourceMappingURL=widget.esm.js.map

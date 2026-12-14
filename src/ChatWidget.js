@@ -12,6 +12,10 @@ const BOT_DELAY = 700;
 // never holds it up for good.
 const SOCKET_WAIT = 5000;
 
+// Longest the typing dots show for a reply Helpdesk said it is writing:
+// should the reply never come (the server went down meanwhile), they go.
+const REPLYING_LIMIT = 60000;
+
 // Lightbox fade/zoom duration — keep in step with the .csn-lightbox
 // transition in styles.css. The close fallback timer waits a little
 // longer, in case transitionend never fires.
@@ -116,14 +120,6 @@ async function shrinkPhoto(file) {
   } catch {
     return file;
   }
-}
-
-// A reply still being written: a bold not closed yet shows plain until it
-// is, and a half-typed "**" not at all, instead of as stray asterisks.
-function writtenSoFar(text) {
-  let shown = text.replace(/\*+$/, '');
-  if ((shown.match(/\*\*/g) || []).length % 2) shown = shown.replace(/\*\*(?=[^*]*$)/, '');
-  return shown;
 }
 
 function previewDomain(url) {
@@ -375,8 +371,7 @@ export class Widget {
     this.firstAttachments = [];
     this.typing = false;
     this.replying = false;
-    // The assistant's reply as Helpdesk streams it, while it is written.
-    this.draft = '';
+    this.replyingTimer = null;
     this.expanded = false;
     this.open = false;
     this.phone = '';
@@ -400,8 +395,6 @@ export class Widget {
         for (const entry of entries) this.updateCardArrows(entry.target.parentNode);
       })
       : null;
-    this.draftEl = null;
-    this.draftShown = '';
     this.typingEl = null;
     this.stepFormEl = null;
     this.stepFormStep = null;
@@ -1085,7 +1078,7 @@ export class Widget {
   // purpose: a visitor's message (or an operator's) is never parsed as
   // HTML.
   fillBubble(bubble, message) {
-    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}${message.instant ? ' csn-message-instant' : ''}`;
+    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
     bubble.replaceChildren();
     if (message.markdown) this.appendMarkdown(bubble, message.text);
     else this.appendLinkified(bubble, message.text || '');
@@ -1342,11 +1335,9 @@ export class Widget {
       }
     }
 
-    // New bubbles go in before the dynamic elements (the reply being
-    // written, typing dots, then the step form), which always sit after
-    // the messages.
+    // New bubbles go in before the dynamic elements (typing dots, then
+    // the step form), which always sit after the messages.
     const dynamicEl = () => {
-      if (this.draftEl?.parentNode === this.messagesEl) return this.draftEl;
       if (this.typingEl?.parentNode === this.messagesEl) return this.typingEl;
       if (this.stepFormEl?.parentNode === this.messagesEl) return this.stepFormEl;
       return null;
@@ -1370,27 +1361,8 @@ export class Widget {
       this.renderCards(message, bubble);
     }
 
-    // The assistant's reply as it is written, in place of the typing dots:
-    // one bubble, refilled as the text grows; the reply itself replaces it.
-    if (this.draft) {
-      if (!this.draftEl) {
-        this.draftEl = document.createElement('div');
-        this.draftEl.className = 'csn-message csn-message-bot';
-        this.messagesEl.insertBefore(this.draftEl, dynamicEl());
-      }
-      if (this.draftShown !== this.draft) {
-        this.draftEl.replaceChildren();
-        this.appendMarkdown(this.draftEl, writtenSoFar(this.draft));
-        this.draftShown = this.draft;
-      }
-    } else if (this.draftEl) {
-      this.draftEl.remove();
-      this.draftEl = null;
-      this.draftShown = '';
-    }
-
     // Typing dots: one element, shown/hidden — never rebuilt per event.
-    if ((this.typing || this.replying) && !this.draft) {
+    if (this.typing || this.replying) {
       if (!this.typingEl) {
         this.typingEl = document.createElement('div');
         this.typingEl.className = 'csn-typing';
@@ -1759,7 +1731,6 @@ export class Widget {
     this.messages = [];
     this.typing = false;
     this.replying = false;
-    this.draft = '';
     this.step = 'greet';
     this.phone = '';
     this.phoneError = '';
@@ -1778,7 +1749,6 @@ export class Widget {
     const current = ++this.run;
     this.messages = [];
     this.replying = false;
-    this.draft = '';
     this.step = 'chat';
     this.typing = true;
     this.render();
@@ -1991,7 +1961,6 @@ export class Widget {
     // Helpdesk drops a reply being written when the visitor writes again:
     // the next one answers both.
     this.replying = false;
-    this.draft = '';
     this.render();
 
     this.sending = this.sending.then(async () => {
@@ -2055,32 +2024,28 @@ export class Widget {
     this.socket.onChatEvent((event) => this.onChatEvent(event));
   }
 
-  // Helpdesk's chat events: the team's replies, and the assistant's being
-  // written.
+  // Helpdesk's chat events: the team's replies, and the assistant's
+  // "typing...".
   onChatEvent(event) {
     // This chat has no branch: an event with one is another chat's.
     if (event.branch_id) return;
 
+    // The assistant began a reply: typing dots, as for a colleague, until
+    // it comes whole. Never its words as they are written.
     if (event.kind === 'writing') {
-      // The text so far; one that arrives after its reply (the start of
-      // the last message) is late and dropped, dots and all.
-      const last = this.messages[this.messages.length - 1];
-      if (event.text && last?.from === 'bot' && last.text?.startsWith(event.text)) return;
       this.replying = true;
-      if (event.text) this.draft = event.text;
+      clearTimeout(this.replyingTimer);
+      this.replyingTimer = setTimeout(() => {
+        this.replying = false;
+        this.render();
+      }, REPLYING_LIMIT);
     }
-    if (event.kind === 'stopped') {
-      this.replying = false;
-      this.draft = '';
-    }
+    if (event.kind === 'stopped') this.replying = false;
 
-    // The visitor's own messages are on screen already. A reply that was
-    // shown as it was written takes its place without the entry animation.
+    // The visitor's own messages are on screen already.
     if (event.kind === 'message' && !event.from_client) {
-      const instant = Boolean(this.draft);
       this.replying = false;
-      this.draft = '';
-      this.pushMessage({ ...this.fromApi(event), ...(instant ? { instant } : {}) });
+      this.pushMessage(this.fromApi(event));
       return;
     }
 
@@ -2249,6 +2214,7 @@ export class Widget {
   destroy() {
     this.clearSelectedFiles();
     this.cancelLightboxClose();
+    clearTimeout(this.replyingTimer);
     document.removeEventListener('keydown', this.onDocumentKeydown);
     this.cardsObserver?.disconnect();
     this.socket.disconnect();
