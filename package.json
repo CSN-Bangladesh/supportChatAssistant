@@ -47,5 +47,5 @@
   "type": "module",
   "types": "index.d.ts",
   "unpkg": "dist/widget.js",
-  "version": "2.8.0"
+  "version": "2.9.0"
 }

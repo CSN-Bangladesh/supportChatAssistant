@@ -152,7 +152,7 @@ export interface AssistantConfig {
    * Let visitors attach files (images, videos, PDFs, documents) to a
    * message. Default: false — no attach button is shown. With true, a
    * paperclip button appears in the composer; picked files preview as
-   * chips and are sent as multipart `attachments[]` to the same
+   * chips and are sent as multipart `documents[]` to the same
    * send-message endpoint (max 5 files, 10 MB each). Helpdesk must
    * accept that multipart field for the files to arrive. Live via
    * `setAttachment()`. Script-tag embed: `data-attachment="true"`.

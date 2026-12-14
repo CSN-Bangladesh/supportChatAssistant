@@ -28,6 +28,8 @@ const ICONS = {
   'send-plane': '<path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />',
   paperclip:
     '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />',
+  'chevron-left': '<path d="m15 18-6-6 6-6" />',
+  'chevron-right': '<path d="m9 18 6-6-6-6" />',
 };
 
 function icon(name, size = 18) {
@@ -90,6 +92,32 @@ function findUrls(value) {
   return urls;
 }
 
+// A phone photo, often 4000px and several MB, goes up as a JPEG whose
+// longest side is PHOTO_MAX_SIDE, upright: the chat shows it just as well.
+// Anything else (a PNG or GIF, a smaller picture, a browser without
+// createImageBitmap, a photo that won't shrink) goes as it is.
+async function shrinkPhoto(file) {
+  if (!/^image\/(jpeg|webp)$/i.test(file.type) || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height);
+    if (scale >= 1) {
+      bitmap.close?.();
+      return file;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
 // A reply still being written: a bold not closed yet shows plain until it
 // is, and a half-typed "**" not at all, instead of as stray asterisks.
 function writtenSoFar(text) {
@@ -113,6 +141,10 @@ const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'ogv']);
 // message, 10 MB each — images, videos, PDFs and common documents.
 const MAX_ATTACHMENTS = 5;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+// A photo's longest side as it goes up (shrinkPhoto()).
+const PHOTO_MAX_SIDE = 2000;
+// The tallest a picture shows in a bubble (.csn-message-media's max-height).
+const MEDIA_MAX_HEIGHT = 320;
 const ATTACHMENT_ACCEPT =
   'image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
 const ATTACHMENT_EXTENSIONS = new Set([
@@ -298,6 +330,8 @@ const SHELL_HTML = `
   </section>
   <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
     <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${icon('x', 24)}</button>
+    <button type="button" class="csn-lightbox-nav csn-lightbox-prev" aria-label="Previous image" hidden>${icon('chevron-left', 28)}</button>
+    <button type="button" class="csn-lightbox-nav csn-lightbox-next" aria-label="Next image" hidden>${icon('chevron-right', 28)}</button>
     <img class="csn-lightbox-image" alt="" />
     <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
   </div>
@@ -384,7 +418,16 @@ export class Widget {
         event.preventDefault();
         this.closeLightbox();
       }
+      // ← → through a message's pictures in the lightbox.
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && this.lightbox && !this.lightbox.hidden && this.lightboxGallery.length) {
+        event.preventDefault();
+        this.stepLightbox(event.key === 'ArrowLeft' ? -1 : 1);
+      }
     };
+    // The pictures of the message the lightbox opened from ({ src, label }),
+    // when it has more than one, and which one shows.
+    this.lightboxGallery = [];
+    this.lightboxIndex = 0;
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -438,6 +481,10 @@ export class Widget {
     this.lightboxImage = this.shadow.querySelector('.csn-lightbox-image');
     this.lightboxPdf = this.shadow.querySelector('.csn-lightbox-pdf');
     this.lightboxCloseBtn = this.shadow.querySelector('.csn-lightbox-close');
+    this.lightboxPrevBtn = this.shadow.querySelector('.csn-lightbox-prev');
+    this.lightboxNextBtn = this.shadow.querySelector('.csn-lightbox-next');
+    this.lightboxPrevBtn.addEventListener('click', () => this.stepLightbox(-1));
+    this.lightboxNextBtn.addEventListener('click', () => this.stepLightbox(1));
 
     this.lightbox.addEventListener('click', (event) => {
       // Backdrop only — clicking the image/PDF itself keeps the preview open.
@@ -463,6 +510,29 @@ export class Widget {
     this.composer.addEventListener('input', () => this.updateComposer());
     this.composer.addEventListener('keydown', (event) => this.onComposerKey(event));
     this.attachBtn.addEventListener('click', () => this.attachmentInput.click());
+    // A picture pasted into the composer, or files dropped on the panel,
+    // join the picked files as the paperclip's do.
+    this.composer.addEventListener('paste', (event) => {
+      const files = [...(event.clipboardData?.files || [])];
+      if (!files.length || !this.attachmentEnabled) return;
+      event.preventDefault();
+      this.addSelectedFiles(files);
+    });
+    this.panel.addEventListener('dragover', (event) => {
+      if (!this.attachmentEnabled || this.locked || ![...(event.dataTransfer?.types || [])].includes('Files')) return;
+      event.preventDefault();
+      this.panel.classList.add('csn-dropping');
+    });
+    this.panel.addEventListener('dragleave', (event) => {
+      if (!this.panel.contains(event.relatedTarget)) this.panel.classList.remove('csn-dropping');
+    });
+    this.panel.addEventListener('drop', (event) => {
+      this.panel.classList.remove('csn-dropping');
+      const files = [...(event.dataTransfer?.files || [])];
+      if (!files.length || !this.attachmentEnabled) return;
+      event.preventDefault();
+      this.addSelectedFiles(files);
+    });
     this.attachmentInput.addEventListener('change', (event) => {
       this.addSelectedFiles([...(event.target.files || [])]);
       // Reset, so picking the same file again still fires change.
@@ -821,7 +891,13 @@ export class Widget {
   // PDF shows in a preview box — clicking it opens the full viewer in
   // the lightbox. The src is set as a DOM property and only ever an
   // http(s) address (checked by the caller), never innerHTML.
-  mediaElement(src, kind, label) {
+  //
+  // A picture Helpdesk sent with its `thumbnail` shows that small copy, the
+  // full one opening in the lightbox; with its width and height, its place
+  // is kept while it loads, so the chat doesn't jump. `gallery` is the
+  // message's pictures, for the lightbox's arrows; in a grid the tile's
+  // size is the grid's.
+  mediaElement(src, kind, label, file = null, gallery = [], inGrid = false) {
     if (kind === 'pdf') return this.pdfPreviewElement(src, label);
 
     if (kind === 'video') {
@@ -845,24 +921,47 @@ export class Widget {
 
     const image = document.createElement('img');
     image.className = 'csn-message-media csn-message-image';
-    image.src = src;
+    image.src = safeHttpUrl(file?.thumbnail) || src;
     image.alt = label;
     image.title = label;
     image.loading = 'lazy';
     image.decoding = 'async';
+    const width = Number(file?.width);
+    const height = Number(file?.height);
+    if (width > 0 && height > 0 && !inGrid) {
+      image.style.aspectRatio = `${width} / ${height}`;
+      image.style.width = `min(100%, ${Math.round((MEDIA_MAX_HEIGHT * width) / height)}px, ${width}px)`;
+    }
     button.append(image);
-    button.addEventListener('click', () => this.openLightbox(src, label, button));
+    button.addEventListener('click', () => this.openLightbox(src, label, button, 'image', gallery));
     return button;
+  }
+
+  // The lightbox's next (+1) or previous (-1) picture of its message,
+  // round from the last to the first.
+  stepLightbox(step) {
+    const count = this.lightboxGallery.length;
+    if (!count) return;
+    this.lightboxIndex = (this.lightboxIndex + step + count) % count;
+    const { src, label } = this.lightboxGallery[this.lightboxIndex];
+    this.lightboxImage.src = src;
+    this.lightboxImage.alt = label || '';
+    this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
   }
 
   // Full image/PDF preview over the chat, inside the Shadow DOM so the
   // host page's CSS cannot break it. A PDF gets the browser's full
   // viewer (no toolbar=0 fragment) so every page can be read and
   // scrolled. Opening/closing never touches the chat panel's state.
-  openLightbox(src, label, returnFocus, kind = 'image') {
+  openLightbox(src, label, returnFocus, kind = 'image', gallery = []) {
     const safeSrc = safeHttpUrl(src);
     if (!safeSrc || !this.lightbox) return;
     this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
+
+    // Arrows only for a message's several pictures.
+    this.lightboxGallery = kind === 'image' && gallery.length > 1 ? gallery : [];
+    this.lightboxIndex = Math.max(0, this.lightboxGallery.findIndex((item) => item.src === safeSrc));
+    this.lightboxPrevBtn.hidden = this.lightboxNextBtn.hidden = !this.lightboxGallery.length;
 
     if (kind === 'pdf') {
       this.lightboxImage.hidden = true;
@@ -930,6 +1029,8 @@ export class Widget {
       this.lightboxImage.alt = '';
       this.lightboxPdf.hidden = true;
       this.lightboxPdf.removeAttribute('src');
+      this.lightboxGallery = [];
+      this.lightboxPrevBtn.hidden = this.lightboxNextBtn.hidden = true;
       const returnFocus = this.lightboxReturnFocus;
       this.lightboxReturnFocus = null;
       if (returnFocus?.isConnected) returnFocus.focus();
@@ -950,7 +1051,7 @@ export class Widget {
   // One attachment sent with a message: an image/video/PDF shows inline,
   // anything else keeps the plain "📎 name" file link. An attachment
   // whose address is not http(s) is skipped rather than rendered.
-  attachmentElement(file) {
+  attachmentElement(file, gallery = [], inGrid = false) {
     const rawSrc = file?.src || file?.url || '';
     // A file the visitor just picked shows from its local object URL.
     // Only descriptors this widget created carry `local`, so a remote
@@ -962,7 +1063,7 @@ export class Widget {
     if (!src) return null;
     const label = fileLabel(file, src);
     const kind = mediaKind(file);
-    if (kind) return this.mediaElement(src, kind, label);
+    if (kind) return this.mediaElement(src, kind, label, file, gallery, inGrid);
 
     const link = document.createElement('a');
     link.className = 'csn-file-link';
@@ -1006,9 +1107,22 @@ export class Widget {
       this.addLinkPreview(bubble, message, previewAnchor, firstLink);
     }
 
-    for (const file of message.files || []) {
-      const attachment = this.attachmentElement(file);
-      if (attachment) bubble.append(attachment);
+    // Several pictures sit in a grid, first, and the lightbox steps
+    // through them; any other file follows on its own.
+    const files = message.files || [];
+    const pictures = files.filter((file) => mediaKind(file) === 'image');
+    const grid = pictures.length > 1 ? document.createElement('div') : null;
+    if (grid) {
+      grid.className = 'csn-media-grid';
+      bubble.append(grid);
+    }
+    const gallery = pictures
+      .map((file) => ({ src: safeHttpUrl(file?.src || file?.url), label: fileLabel(file, file?.src || file?.url || '') }))
+      .filter((item) => item.src);
+    for (const file of files) {
+      const inGrid = Boolean(grid) && pictures.includes(file);
+      const attachment = this.attachmentElement(file, gallery, inGrid);
+      if (attachment) (inGrid ? grid : bubble).append(attachment);
     }
 
     if (message.note) {
@@ -1445,11 +1559,14 @@ export class Widget {
     this.selectedFiles = [];
   }
 
-  // Files the visitor picked: validated (count, size, type), previewed
-  // as chips above the composer, sent with the next message. A rejected
-  // file gets one localized bot message per reason, and is not queued.
-  addSelectedFiles(files) {
+  // Files the visitor picked: phone photos shrunk first (shrinkPhoto(), so
+  // a big one isn't refused for its size), validated (count, size, type),
+  // previewed as chips above the composer, sent with the next message. A
+  // rejected file gets one localized bot message per reason, and is not
+  // queued.
+  async addSelectedFiles(picked) {
     if (!this.attachmentEnabled || this.locked || this.typing) return;
+    const files = await Promise.all(picked.map(shrinkPhoto));
     const errors = new Set();
 
     for (const file of files) {
@@ -1694,8 +1811,27 @@ export class Widget {
       this.firstAttachments = files;
       this.askPhone();
     } else {
-      this.post(body, files);
+      this.post(body, files, this.messages[this.messages.length - 1].id);
     }
+  }
+
+  // How much of a message's files has gone up: a thin bar along the
+  // bottom of its bubble, gone once the upload is over (null).
+  uploadProgress(messageId, share) {
+    const bubble = this.bubbleEls.get(messageId);
+    if (!bubble) return;
+    let bar = bubble.querySelector('.csn-upload-progress');
+    if (share === null) {
+      bar?.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('span');
+      bar.className = 'csn-upload-progress';
+      bar.append(document.createElement('span'));
+      bubble.append(bar);
+    }
+    bar.firstChild.style.width = `${Math.round(share * 100)}%`;
   }
 
   async askPhone() {
@@ -1807,7 +1943,7 @@ export class Widget {
   // Sends the visitor's message to the team, once the ones before it have
   // gone, so Helpdesk keeps them in the order written; the reply comes on
   // the socket (onChatEvent).
-  post(body, files = []) {
+  post(body, files = [], messageId = null) {
     const current = this.run;
 
     // Helpdesk drops a reply being written when the visitor writes again:
@@ -1819,7 +1955,13 @@ export class Widget {
     this.sending = this.sending.then(async () => {
       try {
         if (files.length) {
-          await this.api.sendMessageWithAttachments(this.token, body, files);
+          // Its bubble shows the upload's progress (uploadProgress()).
+          const onProgress = messageId === null ? null : (share) => this.uploadProgress(messageId, share);
+          try {
+            await this.api.sendMessageWithAttachments(this.token, body, files, onProgress);
+          } finally {
+            if (onProgress) this.uploadProgress(messageId, null);
+          }
         } else {
           await this.api.sendMessage(this.token, body);
         }

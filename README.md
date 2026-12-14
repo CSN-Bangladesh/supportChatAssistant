@@ -244,6 +244,20 @@ bar links to the PDF in a new tab. Other attachments keep the plain
 `https://example.com/form.pdf`) also shows inline instead of a link
 preview card; the link in the text stays clickable.
 
+Pictures load light and steady:
+
+- An attachment with a `thumbnail` (Helpdesk makes a 640px copy of a
+  wider chat picture) shows that copy in the bubble; the lightbox opens
+  the full `src`.
+- With its `width` and `height`, a picture's place is kept while it
+  loads, so the chat doesn't jump.
+- Several pictures in one message show as a grid of square tiles, and
+  the lightbox steps through them with its ← → arrows or the arrow keys.
+
+```json
+"attachments": [{ "id": 7, "src": "https://…/photo.jpg", "name": "photo.jpg", "thumbnail": "https://…/thumbnails/photo.jpg", "width": 1600, "height": 1200 }]
+```
+
 ### Attachments (file input)
 
 Visitor file attachments are **opt-in and off by default**. Pass
@@ -265,11 +279,11 @@ image/video/PDF preview as team attachments.
 **Backend contract:** a message with files is posted as
 `multipart/form-data` to the same `POST /v1/chat-app/send-message`
 endpoint, with fields `message` (may be empty), `type`, `site_key` and
-each file as `attachments[]`. Helpdesk must accept that multipart field
-(e.g. Laravel `$request->file('attachments')`) and return the stored
-files in the message `attachments` array for them to survive a reload.
-Until Helpdesk does, file sends fail with a visible error in the chat;
-text-only chat is unaffected.
+each file as `documents[]` — the field Helpdesk reads, as the client app
+sends them (jpg, png, gif, webp, pdf, Office files and txt, 20 MB each).
+Helpdesk returns the stored files in the message's `attachments`, so
+they survive a reload. A file Helpdesk refuses (a video or a `.zip`)
+fails the send with a visible error in the chat.
 
 ### Position and offsets
 
@@ -496,7 +510,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
 | `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
-| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `attachments[]` to send-message — Helpdesk must accept that field; live via `setAttachment()`; script tag: `data-attachment="true"` |
+| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `documents[]` to send-message; live via `setAttachment()`; script tag: `data-attachment="true"` |
 | `linkPreviewUrl` | — | Optional host endpoint for link preview cards: `GET ${linkPreviewUrl}?url=<encoded>` returning JSON `{ title, description, image, siteName }`; without it the widget tries a direct fetch of the linked page, which many sites block with CORS (links stay clickable either way); script tag: `data-link-preview-url` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
@@ -579,7 +593,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.8.0.js`) and long cache headers.
+with a versioned filename (`widget-2.9.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
