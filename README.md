@@ -147,6 +147,24 @@ CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title only
 CSNAssistant.setConfig({ en: { greetingRest: 'How can I help you today?' } }); // normal text only
 ```
 
+### Formatted replies (markdown)
+
+The team's replies (the AI assistant's among them) are read as
+markdown: `**bold**`, `*italic*`, `- ` and `1. ` lists, `[text](url)`
+links, `` `code` `` and line breaks show formatted, like ChatGPT /
+Intercom. The visitor's own messages and the widget's built-in texts
+stay plain. A reply is split with [marked](https://marked.js.org) and
+built with DOM APIs, never `innerHTML`: HTML in a reply shows as text,
+and only `http(s):`, `mailto:` and `tel:` links become links.
+
+```
+Here are some courses you may like:
+- **Corso di Italiano** — €50 per month
+- **Italian A1, live in Bengali** — free
+
+Which one would you like to know more about?
+```
+
 ### Links and link previews
 
 A link in a message is clickable, like WhatsApp / Messenger —
@@ -529,7 +547,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.5.0.js`) and long cache headers.
+with a versioned filename (`widget-2.6.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
@@ -539,7 +557,8 @@ consumer's `npm install` cannot build it.
 
 - `siteKey` is a public identifier, not a secret — never put secrets in
   the embed code.
-- Messages are rendered with `textContent`, never `innerHTML`.
+- Messages are rendered with `textContent`, never `innerHTML` — the
+  team's markdown replies too (built node by node from marked's tokens).
 - A 401 from Helpdesk clears the token and restarts the visitor at the
   phone step.
 - Hosts with a `Content-Security-Policy` must allow the widget host in

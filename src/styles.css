@@ -390,6 +390,70 @@ button {
   color: var(--csn-brand);
 }
 
+/* A team reply's markdown: paragraphs and lists spaced like a chat
+   message, not a document. Line breaks come as <br>, so the bubble's
+   pre-line is off inside it. */
+.csn-markdown {
+  white-space: normal;
+}
+
+.csn-markdown > *,
+.csn-markdown li > * {
+  margin: 0;
+}
+
+.csn-markdown > * + *,
+.csn-markdown li > * + * {
+  margin-top: 8px;
+}
+
+.csn-markdown ul,
+.csn-markdown ol {
+  padding-left: 20px;
+}
+
+.csn-markdown li + li {
+  margin-top: 4px;
+}
+
+.csn-markdown li::marker {
+  color: var(--csn-brand);
+}
+
+.csn-markdown strong {
+  font-weight: 600;
+}
+
+.csn-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 6%);
+  font-size: 13px;
+}
+
+.csn-markdown pre {
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 6%);
+}
+
+.csn-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.csn-markdown blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--csn-line);
+  color: var(--csn-ink-muted);
+}
+
+.csn-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--csn-line);
+}
+
 /* An attachment sent with a message. */
 .csn-file-link {
   display: block;

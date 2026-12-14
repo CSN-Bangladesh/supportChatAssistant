@@ -1,3 +1,4 @@
+import { lexer } from 'marked';
 import { HelpdeskApi } from './api.js';
 import { readToken, writeToken } from './auth.js';
 import { stringsFor, mergeStrings } from './i18n.js';
@@ -504,7 +505,8 @@ export class Widget {
   }
 
   // A message is `text`, optionally followed by a bold `strong` part, a
-  // plain `rest`, the `files` sent with it and a muted `note` line.
+  // plain `rest`, the `files` sent with it and a muted `note` line. A
+  // `markdown` message's text is markdown (appendMarkdown()).
   pushMessage(message) {
     this.messages.push({ id: ++this.messageId, ...message });
     this.render();
@@ -532,16 +534,131 @@ export class Widget {
     let cursor = 0;
     for (const { raw, href, index } of findUrls(text)) {
       if (index > cursor) parent.append(document.createTextNode(text.slice(cursor, index)));
-      const link = document.createElement('a');
-      link.className = 'csn-message-link';
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      const link = this.messageLink(href);
       link.textContent = raw;
       parent.append(link);
       cursor = index + raw.length;
     }
     if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  // A link in message text, opened in a new tab.
+  messageLink(href) {
+    const link = document.createElement('a');
+    link.className = 'csn-message-link';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
+  // Append a team reply's markdown (the assistant's bold names, lists):
+  // marked only splits it into pieces, built here with DOM APIs like any
+  // message, so nothing is parsed as HTML — a tag in a reply shows as
+  // its text, and only web, mail and phone links become links.
+  appendMarkdown(parent, value) {
+    const box = document.createElement('div');
+    box.className = 'csn-markdown';
+    for (const token of lexer(String(value || ''), { gfm: true, breaks: true })) {
+      this.appendMarkdownBlock(box, token);
+    }
+    parent.append(box);
+  }
+
+  appendMarkdownBlock(parent, token) {
+    switch (token.type) {
+      case 'space':
+      case 'def':
+        return;
+      case 'paragraph':
+        parent.append(this.markdownElement('p', token.tokens));
+        return;
+      case 'heading': {
+        // A bold line: a chat bubble has no room for titles.
+        const line = document.createElement('p');
+        line.append(this.markdownElement('strong', token.tokens));
+        parent.append(line);
+        return;
+      }
+      case 'text':
+        // A list item's text, when the list has no blank lines.
+        this.appendMarkdownInline(parent, token.tokens ?? [token]);
+        return;
+      case 'list': {
+        const list = document.createElement(token.ordered ? 'ol' : 'ul');
+        if (token.ordered && token.start > 1) list.start = token.start;
+        for (const item of token.items) {
+          const entry = document.createElement('li');
+          for (const child of item.tokens) this.appendMarkdownBlock(entry, child);
+          list.append(entry);
+        }
+        parent.append(list);
+        return;
+      }
+      case 'blockquote': {
+        const quote = document.createElement('blockquote');
+        for (const child of token.tokens) this.appendMarkdownBlock(quote, child);
+        parent.append(quote);
+        return;
+      }
+      case 'code': {
+        const block = document.createElement('pre');
+        block.append(document.createElement('code'));
+        block.firstChild.textContent = token.text;
+        parent.append(block);
+        return;
+      }
+      case 'hr':
+        parent.append(document.createElement('hr'));
+        return;
+      default: {
+        // A table or raw HTML: as written.
+        const raw = document.createElement('p');
+        raw.textContent = token.raw;
+        parent.append(raw);
+      }
+    }
+  }
+
+  appendMarkdownInline(parent, tokens = []) {
+    for (const token of tokens) {
+      switch (token.type) {
+        case 'strong':
+        case 'em':
+          parent.append(this.markdownElement(token.type, token.tokens));
+          break;
+        case 'del':
+          parent.append(this.markdownElement('s', token.tokens));
+          break;
+        case 'codespan': {
+          const code = document.createElement('code');
+          code.textContent = token.text;
+          parent.append(code);
+          break;
+        }
+        case 'br':
+          parent.append(document.createElement('br'));
+          break;
+        case 'link':
+        case 'image': {
+          const target = /^(https?:|mailto:|tel:)/i.test(token.href) ? this.messageLink(token.href) : parent;
+          if (token.tokens?.length) this.appendMarkdownInline(target, token.tokens);
+          else target.append(document.createTextNode(token.text || token.href));
+          if (target !== parent) parent.append(target);
+          break;
+        }
+        default:
+          // Text, an escaped character, or raw HTML: as text.
+          if (token.tokens) this.appendMarkdownInline(parent, token.tokens);
+          else parent.append(document.createTextNode(token.text ?? token.raw ?? ''));
+      }
+    }
+  }
+
+  markdownElement(tag, tokens) {
+    const element = document.createElement(tag);
+    this.appendMarkdownInline(element, tokens);
+    return element;
   }
 
   // The preview metadata for a URL, from the cache when it was already
@@ -848,7 +965,8 @@ export class Widget {
   fillBubble(bubble, message) {
     bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
     bubble.replaceChildren();
-    this.appendLinkified(bubble, message.text || '');
+    if (message.markdown) this.appendMarkdown(bubble, message.text);
+    else this.appendLinkified(bubble, message.text || '');
     if (message.strong) {
       const strong = document.createElement('strong');
       strong.textContent = message.strong;
@@ -916,7 +1034,8 @@ export class Widget {
     for (const message of this.messages) {
       let bubble = this.bubbleEls.get(message.id);
       if (!bubble) {
-        bubble = document.createElement('p');
+        // A div, not a p: a markdown reply holds paragraphs and lists.
+        bubble = document.createElement('div');
         this.fillBubble(bubble, message);
         this.bubbleEls.set(message.id, bubble);
         this.bubbleSigs.set(message.id, this.bubbleSig(message));
@@ -1579,11 +1698,14 @@ export class Widget {
     this.render();
   }
 
-  // A message as Helpdesk's chat API gives it, as this widget shows it.
+  // A message as Helpdesk's chat API gives it, as this widget shows it:
+  // the team's replies (the assistant's among them) are markdown, the
+  // visitor's own text stays as typed.
   fromApi(message) {
     return {
       from: message.is_received ? 'bot' : 'user',
       text: message.message,
+      markdown: Boolean(message.is_received),
       files: message.attachments ?? [],
     };
   }
