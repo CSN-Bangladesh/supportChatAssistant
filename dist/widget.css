@@ -853,8 +853,13 @@ button {
 /* ---------- Cards (a reply's courses / exam sessions) ---------- */
 
 /* One row under the reply's bubble, scrolling sideways to the panel's
-   edges, a card snapping into place at a time. */
+   edges, a card snapping into place at a time. The arrows do the
+   scrolling a scrollbar would, so there is none. */
 .csn-cards {
+  position: relative;
+}
+
+.csn-cards-track {
   display: flex;
   gap: 10px;
   margin: 0 -16px;
@@ -862,7 +867,61 @@ button {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 16px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.csn-cards-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Round white buttons over the row's edges, at the cards' middle; one
+   fades out when there are no more cards its way. */
+.csn-cards-arrow {
+  position: absolute;
+  top: calc(50% - 2px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--csn-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  color: var(--csn-brand-dark);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+/* Only where there is a mouse: on a phone a tapped arrow kept its hover. */
+@media (hover: hover) {
+  .csn-cards-arrow:hover {
+    border-color: var(--csn-brand);
+    background: var(--csn-brand);
+    color: #fff;
+  }
+}
+
+.csn-cards-arrow:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+.csn-cards-arrow[hidden] {
+  display: grid;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.csn-cards-prev {
+  left: -10px;
+}
+
+.csn-cards-next {
+  right: -10px;
 }
 
 .csn-card {

@@ -187,8 +187,9 @@ chat's AI sends them):
 ]
 ```
 
-- **Cards** sit in a row under the bubble that scrolls sideways; each
-  opens its page in a new tab. Prices and dates are written in the
+- **Cards** sit in a row under the bubble that scrolls sideways, by
+  swipe or by the round arrow on each side (an arrow shows only while
+  there are more cards its way); each opens its page in a new tab. Prices and dates are written in the
   chat's language (`viewCourse`, `register`, `free`, `priceFrom` and
   `pricePeriods` strings).
 - **Buttons** show as quick-reply chips above the composer while that
@@ -593,7 +594,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.9.0.js`) and long cache headers.
+with a versioned filename (`widget-2.10.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.

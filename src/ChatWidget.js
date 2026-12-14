@@ -393,6 +393,13 @@ export class Widget {
     this.bubbleSigs = new Map();
     // Message id -> the row of course / session cards under its bubble.
     this.cardEls = new Map();
+    // A card row's arrows follow its width: none until the panel opens,
+    // new ones when it is enlarged.
+    this.cardsObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => {
+        for (const entry of entries) this.updateCardArrows(entry.target.parentNode);
+      })
+      : null;
     this.draftEl = null;
     this.draftShown = '';
     this.typingEl = null;
@@ -1133,24 +1140,57 @@ export class Widget {
   }
 
   // A reply's course and session cards (Helpdesk's blocks), in a row that
-  // scrolls sideways under its bubble: built once, removed with it.
+  // scrolls sideways under its bubble, with an arrow on each side while
+  // there are more cards that way: built once, removed with it.
   renderCards(message, bubble) {
     if (this.cardEls.has(message.id)) return;
 
-    const row = document.createElement('div');
-    row.className = 'csn-cards';
+    const track = document.createElement('div');
+    track.className = 'csn-cards-track';
     for (const block of message.blocks || []) {
       for (const item of block.items || []) {
         const card = block.type === 'course_cards' ? this.courseCard(item)
           : block.type === 'session_cards' ? this.sessionCard(item)
           : null;
-        if (card) row.append(card);
+        if (card) track.append(card);
       }
     }
-    if (!row.childElementCount) return;
+    if (!track.childElementCount) return;
+
+    const row = document.createElement('div');
+    row.className = 'csn-cards';
+    row.append(track, this.cardsArrow(track, -1), this.cardsArrow(track, 1));
+    track.addEventListener('scroll', () => this.updateCardArrows(row), { passive: true });
 
     bubble.after(row);
     this.cardEls.set(message.id, row);
+    this.updateCardArrows(row);
+    this.cardsObserver?.observe(track);
+  }
+
+  // The arrow that scrolls a card row one card back (-1) or on (1).
+  cardsArrow(track, step) {
+    const arrow = document.createElement('button');
+    arrow.type = 'button';
+    arrow.className = `csn-cards-arrow ${step < 0 ? 'csn-cards-prev' : 'csn-cards-next'}`;
+    arrow.setAttribute('aria-label', step < 0 ? 'Previous' : 'Next');
+    arrow.innerHTML = icon(step < 0 ? 'chevron-left' : 'chevron-right', 20);
+    arrow.hidden = true;
+    arrow.addEventListener('click', () => {
+      const card = track.firstElementChild;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      track.scrollBy({ left: step * (card.offsetWidth + gap), behavior: this.prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+    return arrow;
+  }
+
+  // Each arrow shows only while there is more of the row its way.
+  updateCardArrows(row) {
+    const track = row.querySelector('.csn-cards-track');
+    const [prev, next] = row.querySelectorAll('.csn-cards-arrow');
+    const end = track.scrollWidth - track.clientWidth;
+    prev.hidden = track.scrollLeft <= 2;
+    next.hidden = track.scrollLeft >= end - 2;
   }
 
   // The replies to tap of the team's last message, while it is the chat's last.
@@ -1293,7 +1333,9 @@ export class Widget {
     for (const [id, bubble] of this.bubbleEls) {
       if (!liveIds.has(id)) {
         bubble.remove();
-        this.cardEls.get(id)?.remove();
+        const cards = this.cardEls.get(id);
+        if (cards) this.cardsObserver?.unobserve(cards.firstElementChild);
+        cards?.remove();
         this.bubbleEls.delete(id);
         this.bubbleSigs.delete(id);
         this.cardEls.delete(id);
@@ -2208,6 +2250,7 @@ export class Widget {
     this.clearSelectedFiles();
     this.cancelLightboxClose();
     document.removeEventListener('keydown', this.onDocumentKeydown);
+    this.cardsObserver?.disconnect();
     this.socket.disconnect();
     this.host.remove();
   }
