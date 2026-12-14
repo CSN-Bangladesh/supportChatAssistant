@@ -90,6 +90,14 @@ function findUrls(value) {
   return urls;
 }
 
+// A reply still being written: a bold not closed yet shows plain until it
+// is, and a half-typed "**" not at all, instead of as stray asterisks.
+function writtenSoFar(text) {
+  let shown = text.replace(/\*+$/, '');
+  if ((shown.match(/\*\*/g) || []).length % 2) shown = shown.replace(/\*\*(?=[^*]*$)/, '');
+  return shown;
+}
+
 function previewDomain(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -333,6 +341,8 @@ export class Widget {
     this.firstAttachments = [];
     this.typing = false;
     this.replying = false;
+    // The assistant's reply as Helpdesk streams it, while it is written.
+    this.draft = '';
     this.expanded = false;
     this.open = false;
     this.phone = '';
@@ -347,6 +357,8 @@ export class Widget {
     // the bubbles, tracked separately for the same reason.
     this.bubbleEls = new Map();
     this.bubbleSigs = new Map();
+    this.draftEl = null;
+    this.draftShown = '';
     this.typingEl = null;
     this.stepFormEl = null;
     this.stepFormStep = null;
@@ -963,7 +975,7 @@ export class Widget {
   // purpose: a visitor's message (or an operator's) is never parsed as
   // HTML.
   fillBubble(bubble, message) {
-    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
+    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}${message.instant ? ' csn-message-instant' : ''}`;
     bubble.replaceChildren();
     if (message.markdown) this.appendMarkdown(bubble, message.text);
     else this.appendLinkified(bubble, message.text || '');
@@ -1023,9 +1035,11 @@ export class Widget {
       }
     }
 
-    // New bubbles go in before the dynamic elements (typing dots, then
-    // the step form), which always sit after the messages.
+    // New bubbles go in before the dynamic elements (the reply being
+    // written, typing dots, then the step form), which always sit after
+    // the messages.
     const dynamicEl = () => {
+      if (this.draftEl?.parentNode === this.messagesEl) return this.draftEl;
       if (this.typingEl?.parentNode === this.messagesEl) return this.typingEl;
       if (this.stepFormEl?.parentNode === this.messagesEl) return this.stepFormEl;
       return null;
@@ -1048,8 +1062,27 @@ export class Widget {
       }
     }
 
+    // The assistant's reply as it is written, in place of the typing dots:
+    // one bubble, refilled as the text grows; the reply itself replaces it.
+    if (this.draft) {
+      if (!this.draftEl) {
+        this.draftEl = document.createElement('div');
+        this.draftEl.className = 'csn-message csn-message-bot';
+        this.messagesEl.insertBefore(this.draftEl, dynamicEl());
+      }
+      if (this.draftShown !== this.draft) {
+        this.draftEl.replaceChildren();
+        this.appendMarkdown(this.draftEl, writtenSoFar(this.draft));
+        this.draftShown = this.draft;
+      }
+    } else if (this.draftEl) {
+      this.draftEl.remove();
+      this.draftEl = null;
+      this.draftShown = '';
+    }
+
     // Typing dots: one element, shown/hidden — never rebuilt per event.
-    if (this.typing || this.replying) {
+    if ((this.typing || this.replying) && !this.draft) {
       if (!this.typingEl) {
         this.typingEl = document.createElement('div');
         this.typingEl.className = 'csn-typing';
@@ -1411,6 +1444,7 @@ export class Widget {
     this.messages = [];
     this.typing = false;
     this.replying = false;
+    this.draft = '';
     this.step = 'greet';
     this.phone = '';
     this.phoneError = '';
@@ -1429,6 +1463,7 @@ export class Widget {
     const current = ++this.run;
     this.messages = [];
     this.replying = false;
+    this.draft = '';
     this.step = 'chat';
     this.typing = true;
     this.render();
@@ -1622,6 +1657,7 @@ export class Widget {
     // Helpdesk drops a reply being written when the visitor writes again:
     // the next one answers both.
     this.replying = false;
+    this.draft = '';
     this.render();
 
     this.sending = this.sending.then(async () => {
@@ -1685,13 +1721,26 @@ export class Widget {
     // This chat has no branch: an event with one is another chat's.
     if (event.branch_id) return;
 
-    if (event.kind === 'writing') this.replying = true;
-    if (event.kind === 'stopped') this.replying = false;
-
-    // The visitor's own messages are on screen already.
-    if (event.kind === 'message' && !event.from_client) {
+    if (event.kind === 'writing') {
+      // The text so far; one that arrives after its reply (the start of
+      // the last message) is late and dropped, dots and all.
+      const last = this.messages[this.messages.length - 1];
+      if (event.text && last?.from === 'bot' && last.text?.startsWith(event.text)) return;
+      this.replying = true;
+      if (event.text) this.draft = event.text;
+    }
+    if (event.kind === 'stopped') {
       this.replying = false;
-      this.pushMessage(this.fromApi(event));
+      this.draft = '';
+    }
+
+    // The visitor's own messages are on screen already. A reply that was
+    // shown as it was written takes its place without the entry animation.
+    if (event.kind === 'message' && !event.from_client) {
+      const instant = Boolean(this.draft);
+      this.replying = false;
+      this.draft = '';
+      this.pushMessage({ ...this.fromApi(event), ...(instant ? { instant } : {}) });
       return;
     }
 

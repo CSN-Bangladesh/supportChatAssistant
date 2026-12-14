@@ -165,6 +165,15 @@ Here are some courses you may like:
 Which one would you like to know more about?
 ```
 
+### Replies as they are written
+
+While the AI assistant writes a reply, Helpdesk sends the text so far
+on the socket (`clientMessageReceived`, `kind: "writing"`, `text`), and
+the widget shows it growing in a bubble in place of the typing dots,
+like ChatGPT. The reply itself (`kind: "message"`) takes that bubble's
+place; `kind: "stopped"` (the assistant gave up, or the visitor wrote
+again) removes it. A colleague's reply keeps the typing dots.
+
 ### Links and link previews
 
 A link in a message is clickable, like WhatsApp / Messenger —
@@ -547,7 +556,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.6.0.js`) and long cache headers.
+with a versioned filename (`widget-2.7.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
