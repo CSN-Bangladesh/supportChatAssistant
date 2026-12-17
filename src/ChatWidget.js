@@ -11,6 +11,11 @@ const BOT_DELAY = 700;
 // never holds it up for good.
 const SOCKET_WAIT = 5000;
 
+// Lightbox fade/zoom duration — keep in step with the .csn-lightbox
+// transition in styles.css. The close fallback timer waits a little
+// longer, in case transitionend never fires.
+const LIGHTBOX_MS = 220;
+
 const ICONS = {
   'message-circle':
     '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
@@ -20,10 +25,218 @@ const ICONS = {
   'minimize-2':
     '<path d="M4 14h6v6" /><path d="M20 10h-6V4" /><path d="M14 10l7-7" /><path d="M3 21l7-7" />',
   'send-plane': '<path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />',
+  paperclip:
+    '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />',
 };
 
 function icon(name, size = 18) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+// URLs in message text: http(s):// and www. only — never javascript:,
+// data: or any other scheme a message could try to smuggle in.
+const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+
+// Sentence punctuation after a link is not part of the link:
+// "see https://example.com/page." links without the full stop, and
+// "(https://example.com/page)" without the closing bracket — while a
+// balanced bracket inside the URL itself is kept.
+function trimUrlCandidate(candidate) {
+  let url = candidate;
+  while (url) {
+    const last = url[url.length - 1];
+    if ('.,!?;:'.includes(last)) {
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (')]}'.includes(last)) {
+      const opening = { ')': '(', ']': '[', '}': '{' }[last];
+      const opens = url.split(opening).length - 1;
+      const closes = url.split(last).length - 1;
+      if (closes > opens) {
+        url = url.slice(0, -1);
+        continue;
+      }
+    }
+    break;
+  }
+  return url;
+}
+
+// A matched URL as a safe href, or null when it is not a real
+// http(s) address. www. links get https:// in front.
+function normaliseUrl(raw) {
+  try {
+    const url = new URL(/^www\./i.test(raw) ? `https://${raw}` : raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (!url.hostname) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+// Every link in a piece of message text: the text as written, its safe
+// href, and where it sits in the string.
+function findUrls(value) {
+  if (!value) return [];
+  const urls = [];
+  for (const match of String(value).matchAll(URL_PATTERN)) {
+    const raw = trimUrlCandidate(match[0]);
+    const href = raw && normaliseUrl(raw);
+    if (href) urls.push({ raw, href, index: match.index });
+  }
+  return urls;
+}
+
+function previewDomain(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg']);
+const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'ogv']);
+
+// Visitor attachments (opt-in, `attachment: true`): at most 5 files per
+// message, 10 MB each — images, videos, PDFs and common documents.
+const MAX_ATTACHMENTS = 5;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const ATTACHMENT_ACCEPT =
+  'image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
+const ATTACHMENT_EXTENSIONS = new Set([
+  ...IMAGE_EXTENSIONS,
+  ...VIDEO_EXTENSIONS,
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip',
+]);
+const ATTACHMENT_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/plain',
+  'application/zip',
+  'application/x-zip-compressed',
+]);
+
+function isAllowedAttachment(file) {
+  const mime = String(file?.type || '').toLowerCase();
+  if (mime.startsWith('image/') || mime.startsWith('video/')) return true;
+  if (ATTACHMENT_MIME_TYPES.has(mime)) return true;
+  return ATTACHMENT_EXTENSIONS.has(fileExtension(file?.name || ''));
+}
+
+function formatFileSize(bytes) {
+  const size = Number(bytes) || 0;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// An attachment / media address as a safe http(s) URL, or null. Relative
+// attachment paths are resolved against the page first; javascript:,
+// data: and every other scheme are refused, so a message can never
+// smuggle one into an <img>, <video> or file link.
+function safeHttpUrl(value) {
+  if (!value || typeof value !== 'string') return null;
+  try {
+    const url = new URL(value, document.baseURI);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function fileExtension(value) {
+  if (!value || typeof value !== 'string') return '';
+  let path = value;
+  try {
+    path = new URL(value, document.baseURI).pathname;
+  } catch {
+    path = value.split(/[?#]/)[0];
+  }
+  const match = /\.([a-z0-9]+)$/i.exec(path.trim());
+  return match ? match[1].toLowerCase() : '';
+}
+
+// Whether a file / URL is an image, video or PDF to show inline, from
+// its mime type when the API sends one, otherwise from the extension of
+// its name or address. Anything else stays a plain file link.
+function mediaKind(fileOrUrl) {
+  const file = typeof fileOrUrl === 'string' ? { src: fileOrUrl } : fileOrUrl || {};
+  const mime = String(
+    file.mime || file.mime_type || file.mimeType || file.content_type || file.contentType || file.type || '',
+  ).toLowerCase();
+  if (mime.startsWith('image/')) return 'image';
+  if (mime.startsWith('video/')) return 'video';
+  if (mime.startsWith('application/pdf')) return 'pdf';
+
+  const extension = fileExtension(file.name) || fileExtension(file.src || file.url || '');
+  if (IMAGE_EXTENSIONS.has(extension)) return 'image';
+  if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+  if (extension === 'pdf') return 'pdf';
+  return null;
+}
+
+function fileLabel(file, src) {
+  const name = typeof file?.name === 'string' ? file.name.trim() : '';
+  if (name) return name;
+  try {
+    return decodeURIComponent(new URL(src).pathname.split('/').filter(Boolean).pop() || 'Attachment');
+  } catch {
+    return 'Attachment';
+  }
+}
+
+function cleanPreviewText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// Link-preview metadata, whichever source it came from, cleaned up:
+// strings only, an http(s) image only, and no card at all when there is
+// neither a title nor an image to show.
+function normalisePreview(data, url) {
+  if (!data || typeof data !== 'object') return null;
+  const title = cleanPreviewText(data.title);
+  const description = cleanPreviewText(data.description);
+  const siteName = cleanPreviewText(data.siteName) || previewDomain(url);
+  let image = '';
+  const rawImage = cleanPreviewText(data.image);
+  if (rawImage) {
+    try {
+      const imageUrl = new URL(rawImage, url);
+      if (imageUrl.protocol === 'http:' || imageUrl.protocol === 'https:') {
+        image = imageUrl.href;
+      }
+    } catch {
+      image = '';
+    }
+  }
+  if (!title && !image) return null;
+  return { title, description, image, siteName };
+}
+
+// Open Graph metadata from a fetched page — og:title / og:description /
+// og:image / og:site_name, with the <title> and meta description as
+// fallbacks. Parsed with DOMParser, never injected into the page.
+function parseLinkPreview(html, url) {
+  if (typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const meta = (selector) => doc.querySelector(selector)?.getAttribute('content') || '';
+  return normalisePreview(
+    {
+      title: meta('meta[property="og:title"]') || doc.title || '',
+      description:
+        meta('meta[property="og:description"]') || meta('meta[name="description"]'),
+      image: meta('meta[property="og:image"]'),
+      siteName: meta('meta[property="og:site_name"]'),
+    },
+    url,
+  );
 }
 
 // Same rule as widget.js normaliseLength: a number means pixels, a
@@ -66,11 +279,19 @@ const SHELL_HTML = `
       <div class="csn-messages"></div>
     </div>
     <div class="csn-suggestions" hidden></div>
+    <div class="csn-attachment-previews" hidden></div>
     <form class="csn-composer">
+      <button type="button" class="csn-attach" hidden>${icon('paperclip', 20)}</button>
+      <input type="file" class="csn-attachment-input" multiple hidden />
       <textarea rows="1" aria-label="Message"></textarea>
       <button type="submit" class="csn-send" aria-label="Send message">${icon('send-plane', 18)}</button>
     </form>
   </section>
+  <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${icon('x', 24)}</button>
+    <img class="csn-lightbox-image" alt="" />
+    <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
+  </div>
 `;
 
 // One live chat widget. Created by CSNAssistant.init(), lives in a Shadow
@@ -97,6 +318,18 @@ export class Widget {
     // Whether the quick-reply chips show at all — a top-level flag
     // (config.isSuggestionsShow, default true), not a language string.
     this.showSuggestions = this.config.isSuggestionsShow !== false;
+    // Visitor file attachments — opt-in (`attachment: true`, default
+    // false): no attach button at all unless the host turned it on.
+    // Live via setAttachment().
+    this.attachmentEnabled = this.config.attachment === true;
+    // Files picked but not sent yet: { id, file, url } — url is the
+    // local object URL for the preview chip (and, once sent, for the
+    // optimistic bubble, so it is not revoked on send).
+    this.selectedFiles = [];
+    this.selectedFileId = 0;
+    // Files attached to the first message, carried through the
+    // phone/name steps (and a 401 re-signup) until post() sends them.
+    this.firstAttachments = [];
     this.typing = false;
     this.replying = false;
     this.expanded = false;
@@ -106,6 +339,37 @@ export class Widget {
     this.name = '';
     this.firstMessage = '';
     this.messageId = 0;
+    // Keyed rendering: message id -> its bubble element (and the content
+    // it was built from), so a new message or a socket typing event only
+    // appends — existing bubbles are never destroyed and rebuilt. The
+    // typing dots and the phone/name form are the dynamic elements after
+    // the bubbles, tracked separately for the same reason.
+    this.bubbleEls = new Map();
+    this.bubbleSigs = new Map();
+    this.typingEl = null;
+    this.stepFormEl = null;
+    this.stepFormStep = null;
+    // Link previews, fetched at most once per URL for the whole session:
+    // URL -> Promise of metadata (or null). Failures are cached too, so
+    // a re-render or locale change never refetches.
+    this.linkPreviewCache = new Map();
+    // The lightbox's return-focus target, so closing the preview puts
+    // the visitor back on the thumbnail / PDF box they opened it from.
+    this.lightboxReturnFocus = null;
+    // Lightbox fade state: closing waits for the fade-out before the
+    // overlay is actually hidden, and a reopen during that wait cancels
+    // the pending hide. The sequence number stops a stale animation
+    // frame from re-adding the open class after a close.
+    this.lightboxClosing = false;
+    this.lightboxCloseTimer = null;
+    this.lightboxFinishClose = null;
+    this.lightboxSeq = 0;
+    this.onDocumentKeydown = (event) => {
+      if (event.key === 'Escape' && this.lightbox && !this.lightbox.hidden) {
+        event.preventDefault();
+        this.closeLightbox();
+      }
+    };
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -151,6 +415,28 @@ export class Widget {
     this.composerForm = this.shadow.querySelector('.csn-composer');
     this.composer = this.shadow.querySelector('.csn-composer textarea');
     this.sendBtn = this.shadow.querySelector('.csn-send');
+    this.attachBtn = this.shadow.querySelector('.csn-attach');
+    this.attachmentInput = this.shadow.querySelector('.csn-attachment-input');
+    this.attachmentInput.accept = ATTACHMENT_ACCEPT;
+    this.attachmentPreviewsEl = this.shadow.querySelector('.csn-attachment-previews');
+    this.lightbox = this.shadow.querySelector('.csn-lightbox');
+    this.lightboxImage = this.shadow.querySelector('.csn-lightbox-image');
+    this.lightboxPdf = this.shadow.querySelector('.csn-lightbox-pdf');
+    this.lightboxCloseBtn = this.shadow.querySelector('.csn-lightbox-close');
+
+    this.lightbox.addEventListener('click', (event) => {
+      // Backdrop only — clicking the image/PDF itself keeps the preview open.
+      if (event.target === this.lightbox) this.closeLightbox();
+    });
+    this.lightboxCloseBtn.addEventListener('click', () => this.closeLightbox());
+    // The backdrop's own fade-out finishing ends the close; a timer in
+    // closeLightbox() covers browsers where transitionend never fires.
+    this.lightbox.addEventListener('transitionend', (event) => {
+      if (event.target === this.lightbox && event.propertyName === 'opacity') {
+        this.lightboxFinishClose?.();
+      }
+    });
+    document.addEventListener('keydown', this.onDocumentKeydown);
 
     this.bubble.addEventListener('click', () => this.openChat());
     this.shadow.querySelector('.csn-close-btn').addEventListener('click', () => this.closeChat());
@@ -161,7 +447,14 @@ export class Widget {
     });
     this.composer.addEventListener('input', () => this.updateComposer());
     this.composer.addEventListener('keydown', (event) => this.onComposerKey(event));
+    this.attachBtn.addEventListener('click', () => this.attachmentInput.click());
+    this.attachmentInput.addEventListener('change', (event) => {
+      this.addSelectedFiles([...(event.target.files || [])]);
+      // Reset, so picking the same file again still fires change.
+      event.target.value = '';
+    });
 
+    this.renderAttachmentChips();
     this.updateComposer();
   }
 
@@ -218,50 +511,460 @@ export class Widget {
     this.config.onMessage?.(message);
   }
 
+  // What a bubble shows, as a comparable string: if a message's content
+  // changes under the same id (the greeting swapping on setLocale()), the
+  // bubble's contents are updated in place instead of rebuilt.
+  bubbleSig(message) {
+    return JSON.stringify([
+      message.from,
+      message.text || '',
+      message.strong || '',
+      message.rest || '',
+      message.files || [],
+      message.note || '',
+    ]);
+  }
+
+  // Append message text with its links clickable, like WhatsApp /
+  // Messenger: text nodes and <a> elements only, never innerHTML.
+  appendLinkified(parent, value) {
+    const text = String(value || '');
+    let cursor = 0;
+    for (const { raw, href, index } of findUrls(text)) {
+      if (index > cursor) parent.append(document.createTextNode(text.slice(cursor, index)));
+      const link = document.createElement('a');
+      link.className = 'csn-message-link';
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = raw;
+      parent.append(link);
+      cursor = index + raw.length;
+    }
+    if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  // The preview metadata for a URL, from the cache when it was already
+  // fetched (successfully or not) this session.
+  linkPreview(url) {
+    if (!this.linkPreviewCache.has(url)) {
+      this.linkPreviewCache.set(url, this.fetchLinkPreview(url).catch(() => null));
+    }
+    return this.linkPreviewCache.get(url);
+  }
+
+  // Fetch a link's preview metadata. With a host `linkPreviewUrl`
+  // endpoint, that endpoint returns the metadata as JSON — the reliable
+  // path, since it can read Open Graph tags server-side. Without one,
+  // the page itself is fetched and parsed; most sites block that with
+  // CORS, which fails silently (no card, the link stays clickable).
+  async fetchLinkPreview(url) {
+    try {
+      const endpoint = this.config.linkPreviewUrl;
+      if (endpoint) {
+        const separator = endpoint.includes('?') ? '&' : '?';
+        const response = await fetch(`${endpoint}${separator}url=${encodeURIComponent(url)}`, {
+          headers: { Accept: 'application/json' },
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        });
+        if (!response.ok) return null;
+        return normalisePreview(await response.json(), url);
+      }
+
+      const response = await fetch(url, {
+        headers: { Accept: 'text/html' },
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok) return null;
+      return parseLinkPreview(await response.text(), url);
+    } catch {
+      return null;
+    }
+  }
+
+  // The preview card for a link: image, site/domain, title and
+  // description — the whole card opens the link in a new tab. Every
+  // text goes in with textContent, never innerHTML.
+  linkPreviewCard(url, preview) {
+    const card = document.createElement('a');
+    card.className = 'csn-link-preview';
+    card.href = url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.dataset.url = url;
+
+    if (preview.image) {
+      const image = document.createElement('img');
+      image.className = 'csn-link-preview-image';
+      image.src = preview.image;
+      image.alt = '';
+      card.append(image);
+    }
+
+    const body = document.createElement('span');
+    body.className = 'csn-link-preview-body';
+    if (preview.siteName) {
+      const site = document.createElement('span');
+      site.className = 'csn-link-preview-site';
+      site.textContent = preview.siteName;
+      body.append(site);
+    }
+    if (preview.title) {
+      const title = document.createElement('span');
+      title.className = 'csn-link-preview-title';
+      title.textContent = preview.title;
+      body.append(title);
+    }
+    if (preview.description) {
+      const description = document.createElement('span');
+      description.className = 'csn-link-preview-description';
+      description.textContent = preview.description;
+      body.append(description);
+    }
+    card.append(body);
+    return card;
+  }
+
+  // Show the preview card for a message's first link, once its metadata
+  // arrives. Nothing shows while loading; the card is inserted into its
+  // own bubble (before the anchor fillBubble left for it), so the rest
+  // of the list is never rebuilt. A direct image/video/PDF link is shown
+  // inline by fillBubble instead — never both.
+  addLinkPreview(bubble, message, anchor, first) {
+    if (!first || mediaKind(first.href)) return;
+    this.linkPreview(first.href)
+      .then((preview) => {
+        if (!preview || anchor.parentNode !== bubble) return;
+        if (bubble.querySelector('.csn-link-preview')) return;
+        bubble.insertBefore(this.linkPreviewCard(first.href, preview), anchor);
+        this.scrollToBottom();
+      })
+      .catch(() => {});
+  }
+
+  // A PDF shown as a preview box in a bubble: the browser's native
+  // viewer (first page, toolbar/panes hidden where the fragment is
+  // supported) over a file-name bar. The inline iframe takes no pointer
+  // events, so it can never trap the chat's scroll or touch — the
+  // transparent button over it opens the full PDF in the lightbox. The
+  // name bar is a plain link to the PDF in a new tab, so it still works
+  // as a fallback when the inline viewer cannot load.
+  pdfPreviewElement(src, label) {
+    const box = document.createElement('div');
+    box.className = 'csn-pdf-preview';
+
+    const frame = document.createElement('iframe');
+    frame.className = 'csn-pdf-preview-frame';
+    frame.src = `${src}${src.includes('#') ? '&' : '#'}toolbar=0&navpanes=0`;
+    frame.title = label;
+    frame.loading = 'lazy';
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    box.append(frame);
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'csn-pdf-preview-open';
+    open.title = label;
+    open.setAttribute('aria-label', `Open PDF preview: ${label}`);
+    open.addEventListener('click', () => this.openLightbox(src, label, open, 'pdf'));
+    box.append(open);
+
+    const name = document.createElement('a');
+    name.className = 'csn-pdf-preview-name';
+    name.href = src;
+    name.target = '_blank';
+    name.rel = 'noopener noreferrer';
+    name.title = label;
+    name.textContent = `📄 ${label}`;
+    box.append(name);
+
+    return box;
+  }
+
+  // An image, video or PDF shown inline in a bubble, like WhatsApp /
+  // Messenger. An image is a thumbnail button — clicking it opens the
+  // full preview (lightbox). A video plays inline with its controls. A
+  // PDF shows in a preview box — clicking it opens the full viewer in
+  // the lightbox. The src is set as a DOM property and only ever an
+  // http(s) address (checked by the caller), never innerHTML.
+  mediaElement(src, kind, label) {
+    if (kind === 'pdf') return this.pdfPreviewElement(src, label);
+
+    if (kind === 'video') {
+      const video = document.createElement('video');
+      video.className = 'csn-message-media csn-message-video';
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+      video.src = src;
+      video.title = label;
+      video.setAttribute('aria-label', label);
+      video.textContent = label;
+      return video;
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'csn-message-media-button';
+    button.title = label;
+    button.setAttribute('aria-label', `Open image preview: ${label}`);
+
+    const image = document.createElement('img');
+    image.className = 'csn-message-media csn-message-image';
+    image.src = src;
+    image.alt = label;
+    image.title = label;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    button.append(image);
+    button.addEventListener('click', () => this.openLightbox(src, label, button));
+    return button;
+  }
+
+  // Full image/PDF preview over the chat, inside the Shadow DOM so the
+  // host page's CSS cannot break it. A PDF gets the browser's full
+  // viewer (no toolbar=0 fragment) so every page can be read and
+  // scrolled. Opening/closing never touches the chat panel's state.
+  openLightbox(src, label, returnFocus, kind = 'image') {
+    const safeSrc = safeHttpUrl(src);
+    if (!safeSrc || !this.lightbox) return;
+    this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
+
+    if (kind === 'pdf') {
+      this.lightboxImage.hidden = true;
+      this.lightboxImage.removeAttribute('src');
+      this.lightboxImage.alt = '';
+      this.lightboxPdf.src = safeSrc;
+      this.lightboxPdf.title = label || 'PDF preview';
+      this.lightboxPdf.hidden = false;
+      this.lightbox.setAttribute('aria-label', label ? `PDF preview: ${label}` : 'PDF preview');
+      this.lightboxCloseBtn.setAttribute('aria-label', 'Close PDF preview');
+    } else {
+      this.lightboxPdf.hidden = true;
+      this.lightboxPdf.removeAttribute('src');
+      this.lightboxImage.src = safeSrc;
+      this.lightboxImage.alt = label || '';
+      this.lightboxImage.hidden = false;
+      this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
+      this.lightboxCloseBtn.setAttribute('aria-label', 'Close image preview');
+    }
+
+    // Reopening while a close fade is still running cancels the pending
+    // hide, so the preview simply fades back in.
+    this.cancelLightboxClose();
+    const seq = ++this.lightboxSeq;
+    this.lightbox.hidden = false;
+    this.lightboxCloseBtn.focus();
+    // Shown first without the open class (faded out, slightly scaled
+    // down), then the class lands next frame so the transition runs —
+    // the same pattern as the panel's csn-entering animation.
+    requestAnimationFrame(() => {
+      if (seq === this.lightboxSeq && !this.lightbox.hidden && !this.lightboxClosing) {
+        this.lightbox.classList.add('csn-lightbox-open');
+      }
+    });
+  }
+
+  // Visitors who ask their system for reduced motion get the preview
+  // instantly, with no fade or zoom.
+  prefersReducedMotion() {
+    try {
+      return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  }
+
+  cancelLightboxClose() {
+    if (this.lightboxCloseTimer) clearTimeout(this.lightboxCloseTimer);
+    this.lightboxCloseTimer = null;
+    this.lightboxFinishClose = null;
+    this.lightboxClosing = false;
+  }
+
+  closeLightbox() {
+    if (!this.lightbox || this.lightbox.hidden || this.lightboxClosing) return;
+    this.lightboxSeq++;
+    this.lightbox.classList.remove('csn-lightbox-open');
+
+    const finish = () => {
+      this.cancelLightboxClose();
+      this.lightbox.hidden = true;
+      // Cleared only once the fade is over, so the image/PDF does not
+      // vanish from under the fading backdrop.
+      this.lightboxImage.removeAttribute('src');
+      this.lightboxImage.alt = '';
+      this.lightboxPdf.hidden = true;
+      this.lightboxPdf.removeAttribute('src');
+      const returnFocus = this.lightboxReturnFocus;
+      this.lightboxReturnFocus = null;
+      if (returnFocus?.isConnected) returnFocus.focus();
+    };
+
+    if (this.prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    // Fade/zoom out first; transitionend (see buildDom) or this fallback
+    // timer then hides the overlay for real.
+    this.lightboxClosing = true;
+    this.lightboxFinishClose = finish;
+    this.lightboxCloseTimer = setTimeout(finish, LIGHTBOX_MS + 60);
+  }
+
+  // One attachment sent with a message: an image/video/PDF shows inline,
+  // anything else keeps the plain "📎 name" file link. An attachment
+  // whose address is not http(s) is skipped rather than rendered.
+  attachmentElement(file) {
+    const rawSrc = file?.src || file?.url || '';
+    // A file the visitor just picked shows from its local object URL.
+    // Only descriptors this widget created carry `local`, so a remote
+    // message still cannot smuggle a blob:/data: address in.
+    const src =
+      file?.local && typeof rawSrc === 'string' && rawSrc.startsWith('blob:')
+        ? rawSrc
+        : safeHttpUrl(rawSrc);
+    if (!src) return null;
+    const label = fileLabel(file, src);
+    const kind = mediaKind(file);
+    if (kind) return this.mediaElement(src, kind, label);
+
+    const link = document.createElement('a');
+    link.className = 'csn-file-link';
+    link.href = src;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `📎 ${label}`;
+    return link;
+  }
+
+  // Fill a bubble with a message's contents. Built with DOM APIs on
+  // purpose: a visitor's message (or an operator's) is never parsed as
+  // HTML.
+  fillBubble(bubble, message) {
+    bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
+    bubble.replaceChildren();
+    this.appendLinkified(bubble, message.text || '');
+    if (message.strong) {
+      const strong = document.createElement('strong');
+      strong.textContent = message.strong;
+      bubble.append(strong);
+    }
+    if (message.rest) this.appendLinkified(bubble, message.rest);
+
+    // Invisible anchor where the link preview card will land, below the
+    // text and above any files / note, when its metadata arrives. When
+    // the first link is a direct image/video/PDF file, the media itself
+    // shows inline here instead of a preview card — no double preview;
+    // the link in the text stays clickable either way.
+    const previewAnchor = document.createComment('csn-link-preview');
+    bubble.append(previewAnchor);
+    const firstLink = findUrls(message.text)[0] || findUrls(message.rest)[0];
+    const firstLinkKind = firstLink ? mediaKind(firstLink.href) : null;
+    if (firstLink && firstLinkKind) {
+      bubble.insertBefore(
+        this.mediaElement(firstLink.href, firstLinkKind, fileLabel(null, firstLink.href)),
+        previewAnchor,
+      );
+    } else {
+      this.addLinkPreview(bubble, message, previewAnchor, firstLink);
+    }
+
+    for (const file of message.files || []) {
+      const attachment = this.attachmentElement(file);
+      if (attachment) bubble.append(attachment);
+    }
+
+    if (message.note) {
+      const note = document.createElement('small');
+      note.textContent = message.note;
+      bubble.append(note);
+    }
+  }
+
   render() {
-    // Message bubbles. Built with DOM APIs on purpose: a visitor's message
-    // (or an operator's) is never parsed as HTML.
-    this.messagesEl.replaceChildren();
+    // Append-only message bubbles, keyed by message id: a new message
+    // appends one bubble, a socket typing event touches none — the list
+    // is never torn down and rebuilt (that flashed like a reload and
+    // dropped the phone/name form's focus). Bubbles whose message is gone
+    // (start() / resume() reset this.messages) are removed.
+    const liveIds = new Set();
+    for (const message of this.messages) {
+      if (message.id === undefined) message.id = ++this.messageId;
+      liveIds.add(message.id);
+    }
+    for (const [id, bubble] of this.bubbleEls) {
+      if (!liveIds.has(id)) {
+        bubble.remove();
+        this.bubbleEls.delete(id);
+        this.bubbleSigs.delete(id);
+      }
+    }
+
+    // New bubbles go in before the dynamic elements (typing dots, then
+    // the step form), which always sit after the messages.
+    const dynamicEl = () => {
+      if (this.typingEl?.parentNode === this.messagesEl) return this.typingEl;
+      if (this.stepFormEl?.parentNode === this.messagesEl) return this.stepFormEl;
+      return null;
+    };
 
     for (const message of this.messages) {
-      const bubble = document.createElement('p');
-      bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
-      bubble.append(document.createTextNode(message.text || ''));
-      if (message.strong) {
-        const strong = document.createElement('strong');
-        strong.textContent = message.strong;
-        bubble.append(strong);
+      let bubble = this.bubbleEls.get(message.id);
+      if (!bubble) {
+        bubble = document.createElement('p');
+        this.fillBubble(bubble, message);
+        this.bubbleEls.set(message.id, bubble);
+        this.bubbleSigs.set(message.id, this.bubbleSig(message));
+        this.messagesEl.insertBefore(bubble, dynamicEl());
+      } else if (this.bubbleSigs.get(message.id) !== this.bubbleSig(message)) {
+        // Same message, new wording (setLocale() greeting swap): update
+        // the contents, keep the element.
+        this.fillBubble(bubble, message);
+        this.bubbleSigs.set(message.id, this.bubbleSig(message));
       }
-      if (message.rest) bubble.append(document.createTextNode(message.rest));
-
-      for (const file of message.files || []) {
-        const link = document.createElement('a');
-        link.href = file.src;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = `📎 ${file.name}`;
-        bubble.append(link);
-      }
-
-      if (message.note) {
-        const note = document.createElement('small');
-        note.textContent = message.note;
-        bubble.append(note);
-      }
-
-      this.messagesEl.append(bubble);
     }
 
+    // Typing dots: one element, shown/hidden — never rebuilt per event.
     if (this.typing || this.replying) {
-      const dots = document.createElement('div');
-      dots.className = 'csn-typing';
-      dots.append(document.createElement('span'), document.createElement('span'), document.createElement('span'));
-      this.messagesEl.append(dots);
+      if (!this.typingEl) {
+        this.typingEl = document.createElement('div');
+        this.typingEl.className = 'csn-typing';
+        this.typingEl.append(
+          document.createElement('span'),
+          document.createElement('span'),
+          document.createElement('span'),
+        );
+        this.messagesEl.insertBefore(
+          this.typingEl,
+          this.stepFormEl?.parentNode === this.messagesEl ? this.stepFormEl : null,
+        );
+      }
+    } else if (this.typingEl) {
+      this.typingEl.remove();
+      this.typingEl = null;
     }
 
-    if (!this.typing) {
-      if (this.step === 'phone') this.messagesEl.append(this.phoneForm());
-      if (this.step === 'name') this.messagesEl.append(this.nameForm());
+    // Phone / name form: while the same step is showing, the existing
+    // form stays — recreating it would drop the visitor's focus and
+    // typed value on every socket event. Its texts (locale, phone error)
+    // are updated in place instead.
+    const formStep = !this.typing && (this.step === 'phone' || this.step === 'name') ? this.step : null;
+    if (!formStep) {
+      this.stepFormEl?.remove();
+      this.stepFormEl = null;
+      this.stepFormStep = null;
+    } else if (this.stepFormEl && this.stepFormStep === formStep) {
+      this.updateStepForm();
+    } else {
+      this.stepFormEl?.remove();
+      this.stepFormEl = formStep === 'phone' ? this.phoneForm() : this.nameForm();
+      this.stepFormStep = formStep;
+      this.messagesEl.append(this.stepFormEl);
     }
 
     // Quick-reply chips, only on the greeting step — and only when the
@@ -282,6 +985,47 @@ export class Widget {
 
     this.updateComposer();
     this.scrollToBottom();
+  }
+
+  // Refresh the showing phone/name form's texts in place — locale strings
+  // and the phone error — without recreating it, so the input keeps its
+  // value and focus.
+  updateStepForm() {
+    const form = this.stepFormEl;
+    if (!form) return;
+
+    if (this.stepFormStep === 'phone') {
+      const input = form.querySelector('input');
+      input.placeholder = this.t.phonePlaceholder;
+      input.setAttribute('aria-label', this.t.phoneAriaLabel);
+      if (input.value !== this.phone) input.value = this.phone;
+      this.phoneField = input;
+
+      let error = form.querySelector('.csn-error');
+      if (this.phoneError) {
+        if (!error) {
+          error = document.createElement('p');
+          error.className = 'csn-error';
+          form.insertBefore(error, form.querySelector('.csn-privacy'));
+        }
+        error.textContent = this.phoneError;
+      } else {
+        error?.remove();
+      }
+
+      form.querySelector('.csn-privacy').textContent = this.t.phonePrivacy;
+      form.querySelector('.csn-form-actions button').textContent = this.t.phoneContinue;
+    } else if (this.stepFormStep === 'name') {
+      const input = form.querySelector('input');
+      input.placeholder = this.t.namePlaceholder;
+      input.setAttribute('aria-label', this.t.namePlaceholder);
+      if (input.value !== this.name) input.value = this.name;
+      this.nameField = input;
+
+      const [skip, submit] = form.querySelectorAll('.csn-form-actions button');
+      skip.textContent = this.t.nameSkip;
+      submit.textContent = this.t.phoneContinue;
+    }
   }
 
   phoneForm() {
@@ -372,10 +1116,134 @@ export class Widget {
     return form;
   }
 
+  // ---------- attachments (opt-in) ----------
+
+  // Turn the attach button on/off live. Turning it off drops any files
+  // picked but not sent; the open chat is kept either way.
+  setAttachment(value) {
+    this.attachmentEnabled = value === true;
+    this.config.attachment = this.attachmentEnabled;
+    if (!this.attachmentEnabled) this.clearSelectedFiles();
+    this.renderAttachmentChips();
+    this.updateComposer();
+  }
+
+  clearSelectedFiles() {
+    for (const selected of this.selectedFiles) {
+      if (selected.url) {
+        try { URL.revokeObjectURL(selected.url); } catch { /* already gone */ }
+      }
+    }
+    this.selectedFiles = [];
+  }
+
+  // Files the visitor picked: validated (count, size, type), previewed
+  // as chips above the composer, sent with the next message. A rejected
+  // file gets one localized bot message per reason, and is not queued.
+  addSelectedFiles(files) {
+    if (!this.attachmentEnabled || this.locked || this.typing) return;
+    const errors = new Set();
+
+    for (const file of files) {
+      if (this.selectedFiles.length >= MAX_ATTACHMENTS) {
+        errors.add(this.t.attachmentTooMany);
+        continue;
+      }
+      if (!isAllowedAttachment(file)) {
+        errors.add(this.t.attachmentTypeNotAllowed);
+        continue;
+      }
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        errors.add(this.t.attachmentTooLarge);
+        continue;
+      }
+      let url = '';
+      try {
+        url = URL.createObjectURL(file);
+      } catch {
+        url = '';
+      }
+      this.selectedFiles.push({ id: ++this.selectedFileId, file, url });
+    }
+
+    this.renderAttachmentChips();
+    this.updateComposer();
+    for (const error of errors) this.pushMessage({ from: 'bot', text: error });
+  }
+
+  removeSelectedFile(id) {
+    const index = this.selectedFiles.findIndex((selected) => selected.id === id);
+    if (index === -1) return;
+    const [removed] = this.selectedFiles.splice(index, 1);
+    if (removed.url) {
+      try { URL.revokeObjectURL(removed.url); } catch { /* already gone */ }
+    }
+    this.renderAttachmentChips();
+    this.updateComposer();
+  }
+
+  // Preview chips for the picked files. Rebuilt only when the selection
+  // (or locale) changes — never on a socket event, so a remove button
+  // keeps focus while the team is typing.
+  renderAttachmentChips() {
+    if (!this.attachmentPreviewsEl) return;
+    const show = this.attachmentEnabled && this.selectedFiles.length > 0;
+    this.attachmentPreviewsEl.hidden = !show;
+    this.attachmentPreviewsEl.replaceChildren();
+    if (!show) return;
+
+    for (const selected of this.selectedFiles) {
+      const chip = document.createElement('div');
+      chip.className = 'csn-attachment-chip';
+
+      if (selected.url && mediaKind({ name: selected.file.name, type: selected.file.type }) === 'image') {
+        const thumb = document.createElement('img');
+        thumb.className = 'csn-attachment-thumb';
+        thumb.src = selected.url;
+        thumb.alt = '';
+        chip.append(thumb);
+      }
+
+      const meta = document.createElement('span');
+      meta.className = 'csn-attachment-meta';
+      const name = document.createElement('span');
+      name.className = 'csn-attachment-name';
+      name.textContent = selected.file.name;
+      name.title = selected.file.name;
+      const size = document.createElement('span');
+      size.className = 'csn-attachment-size';
+      size.textContent = formatFileSize(selected.file.size);
+      meta.append(name, size);
+      chip.append(meta);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'csn-attachment-remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `${this.t.removeAttachment}: ${selected.file.name}`);
+      remove.title = this.t.removeAttachment;
+      remove.addEventListener('click', () => this.removeSelectedFile(selected.id));
+      chip.append(remove);
+
+      this.attachmentPreviewsEl.append(chip);
+    }
+  }
+
   updateComposer() {
     this.composer.placeholder = this.locked ? this.t.composerLockedPlaceholder : this.t.composerPlaceholder;
     this.composer.disabled = this.locked;
-    this.sendBtn.disabled = this.locked || this.typing || !this.composer.value.trim();
+    const hasText = !!this.composer.value.trim();
+    const hasFiles = this.attachmentEnabled && this.selectedFiles.length > 0;
+    this.sendBtn.disabled = this.locked || this.typing || (!hasText && !hasFiles);
+    // The attach button exists only when the host opted in, and follows
+    // the composer's locking (phone/name steps, bot typing).
+    this.attachBtn.hidden = !this.attachmentEnabled;
+    this.attachBtn.disabled = this.locked || this.typing;
+    this.attachBtn.setAttribute('aria-label', this.t.attachFile);
+    this.attachBtn.title = this.t.attachFile;
+    if (this.attachmentPreviewsEl) {
+      this.attachmentPreviewsEl.hidden = !(this.attachmentEnabled && this.selectedFiles.length > 0);
+    }
   }
 
   scrollToBottom() {
@@ -429,6 +1297,9 @@ export class Widget {
     this.phoneError = '';
     this.name = '';
     this.firstMessage = '';
+    this.firstAttachments = [];
+    this.clearSelectedFiles();
+    this.renderAttachmentChips();
 
     this.botSay(this.greetingMessage());
   }
@@ -481,17 +1352,39 @@ export class Widget {
 
   send(text) {
     const body = (text ?? this.composer.value).trim();
-    if (!body || this.locked || this.typing) return;
+    // Picked files go with a composer send; a suggestion chip (explicit
+    // text) sends only its text and leaves the picked files queued.
+    const picked = text === undefined && this.attachmentEnabled ? this.selectedFiles : [];
+    if ((!body && !picked.length) || this.locked || this.typing) return;
+
+    const files = picked.map((selected) => selected.file);
+    const descriptors = picked.map((selected) => ({
+      src: selected.url,
+      name: selected.file.name,
+      type: selected.file.type,
+      local: true,
+    }));
 
     this.composer.value = '';
+    if (picked.length) {
+      // The object URLs now belong to the optimistic bubble below, so
+      // they are kept, not revoked.
+      this.selectedFiles = [];
+      this.renderAttachmentChips();
+    }
     this.updateComposer();
-    this.pushMessage({ from: 'user', text: body });
+    this.pushMessage({
+      from: 'user',
+      text: body,
+      ...(descriptors.length ? { files: descriptors } : {}),
+    });
 
     if (this.step === 'greet') {
       this.firstMessage = body;
+      this.firstAttachments = files;
       this.askPhone();
     } else {
-      this.post(body);
+      this.post(body, files);
     }
   }
 
@@ -598,13 +1491,17 @@ export class Widget {
       // The reply shows with the chat's history the next time it is opened.
     }
 
-    if (current === this.run) this.post(this.firstMessage);
+    if (current === this.run) {
+      const firstFiles = this.firstAttachments;
+      this.firstAttachments = [];
+      this.post(this.firstMessage, firstFiles);
+    }
   }
 
   // Sends the visitor's message to the team, once the ones before it have
   // gone, so Helpdesk keeps them in the order written; the reply comes on
   // the socket (onChatEvent).
-  post(body) {
+  post(body, files = []) {
     const current = this.run;
 
     // Helpdesk drops a reply being written when the visitor writes again:
@@ -614,7 +1511,11 @@ export class Widget {
 
     this.sending = this.sending.then(async () => {
       try {
-        await this.api.sendMessage(this.token, body);
+        if (files.length) {
+          await this.api.sendMessageWithAttachments(this.token, body, files);
+        } else {
+          await this.api.sendMessage(this.token, body);
+        }
       } catch (error) {
         if (current !== this.run) return;
 
@@ -624,10 +1525,14 @@ export class Widget {
         if (error.status === 401) {
           this.signOut();
 
+          // The File objects are kept in memory, so an attachment
+          // message goes out again after re-signup, files included.
           if (this.locked) {
-            this.firstMessage = `${this.firstMessage}\n\n${body}`;
+            this.firstMessage = this.firstMessage ? `${this.firstMessage}\n\n${body}` : body;
+            this.firstAttachments = [...this.firstAttachments, ...files];
           } else {
             this.firstMessage = body;
+            this.firstAttachments = files;
             this.askPhone();
           }
 
@@ -774,6 +1679,7 @@ export class Widget {
       this.messages[0] = { id: this.messages[0].id, from: 'bot', ...this.greetingMessage() };
     }
     this.applyTheme();
+    this.renderAttachmentChips();
     this.render();
   }
 
@@ -832,6 +1738,9 @@ export class Widget {
   }
 
   destroy() {
+    this.clearSelectedFiles();
+    this.cancelLightboxClose();
+    document.removeEventListener('keydown', this.onDocumentKeydown);
     this.socket.disconnect();
     this.host.remove();
   }

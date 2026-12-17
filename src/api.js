@@ -23,15 +23,24 @@ export class HelpdeskApi {
     this.headers = { ...this.headers, ...headers };
   }
 
-  buildHeaders(extra = {}) {
+  buildHeaders(extra = {}, { contentType = true } = {}) {
     const headers = {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
+      ...(contentType ? { 'Content-Type': 'application/json' } : {}),
       'X-Requested-With': 'XMLHttpRequest',
       'Accept-Language': this.locale,
       ...this.headers,
       ...extra,
     };
+
+    // A multipart upload must not carry a manual Content-Type — the
+    // browser sets it, with the form boundary. Drop one a host header
+    // may have set, whatever case it used.
+    if (!contentType) {
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'content-type') delete headers[key];
+      }
+    }
 
     if (this.siteKey && !headers['X-Site-Key']) {
       headers['X-Site-Key'] = this.siteKey;
@@ -40,13 +49,16 @@ export class HelpdeskApi {
     return headers;
   }
 
-  async request(path, { method = 'GET', body, token } = {}) {
-    const headers = this.buildHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+  async request(path, { method = 'GET', body, formData, token } = {}) {
+    const headers = this.buildHeaders(
+      token ? { Authorization: `Bearer ${token}` } : {},
+      { contentType: !formData },
+    );
 
     const response = await fetch(`${this.apiUrl}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
 
     const data = await response.json().catch(() => ({}));
@@ -94,6 +106,26 @@ export class HelpdeskApi {
       method: 'POST',
       token,
       body: { message, type: this.type, site_key: this.siteKey },
+    });
+  }
+
+  // Same endpoint, multipart: the message (possibly empty) plus each
+  // file as `attachments[]` — the Laravel-style array Helpdesk reads
+  // with $request->file('attachments'). No manual Content-Type: the
+  // browser sets the multipart boundary (see buildHeaders).
+  async sendMessageWithAttachments(token, message, files) {
+    const formData = new FormData();
+    formData.append('message', message ?? '');
+    formData.append('type', this.type);
+    formData.append('site_key', this.siteKey);
+    for (const file of files || []) {
+      formData.append('attachments[]', file, file.name);
+    }
+
+    return this.request('/v1/chat-app/send-message', {
+      method: 'POST',
+      token,
+      formData,
     });
   }
 }
