@@ -13,6 +13,10 @@
   --csn-ink: #1f1f1d;
   --csn-ink-muted: #6b6a67;
   --csn-line: #e7e6e2;
+  --csn-success: #16a34a;
+  --csn-success-dark: #15803d;
+  --csn-surface-green: #f0fdf4;
+  --csn-line-green: #bbf7d0;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--csn-ink);
 }
@@ -31,8 +35,8 @@ button {
 
 .csn-bubble {
   position: fixed;
-  bottom: 24px;
-  right: 16px;
+  bottom: var(--csn-offset-bottom, 24px);
+  right: var(--csn-offset-right, 16px);
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -59,16 +63,34 @@ button {
 
 :host([data-position='bottom-left']) .csn-bubble {
   right: auto;
-  left: 16px;
+  left: var(--csn-offset-left, 16px);
+}
+
+/* Top positions: the bubble hangs from the top edge instead of the
+   bottom one — `theme.top` sets how far down, `theme.bottom` is ignored. */
+:host([data-position='top-right']) .csn-bubble {
+  bottom: auto;
+  top: var(--csn-offset-top, 24px);
+}
+
+:host([data-position='top-left']) .csn-bubble {
+  bottom: auto;
+  top: var(--csn-offset-top, 24px);
+  right: auto;
+  left: var(--csn-offset-left, 16px);
 }
 
 @media (min-width: 640px) {
   .csn-bubble {
-    right: 24px;
+    right: var(--csn-offset-right, 24px);
   }
 
   :host([data-position='bottom-left']) .csn-bubble {
-    left: 24px;
+    left: var(--csn-offset-left, 24px);
+  }
+
+  :host([data-position='top-left']) .csn-bubble {
+    left: var(--csn-offset-left, 24px);
   }
 }
 
@@ -76,14 +98,25 @@ button {
 
 .csn-panel {
   position: fixed;
-  inset: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #fff;
+  /* Belt and braces: whatever the position/offset combination, the
+     panel can never be taller or wider than the viewport, so the
+     header can never be pushed off the top of the screen. Viewport
+     units, not percentages — a percentage height on a fixed element
+     resolves against its containing block, which a host page can make
+     taller than the viewport (e.g. a transformed ancestor). */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  max-width: calc(100vw - 24px);
+  max-width: calc(100dvw - 24px);
   transform-origin: bottom right;
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out,
+    top 0.2s ease-out, right 0.2s ease-out, bottom 0.2s ease-out, left 0.2s ease-out,
+    border-radius 0.2s ease-out;
 }
 
 .csn-panel[hidden] {
@@ -94,31 +127,130 @@ button {
   transform-origin: bottom left;
 }
 
+:host([data-position='top-right']) .csn-panel {
+  transform-origin: top right;
+}
+
+:host([data-position='top-left']) .csn-panel {
+  transform-origin: top left;
+}
+
+/* Small screens: a floating card over the site, like desktop — never
+   full-bleed. The 12px margins (plus the safe-area insets, so a notch
+   or home indicator never covers the header or composer) keep the site
+   visible around the card, and the height is in dvh (vh fallback) so
+   the mobile URL bar / keyboard resizing the visual viewport shrinks
+   the card instead of pushing its header off the top. The card spans
+   nearly the full width whichever corner it is anchored to. */
+@media (max-width: 639px) {
+  .csn-panel {
+    --csn-safe-top: env(safe-area-inset-top, 0px);
+    --csn-safe-right: env(safe-area-inset-right, 0px);
+    --csn-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --csn-safe-left: env(safe-area-inset-left, 0px);
+    right: calc(12px + var(--csn-safe-right));
+    bottom: calc(12px + var(--csn-safe-bottom));
+    left: calc(12px + var(--csn-safe-left));
+    width: auto;
+    height: calc(100vh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));
+    height: calc(100dvh - 24px - var(--csn-safe-top) - var(--csn-safe-bottom));
+    border-radius: 22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+  }
+
+  :host([data-position^='top-']) .csn-panel {
+    top: calc(12px + var(--csn-safe-top));
+    bottom: auto;
+  }
+
+  /* Expanded on mobile goes (near) full-screen: edge to edge, square
+     corners, still inside the safe areas so the header stays visible. */
+  .csn-panel.csn-expanded,
+  :host([data-position^='top-']) .csn-panel.csn-expanded {
+    top: var(--csn-safe-top);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    height: calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    /* Edge to edge inside the safe areas, so the general viewport
+       caps above must not shrink it back to a card. */
+    max-height: calc(100vh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    max-height: calc(100dvh - var(--csn-safe-top) - var(--csn-safe-bottom));
+    max-width: 100vw;
+    max-width: 100dvw;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
 @media (min-width: 640px) {
   .csn-panel {
     inset: auto;
-    right: 20px;
-    bottom: 20px;
-    width: 480px;
-    height: min(720px, calc(100% - 40px));
+    right: var(--csn-offset-right, 20px);
+    bottom: var(--csn-offset-bottom, 20px);
+    /* Viewport units, not percentages: on a short viewport (or a host
+       page whose containing block is taller than the viewport) a
+       percentage height can leave the panel taller than the screen,
+       and anchored to the bottom its header goes off the top. dvh/dvw
+       (vh/vw fallback) always measure the actual viewport. */
+    width: min(480px, calc(100vw - 40px));
+    width: min(480px, calc(100dvw - 40px));
+    height: min(720px, calc(100vh - 40px));
+    height: min(720px, calc(100dvh - 40px));
     border-radius: 22px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
   }
 
   .csn-panel.csn-expanded {
-    width: min(880px, calc(100% - 40px));
-    height: calc(100% - 40px);
+    width: min(880px, calc(100vw - 40px));
+    width: min(880px, calc(100dvw - 40px));
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
   }
 
   :host([data-position='bottom-left']) .csn-panel {
     right: auto;
-    left: 20px;
+    left: var(--csn-offset-left, 20px);
+  }
+
+  /* Top positions: the panel hangs from the top edge — `theme.top`
+     sets how far down it starts, and its height leaves the same
+     distance at the bottom as a bottom panel would. */
+  :host([data-position='top-right']) .csn-panel {
+    bottom: auto;
+    top: var(--csn-offset-top, 20px);
+    height: min(720px, calc(100vh - var(--csn-offset-top, 20px) - 20px));
+    height: min(720px, calc(100dvh - var(--csn-offset-top, 20px) - 20px));
+  }
+
+  :host([data-position='top-right']) .csn-panel.csn-expanded {
+    height: calc(100vh - var(--csn-offset-top, 20px) - 20px);
+    height: calc(100dvh - var(--csn-offset-top, 20px) - 20px);
+  }
+
+  :host([data-position='top-left']) .csn-panel {
+    bottom: auto;
+    top: var(--csn-offset-top, 20px);
+    right: auto;
+    left: var(--csn-offset-left, 20px);
+    height: min(720px, calc(100vh - var(--csn-offset-top, 20px) - 20px));
+    height: min(720px, calc(100dvh - var(--csn-offset-top, 20px) - 20px));
+  }
+
+  :host([data-position='top-left']) .csn-panel.csn-expanded {
+    height: calc(100vh - var(--csn-offset-top, 20px) - 20px);
+    height: calc(100dvh - var(--csn-offset-top, 20px) - 20px);
   }
 }
 
 .csn-panel.csn-entering {
   opacity: 0;
   transform: translateY(12px) scale(0.95);
+}
+
+:host([data-position^='top-']) .csn-panel.csn-entering {
+  transform: translateY(-12px) scale(0.95);
 }
 
 /* ---------- Header ---------- */
@@ -206,9 +338,11 @@ button {
   color: #fff;
 }
 
+/* The expand button shows on mobile too (the card expands to near
+   full-screen), so the title leaves room for both header buttons. */
 @media (max-width: 639px) {
-  .csn-expand-btn {
-    display: none;
+  .csn-header-text h2 {
+    padding-right: 72px;
   }
 }
 
@@ -248,10 +382,300 @@ button {
   background: var(--csn-surface-blue);
 }
 
-.csn-message a {
+/* A link inside message text — inline, underlined, and readable on
+   both the cream user bubble and the light-blue bot bubble. */
+.csn-message-link {
+  color: var(--csn-brand-dark);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.csn-message-link:hover {
+  color: var(--csn-brand);
+}
+
+/* A team reply's markdown: paragraphs and lists spaced like a chat
+   message, not a document. Line breaks come as <br>, so the bubble's
+   pre-line is off inside it. */
+.csn-markdown {
+  white-space: normal;
+}
+
+.csn-markdown > *,
+.csn-markdown li > * {
+  margin: 0;
+}
+
+.csn-markdown > * + *,
+.csn-markdown li > * + * {
+  margin-top: 8px;
+}
+
+.csn-markdown ul,
+.csn-markdown ol {
+  padding-left: 20px;
+}
+
+.csn-markdown li + li {
+  margin-top: 4px;
+}
+
+.csn-markdown li::marker {
+  color: var(--csn-brand);
+}
+
+.csn-markdown strong {
+  font-weight: 600;
+}
+
+.csn-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 6%);
+  font-size: 13px;
+}
+
+.csn-markdown pre {
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 6%);
+}
+
+.csn-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.csn-markdown blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--csn-line);
+  color: var(--csn-ink-muted);
+}
+
+.csn-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--csn-line);
+}
+
+/* An attachment sent with a message. */
+.csn-file-link {
   display: block;
   margin-top: 4px;
   color: inherit;
+}
+
+/* An image / video shown inline in a bubble, like WhatsApp /
+   Messenger. It never overflows the bubble, even on narrow screens;
+   clicking an image opens the full preview (lightbox). */
+.csn-message-media-button {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.csn-message-media-button:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.csn-message-media {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+}
+
+.csn-message-image {
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.csn-message-video {
+  width: 100%;
+  margin-top: 8px;
+  background: #000;
+}
+
+/* Several pictures of a message: two to a row, square tiles. */
+.csn-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.csn-media-grid .csn-message-media-button {
+  width: 100%;
+  margin-top: 0;
+}
+
+.csn-media-grid .csn-message-image {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* An upload's progress, under the files going up. */
+.csn-upload-progress {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--csn-line);
+}
+
+.csn-upload-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--csn-brand);
+  transition: width 0.2s ease;
+}
+
+/* Files dragged over the panel: dropped, they join the picked files. */
+.csn-panel.csn-dropping {
+  outline: 2px dashed var(--csn-brand);
+  outline-offset: -6px;
+}
+
+/* A PDF shown as a preview box in a bubble: the native viewer's first
+   page over a file-name bar. The inline iframe takes no pointer events
+   (it must never trap the chat's scroll/touch) — the transparent button
+   over it opens the full PDF in the lightbox, and the name bar links
+   to the PDF in a new tab as a fallback. */
+.csn-pdf-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  height: 220px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--csn-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.csn-pdf-preview-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+  pointer-events: none;
+}
+
+.csn-pdf-preview-open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 36px;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.csn-pdf-preview-open:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: -2px;
+}
+
+.csn-pdf-preview-name {
+  display: block;
+  flex: none;
+  height: 36px;
+  padding: 8px 10px;
+  overflow: hidden;
+  border-top: 1px solid var(--csn-line);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csn-pdf-preview-name:hover {
+  color: var(--csn-brand-dark);
+  text-decoration: underline;
+}
+
+/* Link preview card under a message's first link, like WhatsApp /
+   Messenger: image on top, then site, title and description. The
+   whole card is the link. */
+.csn-link-preview {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--csn-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  color: inherit;
+  text-decoration: none;
+}
+
+.csn-link-preview:hover {
+  border-color: var(--csn-brand);
+}
+
+.csn-link-preview-image {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+}
+
+.csn-link-preview-body {
+  display: block;
+  padding: 8px 10px;
+}
+
+.csn-link-preview-site {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--csn-ink-muted);
+}
+
+.csn-link-preview-title {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.csn-link-preview-description {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--csn-ink-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .csn-message small {
@@ -424,6 +848,297 @@ button {
   background: var(--csn-surface-blue);
 }
 
+/* ---------- Cards (a reply's courses / exam sessions) ---------- */
+
+/* One row under the reply's bubble, scrolling sideways to the panel's
+   edges, a card snapping into place at a time. The arrows do the
+   scrolling a scrollbar would, so there is none. */
+.csn-cards {
+  position: relative;
+}
+
+.csn-cards-track {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.csn-cards-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Round white buttons over the row's edges, at the cards' middle; one
+   fades out when there are no more cards its way. */
+.csn-cards-arrow {
+  position: absolute;
+  top: calc(50% - 2px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--csn-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  color: var(--csn-brand-dark);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+/* Only where there is a mouse: on a phone a tapped arrow kept its hover. */
+@media (hover: hover) {
+  .csn-cards-arrow:hover {
+    border-color: var(--csn-brand);
+    background: var(--csn-brand);
+    color: #fff;
+  }
+}
+
+.csn-cards-arrow:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+.csn-cards-arrow[hidden] {
+  display: grid;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.csn-cards-prev {
+  left: -10px;
+}
+
+.csn-cards-next {
+  right: -10px;
+}
+
+/* ---------- Links (a course enrollment's Pay / open-the-course button) ---------- */
+
+/* Under the reply, one big tap target each: the step the person is on. */
+.csn-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+/* An enrollment's success card, above the reply it belongs to. */
+.csn-links-top {
+  margin: 6px 0 2px;
+}
+
+.csn-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.csn-link-btn:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-link-btn:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
+}
+
+/* A course enrolled in just now: a success card, as wide as a bubble, around its button. */
+.csn-enrolled {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 85%;
+  padding: 14px;
+  border: 1px solid var(--csn-line-green);
+  border-radius: 14px;
+  background: var(--csn-surface-green);
+}
+
+.csn-enrolled-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.csn-enrolled-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--csn-success);
+  color: #fff;
+}
+
+.csn-enrolled-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.csn-enrolled-text strong {
+  color: var(--csn-success-dark);
+  font-size: 15px;
+}
+
+.csn-enrolled .csn-link-btn {
+  justify-content: center;
+}
+
+.csn-card {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--csn-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--csn-ink);
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.csn-card:hover {
+  border-color: var(--csn-brand);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+}
+
+.csn-card:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+/* A card's link to its page: all of it but its Enroll or Register button. */
+.csn-card-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.csn-card-open:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: -2px;
+  border-radius: 12px 12px 0 0;
+}
+
+.csn-card-enroll {
+  min-height: 40px;
+  margin: 0 12px 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.csn-card-enroll:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-card-enroll:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
+}
+
+.csn-card-media {
+  aspect-ratio: 16 / 9;
+  background: var(--csn-surface-blue);
+}
+
+.csn-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.csn-card-date {
+  padding: 12px 12px 10px;
+  background: var(--csn-surface-blue);
+  color: var(--csn-brand-dark);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.csn-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.csn-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.csn-card-meta {
+  color: var(--csn-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.csn-card-price {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.csn-card-price s {
+  margin-right: 6px;
+  color: var(--csn-ink-muted);
+  font-weight: 400;
+}
+
+.csn-card-action {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--csn-brand-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* ---------- Suggestions ---------- */
 
 .csn-suggestions {
@@ -521,4 +1236,252 @@ button {
 
 .csn-send:disabled {
   opacity: 0.4;
+}
+
+/* Attach button — only rendered when the host opted in with
+   `attachment: true`; same footprint as the send button. */
+.csn-attach {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--csn-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--csn-brand);
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.csn-attach[hidden] {
+  display: none;
+}
+
+.csn-attach:enabled {
+  cursor: pointer;
+}
+
+.csn-attach:enabled:hover {
+  border-color: var(--csn-brand);
+}
+
+.csn-attach:disabled {
+  opacity: 0.4;
+}
+
+.csn-attachment-input {
+  display: none;
+}
+
+/* Picked-file preview chips, above the composer. They wrap, so the
+   mobile floating card keeps its capped height — the message list
+   shrinks instead of the panel growing past the viewport. */
+.csn-attachment-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px 0;
+}
+
+.csn-attachment-previews[hidden] {
+  display: none;
+}
+
+.csn-attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--csn-line);
+  border-radius: 12px;
+  background: var(--csn-surface-muted);
+}
+
+.csn-attachment-thumb {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.csn-attachment-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.csn-attachment-name {
+  max-width: 160px;
+  overflow: hidden;
+  color: var(--csn-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csn-attachment-size {
+  color: var(--csn-ink-muted);
+  font-size: 12px;
+}
+
+.csn-attachment-remove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--csn-ink-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.csn-attachment-remove:hover {
+  background: var(--csn-line);
+  color: var(--csn-ink);
+}
+
+/* ---------- Image / PDF lightbox ---------- */
+
+/* Full image/PDF preview over the chat, inside the Shadow DOM: dark
+   backdrop, centred image or PDF viewer, close button. Closed by the
+   button, a backdrop click, or Escape. Opening fades the backdrop in
+   while the content zooms from slightly small — the same 0.2s ease-out
+   feel as the panel's csn-entering animation; closing reverses it, and
+   only then is the overlay hidden (see closeLightbox). */
+.csn-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+.csn-lightbox.csn-lightbox-open {
+  opacity: 1;
+}
+
+.csn-lightbox[hidden] {
+  display: none;
+}
+
+.csn-lightbox-image {
+  display: block;
+  max-width: 92vw;
+  max-height: 92vh;
+  border-radius: 10px;
+  object-fit: contain;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+
+.csn-lightbox.csn-lightbox-open .csn-lightbox-image,
+.csn-lightbox.csn-lightbox-open .csn-lightbox-pdf {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.csn-lightbox-image[hidden],
+.csn-lightbox-pdf[hidden] {
+  display: none;
+}
+
+/* The full PDF viewer in the lightbox: nearly the whole viewport, so
+   every page can be read and scrolled. */
+.csn-lightbox-pdf {
+  display: block;
+  width: 92vw;
+  height: 92vh;
+  max-width: 92vw;
+  max-height: 92vh;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+
+.csn-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.csn-lightbox-close:hover,
+.csn-lightbox-close:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+/* Arrows through a message's pictures, as the close button looks. */
+.csn-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.15s ease;
+}
+
+.csn-lightbox-nav:hover,
+.csn-lightbox-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+.csn-lightbox-nav[hidden] {
+  display: none;
+}
+
+.csn-lightbox-prev {
+  left: 16px;
+}
+
+.csn-lightbox-next {
+  right: 16px;
+}
+
+/* Reduced motion: the preview appears and disappears instantly, with
+   no fade or zoom (closeLightbox also skips its fade wait). */
+@media (prefers-reduced-motion: reduce) {
+  .csn-lightbox,
+  .csn-lightbox-image,
+  .csn-lightbox-pdf {
+    transition: none;
+  }
 }

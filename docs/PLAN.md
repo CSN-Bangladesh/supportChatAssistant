@@ -175,7 +175,7 @@ csn-assistant-widget/
 | `locale` | string | no | `en` | en / bn / it |
 | `theme.color` | string | no | `#237697` | Header / button color |
 | `theme.position` | string | no | `bottom-right` | Bubble position |
-| `theme.title` / `subtitle` | string | no | CSN Assistant... | Per-site branding |
+| `config.<locale>.title` / `subtitle` | string | no | CSN Assistant... | Per-site branding — language strings, not theme |
 | `autoOpen` | boolean | no | `false` | Load hoei khulbe kina |
 
 ### API methods (host site-er jonno)
