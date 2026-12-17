@@ -46,13 +46,18 @@ export interface AssistantLocaleStrings {
   skipForNow?: string;
   /** Course and session cards under a reply: their link's text. */
   viewCourse?: string;
+  viewExam?: string;
+  /** A session card's Register button, and what a tap sends as the visitor's message: the exam, then its city and date. */
   register?: string;
+  registerFor?: (exam: string, where: string) => string;
   /** A course card's price when it costs nothing. */
   free?: string;
   /** A session card's lowest price of several levels, e.g. "from €300". */
   priceFrom?: (price: string) => string;
   /** What a course card's price is for, by its period (lifetime: none). */
   pricePeriods?: Partial<Record<'monthly' | 'quarterly' | 'yearly', string>>;
+  /** The heading of the success card of a course enrolled in just now. */
+  enrolled?: string;
 }
 
 /** Map of locale code -> that language's strings. */

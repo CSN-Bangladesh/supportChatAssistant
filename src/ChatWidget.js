@@ -34,6 +34,9 @@ const ICONS = {
     '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />',
   'chevron-left': '<path d="m15 18-6-6 6-6" />',
   'chevron-right': '<path d="m9 18 6-6-6-6" />',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+  'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  check: '<path d="M20 6 9 17l-5-5" />',
 };
 
 function icon(name, size = 18) {
@@ -388,6 +391,8 @@ export class Widget {
     this.bubbleSigs = new Map();
     // Message id -> the row of course / session cards under its bubble.
     this.cardEls = new Map();
+    // Message id -> its buttons that open a page (renderLinks()).
+    this.linkEls = new Map();
     // A card row's arrows follow its width: none until the panel opens,
     // new ones when it is enlarged.
     this.cardsObserver = typeof ResizeObserver === 'function'
@@ -1161,6 +1166,70 @@ export class Widget {
     this.cardsObserver?.observe(track);
   }
 
+  // A reply's buttons that open a page (Helpdesk's "links" block): a
+  // course enrollment's Pay button and the one that opens the course,
+  // under its bubble and cards, in a new tab, http(s) only; the course
+  // enrolled in just now (kind "enrolled") in a success card, above its
+  // bubble: the news first, then what comes next. Built once, removed
+  // with it.
+  renderLinks(message, bubble) {
+    if (this.linkEls.has(message.id)) return;
+
+    const row = document.createElement('div');
+    row.className = 'csn-links';
+    for (const block of message.blocks || []) {
+      if (block.type !== 'links') continue;
+      for (const item of block.items || []) {
+        const href = safeHttpUrl(item?.url);
+        if (!href || typeof item.label !== 'string' || !item.label.trim()) continue;
+
+        const link = document.createElement('a');
+        link.className = 'csn-link-btn';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = icon(item.kind === 'pay' ? 'lock' : 'arrow-right', 16);
+        link.append(item.label.trim());
+        const course = item.kind === 'enrolled' && typeof item.course === 'string' ? item.course.trim() : '';
+        row.append(course ? this.enrolledCard(course, link) : link);
+      }
+    }
+    if (!row.childElementCount) return;
+
+    if (row.querySelector('.csn-enrolled')) {
+      row.classList.add('csn-links-top');
+      bubble.before(row);
+    } else {
+      (this.cardEls.get(message.id) || bubble).after(row);
+    }
+    this.linkEls.set(message.id, row);
+  }
+
+  // The success card of a course enrolled in just now: a green tick,
+  // "You're enrolled", the course's title, and its button.
+  enrolledCard(course, link) {
+    const tick = document.createElement('span');
+    tick.className = 'csn-enrolled-tick';
+    tick.innerHTML = icon('check', 20);
+
+    const title = document.createElement('strong');
+    title.textContent = this.t.enrolled;
+    const name = document.createElement('span');
+    name.textContent = course;
+    const text = document.createElement('div');
+    text.className = 'csn-enrolled-text';
+    text.append(title, name);
+
+    const head = document.createElement('div');
+    head.className = 'csn-enrolled-head';
+    head.append(tick, text);
+
+    const card = document.createElement('div');
+    card.className = 'csn-enrolled';
+    card.append(head, link);
+    return card;
+  }
+
   // The arrow that scrolls a card row one card back (-1) or on (1).
   cardsArrow(track, step) {
     const arrow = document.createElement('button');
@@ -1194,10 +1263,14 @@ export class Widget {
     return (block?.items || []).filter((item) => typeof item === 'string' && item.trim());
   }
 
-  // A course: its picture, name, price and a link to its page.
+  // A course: its picture, name, price and a link to its page, and an
+  // Enroll button under them that asks to enroll in it, as the visitor's
+  // message (as a reply to tap does). The card is no link itself: a
+  // button can't sit in one.
   courseCard(course) {
-    const card = this.cardLink(course.url);
-    if (!card) return null;
+    const open = this.cardLink(course.url);
+    if (!open) return null;
+    open.className = 'csn-card-open';
 
     const media = document.createElement('div');
     media.className = 'csn-card-media';
@@ -1224,15 +1297,30 @@ export class Widget {
       price.append(`${this.formatPrice(course.price)}${period ? ` ${period}` : ''}`);
     }
 
-    card.append(media, this.cardBody(course.title, null, price, this.t.viewCourse));
+    open.append(media, this.cardBody(course.title, null, price, this.t.viewCourse));
+
+    const enroll = document.createElement('button');
+    enroll.type = 'button';
+    enroll.className = 'csn-card-enroll';
+    enroll.textContent = this.t.enroll;
+    enroll.addEventListener('click', () => this.send(
+      typeof this.t.enrollIn === 'function' ? this.t.enrollIn(course.title) : `${this.t.enroll}: ${course.title}`,
+    ));
+
+    const card = document.createElement('div');
+    card.className = 'csn-card';
+    card.append(open, enroll);
     return card;
   }
 
   // An exam session: its date, exam and level, city, price and a link to
-  // its page, where it is enrolled in.
+  // its page, and a Register button under them that asks to register for
+  // it here, as the visitor's message (as a course card's Enroll button
+  // does), with its level, city and date, which tell it from the others.
   sessionCard(session) {
-    const card = this.cardLink(session.url);
-    if (!card) return null;
+    const open = this.cardLink(session.url);
+    if (!open) return null;
+    open.className = 'csn-card-open';
 
     const date = document.createElement('div');
     date.className = 'csn-card-date';
@@ -1246,7 +1334,21 @@ export class Widget {
     }
 
     const meta = [session.level, session.city].filter(Boolean).join(' · ');
-    card.append(date, this.cardBody(session.title || session.level || '', meta, price, this.t.register));
+    open.append(date, this.cardBody(session.title || session.level || '', meta, price, this.t.viewExam || this.t.viewCourse));
+
+    const exam = session.level || session.title || '';
+    const where = [session.city, this.formatDate(session.date)].filter(Boolean).join(', ');
+    const register = document.createElement('button');
+    register.type = 'button';
+    register.className = 'csn-card-enroll';
+    register.textContent = this.t.register;
+    register.addEventListener('click', () => this.send(
+      typeof this.t.registerFor === 'function' ? this.t.registerFor(exam, where) : `${this.t.register}: ${exam} (${where})`,
+    ));
+
+    const card = document.createElement('div');
+    card.className = 'csn-card';
+    card.append(open, register);
     return card;
   }
 
@@ -1329,9 +1431,11 @@ export class Widget {
         const cards = this.cardEls.get(id);
         if (cards) this.cardsObserver?.unobserve(cards.firstElementChild);
         cards?.remove();
+        this.linkEls.get(id)?.remove();
         this.bubbleEls.delete(id);
         this.bubbleSigs.delete(id);
         this.cardEls.delete(id);
+        this.linkEls.delete(id);
       }
     }
 
@@ -1359,6 +1463,7 @@ export class Widget {
         this.bubbleSigs.set(message.id, this.bubbleSig(message));
       }
       this.renderCards(message, bubble);
+      this.renderLinks(message, bubble);
     }
 
     // Typing dots: one element, shown/hidden — never rebuilt per event.
@@ -2046,10 +2151,20 @@ export class Widget {
     if (event.kind === 'message' && !event.from_client) {
       this.replying = false;
       this.pushMessage(this.fromApi(event));
+      this.signIn(event.blocks);
       return;
     }
 
     this.render();
+  }
+
+  // The assistant signed the visitor in to the host's own site (a Cepron
+  // account, by a code in the chat): its one-time token goes to the host's
+  // `onSignin`, which trades it for a sign-in there. Only a reply as it
+  // comes: a past one's token is used or expired.
+  signIn(blocks) {
+    const block = (Array.isArray(blocks) ? blocks : []).find((each) => each?.type === 'signin');
+    if (typeof block?.token === 'string' && block.token) this.config.onSignin?.(block.token);
   }
 
   // A message as Helpdesk's chat API gives it, as this widget shows it:
@@ -2061,7 +2176,7 @@ export class Widget {
       text: message.message,
       markdown: Boolean(message.is_received),
       files: message.attachments ?? [],
-      // The assistant's cards and replies to tap (renderCards(), lastButtons()).
+      // The assistant's cards, buttons and replies to tap (renderCards(), renderLinks(), lastButtons()).
       blocks: Array.isArray(message.blocks) ? message.blocks : [],
     };
   }

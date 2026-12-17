@@ -13,6 +13,10 @@
   --csn-ink: #1f1f1d;
   --csn-ink-muted: #6b6a67;
   --csn-line: #e7e6e2;
+  --csn-success: #16a34a;
+  --csn-success-dark: #15803d;
+  --csn-surface-green: #f0fdf4;
+  --csn-line-green: #bbf7d0;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--csn-ink);
 }
@@ -918,6 +922,96 @@ button {
   right: -10px;
 }
 
+/* ---------- Links (a course enrollment's Pay / open-the-course button) ---------- */
+
+/* Under the reply, one big tap target each: the step the person is on. */
+.csn-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+/* An enrollment's success card, above the reply it belongs to. */
+.csn-links-top {
+  margin: 6px 0 2px;
+}
+
+.csn-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.csn-link-btn:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-link-btn:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
+}
+
+/* A course enrolled in just now: a success card, as wide as a bubble, around its button. */
+.csn-enrolled {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 85%;
+  padding: 14px;
+  border: 1px solid var(--csn-line-green);
+  border-radius: 14px;
+  background: var(--csn-surface-green);
+}
+
+.csn-enrolled-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.csn-enrolled-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--csn-success);
+  color: #fff;
+}
+
+.csn-enrolled-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.csn-enrolled-text strong {
+  color: var(--csn-success-dark);
+  font-size: 15px;
+}
+
+.csn-enrolled .csn-link-btn {
+  justify-content: center;
+}
+
 .csn-card {
   display: flex;
   flex: 0 0 210px;
@@ -939,6 +1033,44 @@ button {
 
 .csn-card:focus-visible {
   outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+/* A card's link to its page: all of it but its Enroll or Register button. */
+.csn-card-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.csn-card-open:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: -2px;
+  border-radius: 12px 12px 0 0;
+}
+
+.csn-card-enroll {
+  min-height: 40px;
+  margin: 0 12px 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.csn-card-enroll:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-card-enroll:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
   outline-offset: 2px;
 }
 

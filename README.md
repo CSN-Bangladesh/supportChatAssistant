@@ -183,6 +183,7 @@ chat's AI sends them):
 "blocks": [
   { "type": "course_cards", "items": [{ "id": 12, "title": "Corso di Italiano", "image": "https://…/cover.jpg", "price": 50, "regular_price": null, "period": "monthly", "url": "https://cepron.org/details/12" }] },
   { "type": "session_cards", "items": [{ "id": 94, "title": "Esame Di Lingua Italiana", "level": "B1 - Cittadinanza", "price": 350, "from": false, "date": "2027-02-17", "city": "Roma", "url": "https://cepron.org/exam/details/94" }] },
+  { "type": "links", "items": [{ "kind": "pay", "label": "Pay €49", "url": "https://helpdesk…/api/chat-app/cepron/enrollments/…/pay" }] },
   { "type": "buttons", "items": ["Italian A1", "Talk to the team"] }
 ]
 ```
@@ -190,11 +191,34 @@ chat's AI sends them):
 - **Cards** sit in a row under the bubble that scrolls sideways, by
   swipe or by the round arrow on each side (an arrow shows only while
   there are more cards its way); each opens its page in a new tab. Prices and dates are written in the
-  chat's language (`viewCourse`, `register`, `free`, `priceFrom` and
+  chat's language (`viewCourse`, `viewExam`, `free`, `priceFrom` and
   `pricePeriods` strings).
+- A **course card** also has an **Enroll** button (`enroll` string) under
+  its link: a tap sends `enrollIn(title)` as the visitor's message, like a
+  reply to tap ("I’d like to enroll in “Corso di Italiano”"), and the
+  Cepron AI starts the enrollment in the chat.
+- A **session card** has a **Register** button (`register` string) the
+  same way: a tap sends `registerFor(exam, where)`, the level (or the
+  exam) and its city and date ("I’d like to register for “A2 - Permesso
+  di Lungo Soggiorno” (Nola, Jan 16, 2027)"), and the Cepron AI starts
+  the enrollment in that session. Change these texts together with
+  Helpdesk's `CepronAgent::REGISTER_BUTTON`, which knows them.
+- **Links** are big buttons under the bubble (and its cards) that open
+  their page in a new tab: a course enrollment's Pay button (`kind`
+  `pay`, with a lock) and the one that opens the course (`course`). The
+  label is Helpdesk's, already in the visitor's language. A course they
+  enrolled in just now (`enrolled`, with its title as `course`) shows as
+  a green success card, above the bubble: a tick, "You’re enrolled"
+  (`enrolled` string), the course's title, and its button; an older
+  widget shows the plain button.
 - **Buttons** show as quick-reply chips above the composer while that
   reply is the chat's last; a tap sends the button's text as the
   visitor's message.
+- **Sign-in** (`{ "type": "signin", "token": "…" }`) shows nothing: the
+  assistant signed the visitor in to the host's own site (a Cepron
+  account, by a code in the chat). As the reply comes, its one-time token
+  goes to the host's `onSignin(token)`, which trades it for a sign-in
+  there; a past reply's is never passed on.
 - A block type the widget doesn't know is skipped, and the reply's text
   still shows — so Helpdesk can add new kinds before every site updates.
 
@@ -522,6 +546,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `theme.right` | `16px` | Distance from the right edge, only for `bottom-right` / `top-right`; also live via `setTheme({ right })` |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
 | `autoOpen` | `false` | Open the panel on load |
+| `onSignin` | — | `(token) => …`: the assistant signed the visitor in to the host's site; trade the one-time token for a sign-in there (a `signin` block, under Cards and replies to tap) |
 
 ## What it is
 
@@ -594,7 +619,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.11.0.js`) and long cache headers.
+with a versioned filename (`widget-2.16.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
