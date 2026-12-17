@@ -147,6 +147,81 @@ CSNAssistant.setConfig({ en: { greetingStrong: 'Hello!' } }); // bold title only
 CSNAssistant.setConfig({ en: { greetingRest: 'How can I help you today?' } }); // normal text only
 ```
 
+### Formatted replies (markdown)
+
+The team's replies (the AI assistant's among them) are read as
+markdown: `**bold**`, `*italic*`, `- ` and `1. ` lists, `[text](url)`
+links, `` `code` `` and line breaks show formatted, like ChatGPT /
+Intercom. The visitor's own messages and the widget's built-in texts
+stay plain. A reply is split with [marked](https://marked.js.org) and
+built with DOM APIs, never `innerHTML`: HTML in a reply shows as text,
+and only `http(s):`, `mailto:` and `tel:` links become links.
+
+```
+Here are some courses you may like:
+- **Corso di Italiano** — €50 per month
+- **Italian A1, live in Bengali** — free
+
+Which one would you like to know more about?
+```
+
+### Typing dots
+
+When the AI assistant begins a reply, Helpdesk says so on the socket
+(`clientMessageReceived`, `kind: "writing"`), and the widget shows the
+typing dots, as for a person typing. The reply comes whole
+(`kind: "message"`), never word by word; `kind: "stopped"` (the
+assistant gave up, or the visitor wrote again) removes the dots, and so
+do 60 seconds without the reply.
+
+### Cards and replies to tap
+
+A reply from Helpdesk may carry `blocks`, shown under it (the Cepron
+chat's AI sends them):
+
+```json
+"blocks": [
+  { "type": "course_cards", "items": [{ "id": 12, "title": "Corso di Italiano", "image": "https://…/cover.jpg", "price": 50, "regular_price": null, "period": "monthly", "url": "https://cepron.org/details/12" }] },
+  { "type": "session_cards", "items": [{ "id": 94, "title": "Esame Di Lingua Italiana", "level": "B1 - Cittadinanza", "price": 350, "from": false, "date": "2027-02-17", "city": "Roma", "url": "https://cepron.org/exam/details/94" }] },
+  { "type": "links", "items": [{ "kind": "pay", "label": "Pay €49", "url": "https://helpdesk…/api/chat-app/cepron/enrollments/…/pay" }] },
+  { "type": "buttons", "items": ["Italian A1", "Talk to the team"] }
+]
+```
+
+- **Cards** sit in a row under the bubble that scrolls sideways, by
+  swipe or by the round arrow on each side (an arrow shows only while
+  there are more cards its way); each opens its page in a new tab. Prices and dates are written in the
+  chat's language (`viewCourse`, `viewExam`, `free`, `priceFrom` and
+  `pricePeriods` strings).
+- A **course card** also has an **Enroll** button (`enroll` string) under
+  its link: a tap sends `enrollIn(title)` as the visitor's message, like a
+  reply to tap ("I’d like to enroll in “Corso di Italiano”"), and the
+  Cepron AI starts the enrollment in the chat.
+- A **session card** has a **Register** button (`register` string) the
+  same way: a tap sends `registerFor(exam, where)`, the level (or the
+  exam) and its city and date ("I’d like to register for “A2 - Permesso
+  di Lungo Soggiorno” (Nola, Jan 16, 2027)"), and the Cepron AI starts
+  the enrollment in that session. Change these texts together with
+  Helpdesk's `CepronAgent::REGISTER_BUTTON`, which knows them.
+- **Links** are big buttons under the bubble (and its cards) that open
+  their page in a new tab: a course enrollment's Pay button (`kind`
+  `pay`, with a lock) and the one that opens the course (`course`). The
+  label is Helpdesk's, already in the visitor's language. A course they
+  enrolled in just now (`enrolled`, with its title as `course`) shows as
+  a green success card, above the bubble: a tick, "You’re enrolled"
+  (`enrolled` string), the course's title, and its button; an older
+  widget shows the plain button.
+- **Buttons** show as quick-reply chips above the composer while that
+  reply is the chat's last; a tap sends the button's text as the
+  visitor's message.
+- **Sign-in** (`{ "type": "signin", "token": "…" }`) shows nothing: the
+  assistant signed the visitor in to the host's own site (a Cepron
+  account, by a code in the chat). As the reply comes, its one-time token
+  goes to the host's `onSignin(token)`, which trades it for a sign-in
+  there; a past reply's is never passed on.
+- A block type the widget doesn't know is skipped, and the reply's text
+  still shows — so Helpdesk can add new kinds before every site updates.
+
 ### Links and link previews
 
 A link in a message is clickable, like WhatsApp / Messenger —
@@ -194,6 +269,20 @@ bar links to the PDF in a new tab. Other attachments keep the plain
 `https://example.com/form.pdf`) also shows inline instead of a link
 preview card; the link in the text stays clickable.
 
+Pictures load light and steady:
+
+- An attachment with a `thumbnail` (Helpdesk makes a 640px copy of a
+  wider chat picture) shows that copy in the bubble; the lightbox opens
+  the full `src`.
+- With its `width` and `height`, a picture's place is kept while it
+  loads, so the chat doesn't jump.
+- Several pictures in one message show as a grid of square tiles, and
+  the lightbox steps through them with its ← → arrows or the arrow keys.
+
+```json
+"attachments": [{ "id": 7, "src": "https://…/photo.jpg", "name": "photo.jpg", "thumbnail": "https://…/thumbnails/photo.jpg", "width": 1600, "height": 1200 }]
+```
+
 ### Attachments (file input)
 
 Visitor file attachments are **opt-in and off by default**. Pass
@@ -215,11 +304,11 @@ image/video/PDF preview as team attachments.
 **Backend contract:** a message with files is posted as
 `multipart/form-data` to the same `POST /v1/chat-app/send-message`
 endpoint, with fields `message` (may be empty), `type`, `site_key` and
-each file as `attachments[]`. Helpdesk must accept that multipart field
-(e.g. Laravel `$request->file('attachments')`) and return the stored
-files in the message `attachments` array for them to survive a reload.
-Until Helpdesk does, file sends fail with a visible error in the chat;
-text-only chat is unaffected.
+each file as `documents[]` — the field Helpdesk reads, as the client app
+sends them (jpg, png, gif, webp, pdf, Office files and txt, 20 MB each).
+Helpdesk returns the stored files in the message's `attachments`, so
+they survive a reload. A file Helpdesk refuses (a video or a `.zip`)
+fails the send with a visible error in the chat.
 
 ### Position and offsets
 
@@ -456,7 +545,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
 | `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
-| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `attachments[]` to send-message — Helpdesk must accept that field; live via `setAttachment()`; script tag: `data-attachment="true"` |
+| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `documents[]` to send-message; live via `setAttachment()`; script tag: `data-attachment="true"` |
 | `linkPreviewUrl` | — | Optional host endpoint for link preview cards: `GET ${linkPreviewUrl}?url=<encoded>` returning JSON `{ title, description, image, siteName }`; without it the widget tries a direct fetch of the linked page, which many sites block with CORS (links stay clickable either way); script tag: `data-link-preview-url` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
@@ -467,6 +556,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `theme.right` | `16px` | Distance from the right edge, only for `bottom-right` / `top-right`; also live via `setTheme({ right })` |
 | `theme.logo` / `theme.avatarUrl` | inline SVG bot | Header logo — custom image URL, either key works |
 | `autoOpen` | `false` | Open the panel on load |
+| `onSignin` | — | `(token) => …`: the assistant signed the visitor in to the host's site; trade the one-time token for a sign-in there (a `signin` block, under Cards and replies to tap) |
 
 ## What it is
 
@@ -539,7 +629,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.5.0.js`) and long cache headers.
+with a versioned filename (`widget-2.16.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
@@ -549,7 +639,8 @@ consumer's `npm install` cannot build it.
 
 - `siteKey` is a public identifier, not a secret — never put secrets in
   the embed code.
-- Messages are rendered with `textContent`, never `innerHTML`.
+- Messages are rendered with `textContent`, never `innerHTML` — the
+  team's markdown replies too (built node by node from marked's tokens).
 - A 401 from Helpdesk clears the token and restarts the visitor at the
   phone step.
 - Hosts with a `Content-Security-Policy` must allow the widget host in

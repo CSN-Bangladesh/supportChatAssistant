@@ -52,6 +52,20 @@ export interface AssistantLocaleStrings {
   perfectWithName?: (name: string) => string;
   perfectWithoutName?: string;
   skipForNow?: string;
+  /** Course and session cards under a reply: their link's text. */
+  viewCourse?: string;
+  viewExam?: string;
+  /** A session card's Register button, and what a tap sends as the visitor's message: the exam, then its city and date. */
+  register?: string;
+  registerFor?: (exam: string, where: string) => string;
+  /** A course card's price when it costs nothing. */
+  free?: string;
+  /** A session card's lowest price of several levels, e.g. "from €300". */
+  priceFrom?: (price: string) => string;
+  /** What a course card's price is for, by its period (lifetime: none). */
+  pricePeriods?: Partial<Record<'monthly' | 'quarterly' | 'yearly', string>>;
+  /** The heading of the success card of a course enrolled in just now. */
+  enrolled?: string;
 }
 
 /** Map of locale code -> that language's strings. */
@@ -151,7 +165,7 @@ export interface AssistantConfig {
    * Let visitors attach files (images, videos, PDFs, documents) to a
    * message. Default: false — no attach button is shown. With true, a
    * paperclip button appears in the composer; picked files preview as
-   * chips and are sent as multipart `attachments[]` to the same
+   * chips and are sent as multipart `documents[]` to the same
    * send-message endpoint (max 5 files, 10 MB each). Helpdesk must
    * accept that multipart field for the files to arrive. Live via
    * `setAttachment()`. Script-tag embed: `data-attachment="true"`.

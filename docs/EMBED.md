@@ -249,11 +249,11 @@ both.
 **Backend contract:** a message with files is posted as
 `multipart/form-data` to the same `POST /v1/chat-app/send-message`
 endpoint, with fields `message` (may be empty), `type`, `site_key` and
-each file as `attachments[]`. Helpdesk must accept that multipart field
-(e.g. Laravel `$request->file('attachments')`) and return the stored
-files in the message `attachments` array for them to survive a reload.
-Until Helpdesk does, file sends fail with a visible error in the chat;
-text-only chat is unaffected.
+each file as `documents[]` — the field Helpdesk reads, as the client app
+sends them (jpg, png, gif, webp, pdf, Office files and txt, 20 MB each).
+Helpdesk returns the stored files in the message's `attachments`, so
+they survive a reload. A file Helpdesk refuses (a video or a `.zip`)
+fails the send with a visible error in the chat.
 
 ## Customising language strings (config)
 

@@ -1,3 +1,4 @@
+import { lexer } from 'marked';
 import { HelpdeskApi } from './api.js';
 import { readToken, writeToken } from './auth.js';
 import { stringsFor, mergeStrings } from './i18n.js';
@@ -10,6 +11,10 @@ const BOT_DELAY = 700;
 // Longest the first message waits for the socket to connect, so a slow one
 // never holds it up for good.
 const SOCKET_WAIT = 5000;
+
+// Longest the typing dots show for a reply Helpdesk said it is writing:
+// should the reply never come (the server went down meanwhile), they go.
+const REPLYING_LIMIT = 60000;
 
 // Lightbox fade/zoom duration — keep in step with the .csn-lightbox
 // transition in styles.css. The close fallback timer waits a little
@@ -27,6 +32,11 @@ const ICONS = {
   'send-plane': '<path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />',
   paperclip:
     '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />',
+  'chevron-left': '<path d="m15 18-6-6 6-6" />',
+  'chevron-right': '<path d="m9 18 6-6-6-6" />',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+  'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  check: '<path d="M20 6 9 17l-5-5" />',
 };
 
 function icon(name, size = 18) {
@@ -89,6 +99,32 @@ function findUrls(value) {
   return urls;
 }
 
+// A phone photo, often 4000px and several MB, goes up as a JPEG whose
+// longest side is PHOTO_MAX_SIDE, upright: the chat shows it just as well.
+// Anything else (a PNG or GIF, a smaller picture, a browser without
+// createImageBitmap, a photo that won't shrink) goes as it is.
+async function shrinkPhoto(file) {
+  if (!/^image\/(jpeg|webp)$/i.test(file.type) || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height);
+    if (scale >= 1) {
+      bitmap.close?.();
+      return file;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
 function previewDomain(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -104,6 +140,10 @@ const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'ogv']);
 // message, 10 MB each — images, videos, PDFs and common documents.
 const MAX_ATTACHMENTS = 5;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+// A photo's longest side as it goes up (shrinkPhoto()).
+const PHOTO_MAX_SIDE = 2000;
+// The tallest a picture shows in a bubble (.csn-message-media's max-height).
+const MEDIA_MAX_HEIGHT = 320;
 const ATTACHMENT_ACCEPT =
   'image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
 const ATTACHMENT_EXTENSIONS = new Set([
@@ -289,6 +329,8 @@ const SHELL_HTML = `
   </section>
   <div class="csn-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
     <button type="button" class="csn-lightbox-close" aria-label="Close image preview" title="Close">${icon('x', 24)}</button>
+    <button type="button" class="csn-lightbox-nav csn-lightbox-prev" aria-label="Previous image" hidden>${icon('chevron-left', 28)}</button>
+    <button type="button" class="csn-lightbox-nav csn-lightbox-next" aria-label="Next image" hidden>${icon('chevron-right', 28)}</button>
     <img class="csn-lightbox-image" alt="" />
     <iframe class="csn-lightbox-pdf" title="PDF preview" hidden></iframe>
   </div>
@@ -332,6 +374,7 @@ export class Widget {
     this.firstAttachments = [];
     this.typing = false;
     this.replying = false;
+    this.replyingTimer = null;
     this.expanded = false;
     this.open = false;
     this.phone = '';
@@ -346,6 +389,17 @@ export class Widget {
     // the bubbles, tracked separately for the same reason.
     this.bubbleEls = new Map();
     this.bubbleSigs = new Map();
+    // Message id -> the row of course / session cards under its bubble.
+    this.cardEls = new Map();
+    // Message id -> its buttons that open a page (renderLinks()).
+    this.linkEls = new Map();
+    // A card row's arrows follow its width: none until the panel opens,
+    // new ones when it is enlarged.
+    this.cardsObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => {
+        for (const entry of entries) this.updateCardArrows(entry.target.parentNode);
+      })
+      : null;
     this.typingEl = null;
     this.stepFormEl = null;
     this.stepFormStep = null;
@@ -369,7 +423,16 @@ export class Widget {
         event.preventDefault();
         this.closeLightbox();
       }
+      // ← → through a message's pictures in the lightbox.
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && this.lightbox && !this.lightbox.hidden && this.lightboxGallery.length) {
+        event.preventDefault();
+        this.stepLightbox(event.key === 'ArrowLeft' ? -1 : 1);
+      }
     };
+    // The pictures of the message the lightbox opened from ({ src, label }),
+    // when it has more than one, and which one shows.
+    this.lightboxGallery = [];
+    this.lightboxIndex = 0;
     // Bumped on restart so replies still pending from the previous
     // conversation are dropped.
     this.run = 0;
@@ -423,6 +486,10 @@ export class Widget {
     this.lightboxImage = this.shadow.querySelector('.csn-lightbox-image');
     this.lightboxPdf = this.shadow.querySelector('.csn-lightbox-pdf');
     this.lightboxCloseBtn = this.shadow.querySelector('.csn-lightbox-close');
+    this.lightboxPrevBtn = this.shadow.querySelector('.csn-lightbox-prev');
+    this.lightboxNextBtn = this.shadow.querySelector('.csn-lightbox-next');
+    this.lightboxPrevBtn.addEventListener('click', () => this.stepLightbox(-1));
+    this.lightboxNextBtn.addEventListener('click', () => this.stepLightbox(1));
 
     this.lightbox.addEventListener('click', (event) => {
       // Backdrop only — clicking the image/PDF itself keeps the preview open.
@@ -448,6 +515,29 @@ export class Widget {
     this.composer.addEventListener('input', () => this.updateComposer());
     this.composer.addEventListener('keydown', (event) => this.onComposerKey(event));
     this.attachBtn.addEventListener('click', () => this.attachmentInput.click());
+    // A picture pasted into the composer, or files dropped on the panel,
+    // join the picked files as the paperclip's do.
+    this.composer.addEventListener('paste', (event) => {
+      const files = [...(event.clipboardData?.files || [])];
+      if (!files.length || !this.attachmentEnabled) return;
+      event.preventDefault();
+      this.addSelectedFiles(files);
+    });
+    this.panel.addEventListener('dragover', (event) => {
+      if (!this.attachmentEnabled || this.locked || ![...(event.dataTransfer?.types || [])].includes('Files')) return;
+      event.preventDefault();
+      this.panel.classList.add('csn-dropping');
+    });
+    this.panel.addEventListener('dragleave', (event) => {
+      if (!this.panel.contains(event.relatedTarget)) this.panel.classList.remove('csn-dropping');
+    });
+    this.panel.addEventListener('drop', (event) => {
+      this.panel.classList.remove('csn-dropping');
+      const files = [...(event.dataTransfer?.files || [])];
+      if (!files.length || !this.attachmentEnabled) return;
+      event.preventDefault();
+      this.addSelectedFiles(files);
+    });
     this.attachmentInput.addEventListener('change', (event) => {
       this.addSelectedFiles([...(event.target.files || [])]);
       // Reset, so picking the same file again still fires change.
@@ -504,7 +594,8 @@ export class Widget {
   }
 
   // A message is `text`, optionally followed by a bold `strong` part, a
-  // plain `rest`, the `files` sent with it and a muted `note` line.
+  // plain `rest`, the `files` sent with it and a muted `note` line. A
+  // `markdown` message's text is markdown (appendMarkdown()).
   pushMessage(message) {
     this.messages.push({ id: ++this.messageId, ...message });
     this.render();
@@ -532,16 +623,131 @@ export class Widget {
     let cursor = 0;
     for (const { raw, href, index } of findUrls(text)) {
       if (index > cursor) parent.append(document.createTextNode(text.slice(cursor, index)));
-      const link = document.createElement('a');
-      link.className = 'csn-message-link';
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      const link = this.messageLink(href);
       link.textContent = raw;
       parent.append(link);
       cursor = index + raw.length;
     }
     if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  // A link in message text, opened in a new tab.
+  messageLink(href) {
+    const link = document.createElement('a');
+    link.className = 'csn-message-link';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
+  // Append a team reply's markdown (the assistant's bold names, lists):
+  // marked only splits it into pieces, built here with DOM APIs like any
+  // message, so nothing is parsed as HTML — a tag in a reply shows as
+  // its text, and only web, mail and phone links become links.
+  appendMarkdown(parent, value) {
+    const box = document.createElement('div');
+    box.className = 'csn-markdown';
+    for (const token of lexer(String(value || ''), { gfm: true, breaks: true })) {
+      this.appendMarkdownBlock(box, token);
+    }
+    parent.append(box);
+  }
+
+  appendMarkdownBlock(parent, token) {
+    switch (token.type) {
+      case 'space':
+      case 'def':
+        return;
+      case 'paragraph':
+        parent.append(this.markdownElement('p', token.tokens));
+        return;
+      case 'heading': {
+        // A bold line: a chat bubble has no room for titles.
+        const line = document.createElement('p');
+        line.append(this.markdownElement('strong', token.tokens));
+        parent.append(line);
+        return;
+      }
+      case 'text':
+        // A list item's text, when the list has no blank lines.
+        this.appendMarkdownInline(parent, token.tokens ?? [token]);
+        return;
+      case 'list': {
+        const list = document.createElement(token.ordered ? 'ol' : 'ul');
+        if (token.ordered && token.start > 1) list.start = token.start;
+        for (const item of token.items) {
+          const entry = document.createElement('li');
+          for (const child of item.tokens) this.appendMarkdownBlock(entry, child);
+          list.append(entry);
+        }
+        parent.append(list);
+        return;
+      }
+      case 'blockquote': {
+        const quote = document.createElement('blockquote');
+        for (const child of token.tokens) this.appendMarkdownBlock(quote, child);
+        parent.append(quote);
+        return;
+      }
+      case 'code': {
+        const block = document.createElement('pre');
+        block.append(document.createElement('code'));
+        block.firstChild.textContent = token.text;
+        parent.append(block);
+        return;
+      }
+      case 'hr':
+        parent.append(document.createElement('hr'));
+        return;
+      default: {
+        // A table or raw HTML: as written.
+        const raw = document.createElement('p');
+        raw.textContent = token.raw;
+        parent.append(raw);
+      }
+    }
+  }
+
+  appendMarkdownInline(parent, tokens = []) {
+    for (const token of tokens) {
+      switch (token.type) {
+        case 'strong':
+        case 'em':
+          parent.append(this.markdownElement(token.type, token.tokens));
+          break;
+        case 'del':
+          parent.append(this.markdownElement('s', token.tokens));
+          break;
+        case 'codespan': {
+          const code = document.createElement('code');
+          code.textContent = token.text;
+          parent.append(code);
+          break;
+        }
+        case 'br':
+          parent.append(document.createElement('br'));
+          break;
+        case 'link':
+        case 'image': {
+          const target = /^(https?:|mailto:|tel:)/i.test(token.href) ? this.messageLink(token.href) : parent;
+          if (token.tokens?.length) this.appendMarkdownInline(target, token.tokens);
+          else target.append(document.createTextNode(token.text || token.href));
+          if (target !== parent) parent.append(target);
+          break;
+        }
+        default:
+          // Text, an escaped character, or raw HTML: as text.
+          if (token.tokens) this.appendMarkdownInline(parent, token.tokens);
+          else parent.append(document.createTextNode(token.text ?? token.raw ?? ''));
+      }
+    }
+  }
+
+  markdownElement(tag, tokens) {
+    const element = document.createElement(tag);
+    this.appendMarkdownInline(element, tokens);
+    return element;
   }
 
   // The preview metadata for a URL, from the cache when it was already
@@ -690,7 +896,13 @@ export class Widget {
   // PDF shows in a preview box — clicking it opens the full viewer in
   // the lightbox. The src is set as a DOM property and only ever an
   // http(s) address (checked by the caller), never innerHTML.
-  mediaElement(src, kind, label) {
+  //
+  // A picture Helpdesk sent with its `thumbnail` shows that small copy, the
+  // full one opening in the lightbox; with its width and height, its place
+  // is kept while it loads, so the chat doesn't jump. `gallery` is the
+  // message's pictures, for the lightbox's arrows; in a grid the tile's
+  // size is the grid's.
+  mediaElement(src, kind, label, file = null, gallery = [], inGrid = false) {
     if (kind === 'pdf') return this.pdfPreviewElement(src, label);
 
     if (kind === 'video') {
@@ -714,24 +926,47 @@ export class Widget {
 
     const image = document.createElement('img');
     image.className = 'csn-message-media csn-message-image';
-    image.src = src;
+    image.src = safeHttpUrl(file?.thumbnail) || src;
     image.alt = label;
     image.title = label;
     image.loading = 'lazy';
     image.decoding = 'async';
+    const width = Number(file?.width);
+    const height = Number(file?.height);
+    if (width > 0 && height > 0 && !inGrid) {
+      image.style.aspectRatio = `${width} / ${height}`;
+      image.style.width = `min(100%, ${Math.round((MEDIA_MAX_HEIGHT * width) / height)}px, ${width}px)`;
+    }
     button.append(image);
-    button.addEventListener('click', () => this.openLightbox(src, label, button));
+    button.addEventListener('click', () => this.openLightbox(src, label, button, 'image', gallery));
     return button;
+  }
+
+  // The lightbox's next (+1) or previous (-1) picture of its message,
+  // round from the last to the first.
+  stepLightbox(step) {
+    const count = this.lightboxGallery.length;
+    if (!count) return;
+    this.lightboxIndex = (this.lightboxIndex + step + count) % count;
+    const { src, label } = this.lightboxGallery[this.lightboxIndex];
+    this.lightboxImage.src = src;
+    this.lightboxImage.alt = label || '';
+    this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
   }
 
   // Full image/PDF preview over the chat, inside the Shadow DOM so the
   // host page's CSS cannot break it. A PDF gets the browser's full
   // viewer (no toolbar=0 fragment) so every page can be read and
   // scrolled. Opening/closing never touches the chat panel's state.
-  openLightbox(src, label, returnFocus, kind = 'image') {
+  openLightbox(src, label, returnFocus, kind = 'image', gallery = []) {
     const safeSrc = safeHttpUrl(src);
     if (!safeSrc || !this.lightbox) return;
     this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
+
+    // Arrows only for a message's several pictures.
+    this.lightboxGallery = kind === 'image' && gallery.length > 1 ? gallery : [];
+    this.lightboxIndex = Math.max(0, this.lightboxGallery.findIndex((item) => item.src === safeSrc));
+    this.lightboxPrevBtn.hidden = this.lightboxNextBtn.hidden = !this.lightboxGallery.length;
 
     if (kind === 'pdf') {
       this.lightboxImage.hidden = true;
@@ -799,6 +1034,8 @@ export class Widget {
       this.lightboxImage.alt = '';
       this.lightboxPdf.hidden = true;
       this.lightboxPdf.removeAttribute('src');
+      this.lightboxGallery = [];
+      this.lightboxPrevBtn.hidden = this.lightboxNextBtn.hidden = true;
       const returnFocus = this.lightboxReturnFocus;
       this.lightboxReturnFocus = null;
       if (returnFocus?.isConnected) returnFocus.focus();
@@ -819,7 +1056,7 @@ export class Widget {
   // One attachment sent with a message: an image/video/PDF shows inline,
   // anything else keeps the plain "📎 name" file link. An attachment
   // whose address is not http(s) is skipped rather than rendered.
-  attachmentElement(file) {
+  attachmentElement(file, gallery = [], inGrid = false) {
     const rawSrc = file?.src || file?.url || '';
     // A file the visitor just picked shows from its local object URL.
     // Only descriptors this widget created carry `local`, so a remote
@@ -831,7 +1068,7 @@ export class Widget {
     if (!src) return null;
     const label = fileLabel(file, src);
     const kind = mediaKind(file);
-    if (kind) return this.mediaElement(src, kind, label);
+    if (kind) return this.mediaElement(src, kind, label, file, gallery, inGrid);
 
     const link = document.createElement('a');
     link.className = 'csn-file-link';
@@ -848,7 +1085,8 @@ export class Widget {
   fillBubble(bubble, message) {
     bubble.className = `csn-message csn-message-${message.from === 'user' ? 'user' : 'bot'}`;
     bubble.replaceChildren();
-    this.appendLinkified(bubble, message.text || '');
+    if (message.markdown) this.appendMarkdown(bubble, message.text);
+    else this.appendLinkified(bubble, message.text || '');
     if (message.strong) {
       const strong = document.createElement('strong');
       strong.textContent = message.strong;
@@ -874,15 +1112,305 @@ export class Widget {
       this.addLinkPreview(bubble, message, previewAnchor, firstLink);
     }
 
-    for (const file of message.files || []) {
-      const attachment = this.attachmentElement(file);
-      if (attachment) bubble.append(attachment);
+    // Several pictures sit in a grid, first, and the lightbox steps
+    // through them; any other file follows on its own.
+    const files = message.files || [];
+    const pictures = files.filter((file) => mediaKind(file) === 'image');
+    const grid = pictures.length > 1 ? document.createElement('div') : null;
+    if (grid) {
+      grid.className = 'csn-media-grid';
+      bubble.append(grid);
+    }
+    const gallery = pictures
+      .map((file) => ({ src: safeHttpUrl(file?.src || file?.url), label: fileLabel(file, file?.src || file?.url || '') }))
+      .filter((item) => item.src);
+    for (const file of files) {
+      const inGrid = Boolean(grid) && pictures.includes(file);
+      const attachment = this.attachmentElement(file, gallery, inGrid);
+      if (attachment) (inGrid ? grid : bubble).append(attachment);
     }
 
     if (message.note) {
       const note = document.createElement('small');
       note.textContent = message.note;
       bubble.append(note);
+    }
+  }
+
+  // A reply's course and session cards (Helpdesk's blocks), in a row that
+  // scrolls sideways under its bubble, with an arrow on each side while
+  // there are more cards that way: built once, removed with it.
+  renderCards(message, bubble) {
+    if (this.cardEls.has(message.id)) return;
+
+    const track = document.createElement('div');
+    track.className = 'csn-cards-track';
+    for (const block of message.blocks || []) {
+      for (const item of block.items || []) {
+        const card = block.type === 'course_cards' ? this.courseCard(item)
+          : block.type === 'session_cards' ? this.sessionCard(item)
+          : null;
+        if (card) track.append(card);
+      }
+    }
+    if (!track.childElementCount) return;
+
+    const row = document.createElement('div');
+    row.className = 'csn-cards';
+    row.append(track, this.cardsArrow(track, -1), this.cardsArrow(track, 1));
+    track.addEventListener('scroll', () => this.updateCardArrows(row), { passive: true });
+
+    bubble.after(row);
+    this.cardEls.set(message.id, row);
+    this.updateCardArrows(row);
+    this.cardsObserver?.observe(track);
+  }
+
+  // A reply's buttons that open a page (Helpdesk's "links" block): a
+  // course enrollment's Pay button and the one that opens the course,
+  // under its bubble and cards, in a new tab, http(s) only; the course
+  // enrolled in just now (kind "enrolled") in a success card, above its
+  // bubble: the news first, then what comes next. Built once, removed
+  // with it.
+  renderLinks(message, bubble) {
+    if (this.linkEls.has(message.id)) return;
+
+    const row = document.createElement('div');
+    row.className = 'csn-links';
+    for (const block of message.blocks || []) {
+      if (block.type !== 'links') continue;
+      for (const item of block.items || []) {
+        const href = safeHttpUrl(item?.url);
+        if (!href || typeof item.label !== 'string' || !item.label.trim()) continue;
+
+        const link = document.createElement('a');
+        link.className = 'csn-link-btn';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = icon(item.kind === 'pay' ? 'lock' : 'arrow-right', 16);
+        link.append(item.label.trim());
+        const course = item.kind === 'enrolled' && typeof item.course === 'string' ? item.course.trim() : '';
+        row.append(course ? this.enrolledCard(course, link) : link);
+      }
+    }
+    if (!row.childElementCount) return;
+
+    if (row.querySelector('.csn-enrolled')) {
+      row.classList.add('csn-links-top');
+      bubble.before(row);
+    } else {
+      (this.cardEls.get(message.id) || bubble).after(row);
+    }
+    this.linkEls.set(message.id, row);
+  }
+
+  // The success card of a course enrolled in just now: a green tick,
+  // "You're enrolled", the course's title, and its button.
+  enrolledCard(course, link) {
+    const tick = document.createElement('span');
+    tick.className = 'csn-enrolled-tick';
+    tick.innerHTML = icon('check', 20);
+
+    const title = document.createElement('strong');
+    title.textContent = this.t.enrolled;
+    const name = document.createElement('span');
+    name.textContent = course;
+    const text = document.createElement('div');
+    text.className = 'csn-enrolled-text';
+    text.append(title, name);
+
+    const head = document.createElement('div');
+    head.className = 'csn-enrolled-head';
+    head.append(tick, text);
+
+    const card = document.createElement('div');
+    card.className = 'csn-enrolled';
+    card.append(head, link);
+    return card;
+  }
+
+  // The arrow that scrolls a card row one card back (-1) or on (1).
+  cardsArrow(track, step) {
+    const arrow = document.createElement('button');
+    arrow.type = 'button';
+    arrow.className = `csn-cards-arrow ${step < 0 ? 'csn-cards-prev' : 'csn-cards-next'}`;
+    arrow.setAttribute('aria-label', step < 0 ? 'Previous' : 'Next');
+    arrow.innerHTML = icon(step < 0 ? 'chevron-left' : 'chevron-right', 20);
+    arrow.hidden = true;
+    arrow.addEventListener('click', () => {
+      const card = track.firstElementChild;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      track.scrollBy({ left: step * (card.offsetWidth + gap), behavior: this.prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+    return arrow;
+  }
+
+  // Each arrow shows only while there is more of the row its way.
+  updateCardArrows(row) {
+    const track = row.querySelector('.csn-cards-track');
+    const [prev, next] = row.querySelectorAll('.csn-cards-arrow');
+    const end = track.scrollWidth - track.clientWidth;
+    prev.hidden = track.scrollLeft <= 2;
+    next.hidden = track.scrollLeft >= end - 2;
+  }
+
+  // The replies to tap of the team's last message, while it is the chat's last.
+  lastButtons() {
+    const last = this.messages[this.messages.length - 1];
+    if (last?.from !== 'bot') return [];
+    const block = (last.blocks || []).find((each) => each.type === 'buttons');
+    return (block?.items || []).filter((item) => typeof item === 'string' && item.trim());
+  }
+
+  // A course: its picture, name, price and a link to its page, and an
+  // Enroll button under them that asks to enroll in it, as the visitor's
+  // message (as a reply to tap does). The card is no link itself: a
+  // button can't sit in one.
+  courseCard(course) {
+    const open = this.cardLink(course.url);
+    if (!open) return null;
+    open.className = 'csn-card-open';
+
+    const media = document.createElement('div');
+    media.className = 'csn-card-media';
+    if (course.image && normaliseUrl(course.image)) {
+      const image = document.createElement('img');
+      image.src = normaliseUrl(course.image);
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      media.append(image);
+    }
+
+    const price = document.createElement('span');
+    price.className = 'csn-card-price';
+    if (course.price === 0) {
+      price.textContent = this.t.free;
+    } else if (typeof course.price === 'number') {
+      if (course.regular_price > course.price) {
+        const was = document.createElement('s');
+        was.textContent = this.formatPrice(course.regular_price);
+        price.append(was);
+      }
+      const period = this.t.pricePeriods?.[course.period];
+      price.append(`${this.formatPrice(course.price)}${period ? ` ${period}` : ''}`);
+    }
+
+    open.append(media, this.cardBody(course.title, null, price, this.t.viewCourse));
+
+    const enroll = document.createElement('button');
+    enroll.type = 'button';
+    enroll.className = 'csn-card-enroll';
+    enroll.textContent = this.t.enroll;
+    enroll.addEventListener('click', () => this.send(
+      typeof this.t.enrollIn === 'function' ? this.t.enrollIn(course.title) : `${this.t.enroll}: ${course.title}`,
+    ));
+
+    const card = document.createElement('div');
+    card.className = 'csn-card';
+    card.append(open, enroll);
+    return card;
+  }
+
+  // An exam session: its date, exam and level, city, price and a link to
+  // its page, and a Register button under them that asks to register for
+  // it here, as the visitor's message (as a course card's Enroll button
+  // does), with its level, city and date, which tell it from the others.
+  sessionCard(session) {
+    const open = this.cardLink(session.url);
+    if (!open) return null;
+    open.className = 'csn-card-open';
+
+    const date = document.createElement('div');
+    date.className = 'csn-card-date';
+    date.textContent = this.formatDate(session.date);
+
+    const price = document.createElement('span');
+    price.className = 'csn-card-price';
+    if (typeof session.price === 'number') {
+      const amount = this.formatPrice(session.price);
+      price.textContent = session.from && typeof this.t.priceFrom === 'function' ? this.t.priceFrom(amount) : amount;
+    }
+
+    const meta = [session.level, session.city].filter(Boolean).join(' · ');
+    open.append(date, this.cardBody(session.title || session.level || '', meta, price, this.t.viewExam || this.t.viewCourse));
+
+    const exam = session.level || session.title || '';
+    const where = [session.city, this.formatDate(session.date)].filter(Boolean).join(', ');
+    const register = document.createElement('button');
+    register.type = 'button';
+    register.className = 'csn-card-enroll';
+    register.textContent = this.t.register;
+    register.addEventListener('click', () => this.send(
+      typeof this.t.registerFor === 'function' ? this.t.registerFor(exam, where) : `${this.t.register}: ${exam} (${where})`,
+    ));
+
+    const card = document.createElement('div');
+    card.className = 'csn-card';
+    card.append(open, register);
+    return card;
+  }
+
+  // A card: a link to its page in a new tab, http(s) only.
+  cardLink(url) {
+    const href = typeof url === 'string' ? normaliseUrl(url) : null;
+    if (!href) return null;
+
+    const card = document.createElement('a');
+    card.className = 'csn-card';
+    card.href = href;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    return card;
+  }
+
+  cardBody(title, meta, price, action) {
+    const body = document.createElement('span');
+    body.className = 'csn-card-body';
+
+    const name = document.createElement('span');
+    name.className = 'csn-card-title';
+    name.textContent = title;
+    body.append(name);
+
+    if (meta) {
+      const line = document.createElement('span');
+      line.className = 'csn-card-meta';
+      line.textContent = meta;
+      body.append(line);
+    }
+    if (price.childNodes.length) body.append(price);
+
+    const link = document.createElement('span');
+    link.className = 'csn-card-action';
+    link.textContent = `${action} →`;
+    body.append(link);
+    return body;
+  }
+
+  // A price in euros, in the chat's language; whole euros without cents.
+  formatPrice(value) {
+    try {
+      return new Intl.NumberFormat(this.config.locale || 'en', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: value % 1 ? 2 : 0,
+      }).format(value);
+    } catch {
+      return `€${value}`;
+    }
+  }
+
+  // A YYYY-MM-DD date as the day, short month and year, in the chat's language.
+  formatDate(value) {
+    const [year, month, day] = String(value || '').split('-').map(Number);
+    if (!year || !month || !day) return String(value || '');
+    try {
+      return new Intl.DateTimeFormat(this.config.locale || 'en', { day: 'numeric', month: 'short', year: 'numeric' })
+        .format(new Date(year, month - 1, day));
+    } catch {
+      return String(value);
     }
   }
 
@@ -900,8 +1428,14 @@ export class Widget {
     for (const [id, bubble] of this.bubbleEls) {
       if (!liveIds.has(id)) {
         bubble.remove();
+        const cards = this.cardEls.get(id);
+        if (cards) this.cardsObserver?.unobserve(cards.firstElementChild);
+        cards?.remove();
+        this.linkEls.get(id)?.remove();
         this.bubbleEls.delete(id);
         this.bubbleSigs.delete(id);
+        this.cardEls.delete(id);
+        this.linkEls.delete(id);
       }
     }
 
@@ -916,7 +1450,8 @@ export class Widget {
     for (const message of this.messages) {
       let bubble = this.bubbleEls.get(message.id);
       if (!bubble) {
-        bubble = document.createElement('p');
+        // A div, not a p: a markdown reply holds paragraphs and lists.
+        bubble = document.createElement('div');
         this.fillBubble(bubble, message);
         this.bubbleEls.set(message.id, bubble);
         this.bubbleSigs.set(message.id, this.bubbleSig(message));
@@ -927,6 +1462,8 @@ export class Widget {
         this.fillBubble(bubble, message);
         this.bubbleSigs.set(message.id, this.bubbleSig(message));
       }
+      this.renderCards(message, bubble);
+      this.renderLinks(message, bubble);
     }
 
     // Typing dots: one element, shown/hidden — never rebuilt per event.
@@ -967,13 +1504,17 @@ export class Widget {
       this.messagesEl.append(this.stepFormEl);
     }
 
-    // Quick-reply chips, only on the greeting step — and only when the
-    // host has not turned them off with isSuggestionsShow: false.
-    const showSuggestions = this.showSuggestions && this.step === 'greet' && !this.typing && this.suggestions.length > 0;
+    // Quick-reply chips: on the greeting step the host's suggestions
+    // (unless turned off with isSuggestionsShow: false); in the chat the
+    // replies to tap of the team's last message, until the visitor writes.
+    let chips = [];
+    if (this.step === 'greet' && this.showSuggestions) chips = this.suggestions;
+    if (this.step === 'chat' && !this.replying) chips = this.lastButtons();
+    const showSuggestions = !this.typing && chips.length > 0;
     this.suggestionsEl.hidden = !showSuggestions;
     if (showSuggestions) {
       this.suggestionsEl.replaceChildren();
-      for (const suggestion of this.suggestions) {
+      for (const suggestion of chips) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'csn-suggestion';
@@ -1137,11 +1678,14 @@ export class Widget {
     this.selectedFiles = [];
   }
 
-  // Files the visitor picked: validated (count, size, type), previewed
-  // as chips above the composer, sent with the next message. A rejected
-  // file gets one localized bot message per reason, and is not queued.
-  addSelectedFiles(files) {
+  // Files the visitor picked: phone photos shrunk first (shrinkPhoto(), so
+  // a big one isn't refused for its size), validated (count, size, type),
+  // previewed as chips above the composer, sent with the next message. A
+  // rejected file gets one localized bot message per reason, and is not
+  // queued.
+  async addSelectedFiles(picked) {
     if (!this.attachmentEnabled || this.locked || this.typing) return;
+    const files = await Promise.all(picked.map(shrinkPhoto));
     const errors = new Set();
 
     for (const file of files) {
@@ -1384,8 +1928,27 @@ export class Widget {
       this.firstAttachments = files;
       this.askPhone();
     } else {
-      this.post(body, files);
+      this.post(body, files, this.messages[this.messages.length - 1].id);
     }
+  }
+
+  // How much of a message's files has gone up: a thin bar along the
+  // bottom of its bubble, gone once the upload is over (null).
+  uploadProgress(messageId, share) {
+    const bubble = this.bubbleEls.get(messageId);
+    if (!bubble) return;
+    let bar = bubble.querySelector('.csn-upload-progress');
+    if (share === null) {
+      bar?.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('span');
+      bar.className = 'csn-upload-progress';
+      bar.append(document.createElement('span'));
+      bubble.append(bar);
+    }
+    bar.firstChild.style.width = `${Math.round(share * 100)}%`;
   }
 
   async askPhone() {
@@ -1501,7 +2064,7 @@ export class Widget {
   // Sends the visitor's message to the team, once the ones before it have
   // gone, so Helpdesk keeps them in the order written; the reply comes on
   // the socket (onChatEvent).
-  post(body, files = []) {
+  post(body, files = [], messageId = null) {
     const current = this.run;
 
     // Helpdesk drops a reply being written when the visitor writes again:
@@ -1512,7 +2075,13 @@ export class Widget {
     this.sending = this.sending.then(async () => {
       try {
         if (files.length) {
-          await this.api.sendMessageWithAttachments(this.token, body, files);
+          // Its bubble shows the upload's progress (uploadProgress()).
+          const onProgress = messageId === null ? null : (share) => this.uploadProgress(messageId, share);
+          try {
+            await this.api.sendMessageWithAttachments(this.token, body, files, onProgress);
+          } finally {
+            if (onProgress) this.uploadProgress(messageId, null);
+          }
         } else {
           await this.api.sendMessage(this.token, body);
         }
@@ -1564,31 +2133,55 @@ export class Widget {
     this.socket.onChatEvent((event) => this.onChatEvent(event));
   }
 
-  // Helpdesk's chat events: the team's replies, and the assistant's being
-  // written.
+  // Helpdesk's chat events: the team's replies, and the assistant's
+  // "typing...".
   onChatEvent(event) {
     // This chat has no branch: an event with one is another chat's.
     if (event.branch_id) return;
 
-    if (event.kind === 'writing') this.replying = true;
+    // The assistant began a reply: typing dots, as for a colleague, until
+    // it comes whole. Never its words as they are written.
+    if (event.kind === 'writing') {
+      this.replying = true;
+      clearTimeout(this.replyingTimer);
+      this.replyingTimer = setTimeout(() => {
+        this.replying = false;
+        this.render();
+      }, REPLYING_LIMIT);
+    }
     if (event.kind === 'stopped') this.replying = false;
 
     // The visitor's own messages are on screen already.
     if (event.kind === 'message' && !event.from_client) {
       this.replying = false;
       this.pushMessage(this.fromApi(event));
+      this.signIn(event.blocks);
       return;
     }
 
     this.render();
   }
 
-  // A message as Helpdesk's chat API gives it, as this widget shows it.
+  // The assistant signed the visitor in to the host's own site (a Cepron
+  // account, by a code in the chat): its one-time token goes to the host's
+  // `onSignin`, which trades it for a sign-in there. Only a reply as it
+  // comes: a past one's token is used or expired.
+  signIn(blocks) {
+    const block = (Array.isArray(blocks) ? blocks : []).find((each) => each?.type === 'signin');
+    if (typeof block?.token === 'string' && block.token) this.config.onSignin?.(block.token);
+  }
+
+  // A message as Helpdesk's chat API gives it, as this widget shows it:
+  // the team's replies (the assistant's among them) are markdown, the
+  // visitor's own text stays as typed.
   fromApi(message) {
     return {
       from: message.is_received ? 'bot' : 'user',
       text: message.message,
+      markdown: Boolean(message.is_received),
       files: message.attachments ?? [],
+      // The assistant's cards, buttons and replies to tap (renderCards(), renderLinks(), lastButtons()).
+      blocks: Array.isArray(message.blocks) ? message.blocks : [],
     };
   }
 
@@ -1740,7 +2333,9 @@ export class Widget {
   destroy() {
     this.clearSelectedFiles();
     this.cancelLightboxClose();
+    clearTimeout(this.replyingTimer);
     document.removeEventListener('keydown', this.onDocumentKeydown);
+    this.cardsObserver?.disconnect();
     this.socket.disconnect();
     this.host.remove();
   }

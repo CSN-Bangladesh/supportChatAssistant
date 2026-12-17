@@ -124,6 +124,7 @@ function normaliseConfig(config = {}) {
     onOpen: config.onOpen || null,
     onClose: config.onClose || null,
     onMessage: config.onMessage || null,
+    onSignin: config.onSignin || null,
   };
 }
 

@@ -110,22 +110,59 @@ export class HelpdeskApi {
   }
 
   // Same endpoint, multipart: the message (possibly empty) plus each
-  // file as `attachments[]` — the Laravel-style array Helpdesk reads
-  // with $request->file('attachments'). No manual Content-Type: the
-  // browser sets the multipart boundary (see buildHeaders).
-  async sendMessageWithAttachments(token, message, files) {
+  // file as `documents[]` — the Laravel-style array Helpdesk reads
+  // with $request->file('documents'), as the client app sends them. No manual Content-Type: the
+  // browser sets the multipart boundary (see buildHeaders). `onProgress`
+  // hears the share of it sent so far, 0 to 1.
+  async sendMessageWithAttachments(token, message, files, onProgress = null) {
     const formData = new FormData();
     formData.append('message', message ?? '');
     formData.append('type', this.type);
     formData.append('site_key', this.siteKey);
     for (const file of files || []) {
-      formData.append('attachments[]', file, file.name);
+      formData.append('documents[]', file, file.name);
     }
+
+    if (onProgress) return this.upload('/v1/chat-app/send-message', { token, formData, onProgress });
 
     return this.request('/v1/chat-app/send-message', {
       method: 'POST',
       token,
       formData,
+    });
+  }
+
+  // A multipart POST as request() sends it, by XMLHttpRequest: fetch can't
+  // tell how much of an upload has gone. Fails as request() does.
+  upload(path, { token, formData, onProgress }) {
+    const headers = this.buildHeaders(token ? { Authorization: `Bearer ${token}` } : {}, { contentType: false });
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${this.apiUrl}${path}`);
+      for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
+      xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable) onProgress(event.loaded / event.total);
+      });
+      xhr.addEventListener('load', () => {
+        let data = {};
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          data = {};
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+          return;
+        }
+        const error = new Error(data.message || `Helpdesk request failed (${xhr.status})`);
+        error.status = xhr.status;
+        error.data = data;
+        reject(error);
+      });
+      // As fetch fails on a network error.
+      xhr.addEventListener('error', () => reject(new TypeError('Failed to fetch')));
+      xhr.send(formData);
     });
   }
 }

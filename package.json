@@ -1,6 +1,7 @@
 {
   "browser": "dist/widget.js",
   "dependencies": {
+    "marked": "^18.4.1",
     "socket.io-client": "^4.8.1"
   },
   "description": "Standalone embeddable CSN Assistant chat widget. One <script> tag or one npm install, no Vue or Laravel needed on the host site. Talks to the Helpdesk API over REST + socket.io.",
@@ -46,5 +47,5 @@
   "type": "module",
   "types": "index.d.ts",
   "unpkg": "dist/widget.js",
-  "version": "2.5.0"
+  "version": "2.16.0"
 }

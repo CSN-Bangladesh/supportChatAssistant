@@ -13,6 +13,10 @@
   --csn-ink: #1f1f1d;
   --csn-ink-muted: #6b6a67;
   --csn-line: #e7e6e2;
+  --csn-success: #16a34a;
+  --csn-success-dark: #15803d;
+  --csn-surface-green: #f0fdf4;
+  --csn-line-green: #bbf7d0;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--csn-ink);
 }
@@ -390,6 +394,70 @@ button {
   color: var(--csn-brand);
 }
 
+/* A team reply's markdown: paragraphs and lists spaced like a chat
+   message, not a document. Line breaks come as <br>, so the bubble's
+   pre-line is off inside it. */
+.csn-markdown {
+  white-space: normal;
+}
+
+.csn-markdown > *,
+.csn-markdown li > * {
+  margin: 0;
+}
+
+.csn-markdown > * + *,
+.csn-markdown li > * + * {
+  margin-top: 8px;
+}
+
+.csn-markdown ul,
+.csn-markdown ol {
+  padding-left: 20px;
+}
+
+.csn-markdown li + li {
+  margin-top: 4px;
+}
+
+.csn-markdown li::marker {
+  color: var(--csn-brand);
+}
+
+.csn-markdown strong {
+  font-weight: 600;
+}
+
+.csn-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 6%);
+  font-size: 13px;
+}
+
+.csn-markdown pre {
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 6%);
+}
+
+.csn-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.csn-markdown blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--csn-line);
+  color: var(--csn-ink-muted);
+}
+
+.csn-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--csn-line);
+}
+
 /* An attachment sent with a message. */
 .csn-file-link {
   display: block;
@@ -434,6 +502,51 @@ button {
   width: 100%;
   margin-top: 8px;
   background: #000;
+}
+
+/* Several pictures of a message: two to a row, square tiles. */
+.csn-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.csn-media-grid .csn-message-media-button {
+  width: 100%;
+  margin-top: 0;
+}
+
+.csn-media-grid .csn-message-image {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* An upload's progress, under the files going up. */
+.csn-upload-progress {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--csn-line);
+}
+
+.csn-upload-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--csn-brand);
+  transition: width 0.2s ease;
+}
+
+/* Files dragged over the panel: dropped, they join the picked files. */
+.csn-panel.csn-dropping {
+  outline: 2px dashed var(--csn-brand);
+  outline-offset: -6px;
 }
 
 /* A PDF shown as a preview box in a bubble: the native viewer's first
@@ -735,6 +848,297 @@ button {
   background: var(--csn-surface-blue);
 }
 
+/* ---------- Cards (a reply's courses / exam sessions) ---------- */
+
+/* One row under the reply's bubble, scrolling sideways to the panel's
+   edges, a card snapping into place at a time. The arrows do the
+   scrolling a scrollbar would, so there is none. */
+.csn-cards {
+  position: relative;
+}
+
+.csn-cards-track {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.csn-cards-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Round white buttons over the row's edges, at the cards' middle; one
+   fades out when there are no more cards its way. */
+.csn-cards-arrow {
+  position: absolute;
+  top: calc(50% - 2px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--csn-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  color: var(--csn-brand-dark);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+/* Only where there is a mouse: on a phone a tapped arrow kept its hover. */
+@media (hover: hover) {
+  .csn-cards-arrow:hover {
+    border-color: var(--csn-brand);
+    background: var(--csn-brand);
+    color: #fff;
+  }
+}
+
+.csn-cards-arrow:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+.csn-cards-arrow[hidden] {
+  display: grid;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.csn-cards-prev {
+  left: -10px;
+}
+
+.csn-cards-next {
+  right: -10px;
+}
+
+/* ---------- Links (a course enrollment's Pay / open-the-course button) ---------- */
+
+/* Under the reply, one big tap target each: the step the person is on. */
+.csn-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+/* An enrollment's success card, above the reply it belongs to. */
+.csn-links-top {
+  margin: 6px 0 2px;
+}
+
+.csn-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.csn-link-btn:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-link-btn:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
+}
+
+/* A course enrolled in just now: a success card, as wide as a bubble, around its button. */
+.csn-enrolled {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 85%;
+  padding: 14px;
+  border: 1px solid var(--csn-line-green);
+  border-radius: 14px;
+  background: var(--csn-surface-green);
+}
+
+.csn-enrolled-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.csn-enrolled-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--csn-success);
+  color: #fff;
+}
+
+.csn-enrolled-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.csn-enrolled-text strong {
+  color: var(--csn-success-dark);
+  font-size: 15px;
+}
+
+.csn-enrolled .csn-link-btn {
+  justify-content: center;
+}
+
+.csn-card {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--csn-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--csn-ink);
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.csn-card:hover {
+  border-color: var(--csn-brand);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+}
+
+.csn-card:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: 2px;
+}
+
+/* A card's link to its page: all of it but its Enroll or Register button. */
+.csn-card-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.csn-card-open:focus-visible {
+  outline: 2px solid var(--csn-brand);
+  outline-offset: -2px;
+  border-radius: 12px 12px 0 0;
+}
+
+.csn-card-enroll {
+  min-height: 40px;
+  margin: 0 12px 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--csn-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.csn-card-enroll:hover {
+  background: var(--csn-brand-dark);
+}
+
+.csn-card-enroll:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
+}
+
+.csn-card-media {
+  aspect-ratio: 16 / 9;
+  background: var(--csn-surface-blue);
+}
+
+.csn-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.csn-card-date {
+  padding: 12px 12px 10px;
+  background: var(--csn-surface-blue);
+  color: var(--csn-brand-dark);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.csn-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.csn-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.csn-card-meta {
+  color: var(--csn-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.csn-card-price {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.csn-card-price s {
+  margin-right: 6px;
+  color: var(--csn-ink-muted);
+  font-weight: 400;
+}
+
+.csn-card-action {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--csn-brand-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* ---------- Suggestions ---------- */
 
 .csn-suggestions {
@@ -1034,6 +1438,42 @@ button {
 .csn-lightbox-close:focus-visible {
   background: rgba(255, 255, 255, 0.28);
   outline: none;
+}
+
+/* Arrows through a message's pictures, as the close button looks. */
+.csn-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.15s ease;
+}
+
+.csn-lightbox-nav:hover,
+.csn-lightbox-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+.csn-lightbox-nav[hidden] {
+  display: none;
+}
+
+.csn-lightbox-prev {
+  left: 16px;
+}
+
+.csn-lightbox-next {
+  right: 16px;
 }
 
 /* Reduced motion: the preview appears and disappears instantly, with
