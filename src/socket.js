@@ -41,6 +41,10 @@ export class ChatSocket {
   }
 
   onChatEvent(handler) {
+    // listen() can run again on the same socket (a re-signup after a 401,
+    // or setSocketUrl): replace the old handler instead of stacking a
+    // second one, or every reply would be pushed once per handler.
+    this.socket?.off('clientMessageReceived');
     this.socket?.on('clientMessageReceived', handler);
   }
 
