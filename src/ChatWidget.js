@@ -857,7 +857,7 @@ export class Widget {
   // transparent button over it opens the full PDF in the lightbox. The
   // name bar is a plain link to the PDF in a new tab, so it still works
   // as a fallback when the inline viewer cannot load.
-  pdfPreviewElement(src, label) {
+  pdfPreviewElement(src, label, trusted = false) {
     const box = document.createElement('div');
     box.className = 'csn-pdf-preview';
 
@@ -875,7 +875,7 @@ export class Widget {
     open.className = 'csn-pdf-preview-open';
     open.title = label;
     open.setAttribute('aria-label', `Open PDF preview: ${label}`);
-    open.addEventListener('click', () => this.openLightbox(src, label, open, 'pdf'));
+    open.addEventListener('click', () => this.openLightbox(src, label, open, 'pdf', [], trusted));
     box.append(open);
 
     const name = document.createElement('a');
@@ -902,8 +902,8 @@ export class Widget {
   // is kept while it loads, so the chat doesn't jump. `gallery` is the
   // message's pictures, for the lightbox's arrows; in a grid the tile's
   // size is the grid's.
-  mediaElement(src, kind, label, file = null, gallery = [], inGrid = false) {
-    if (kind === 'pdf') return this.pdfPreviewElement(src, label);
+  mediaElement(src, kind, label, file = null, gallery = [], inGrid = false, trusted = false) {
+    if (kind === 'pdf') return this.pdfPreviewElement(src, label, trusted);
 
     if (kind === 'video') {
       const video = document.createElement('video');
@@ -938,7 +938,7 @@ export class Widget {
       image.style.width = `min(100%, ${Math.round((MEDIA_MAX_HEIGHT * width) / height)}px, ${width}px)`;
     }
     button.append(image);
-    button.addEventListener('click', () => this.openLightbox(src, label, button, 'image', gallery));
+    button.addEventListener('click', () => this.openLightbox(src, label, button, 'image', gallery, trusted));
     return button;
   }
 
@@ -948,8 +948,12 @@ export class Widget {
     const count = this.lightboxGallery.length;
     if (!count) return;
     this.lightboxIndex = (this.lightboxIndex + step + count) % count;
-    const { src, label } = this.lightboxGallery[this.lightboxIndex];
-    this.lightboxImage.src = src;
+    const { src, label, trusted } = this.lightboxGallery[this.lightboxIndex];
+    // Gallery entries were validated when built; re-check anyway, with
+    // the same rule: only a widget-created local file may be a blob:.
+    const safeSrc = trusted && typeof src === 'string' && src.startsWith('blob:') ? src : safeHttpUrl(src);
+    if (!safeSrc) return;
+    this.lightboxImage.src = safeSrc;
     this.lightboxImage.alt = label || '';
     this.lightbox.setAttribute('aria-label', label ? `Image preview: ${label}` : 'Image preview');
   }
@@ -958,8 +962,13 @@ export class Widget {
   // host page's CSS cannot break it. A PDF gets the browser's full
   // viewer (no toolbar=0 fragment) so every page can be read and
   // scrolled. Opening/closing never touches the chat panel's state.
-  openLightbox(src, label, returnFocus, kind = 'image', gallery = []) {
-    const safeSrc = safeHttpUrl(src);
+  // `trusted` is set only for a file this widget created locally (the
+  // visitor's own just-sent attachment, shown from its blob: object
+  // URL). Everything else must be http(s), so a remote message still
+  // cannot smuggle a blob:/data: address into the lightbox.
+  openLightbox(src, label, returnFocus, kind = 'image', gallery = [], trusted = false) {
+    const safeSrc =
+      trusted && typeof src === 'string' && src.startsWith('blob:') ? src : safeHttpUrl(src);
     if (!safeSrc || !this.lightbox) return;
     this.lightboxReturnFocus = returnFocus || this.shadow.activeElement || null;
 
@@ -1061,14 +1070,12 @@ export class Widget {
     // A file the visitor just picked shows from its local object URL.
     // Only descriptors this widget created carry `local`, so a remote
     // message still cannot smuggle a blob:/data: address in.
-    const src =
-      file?.local && typeof rawSrc === 'string' && rawSrc.startsWith('blob:')
-        ? rawSrc
-        : safeHttpUrl(rawSrc);
+    const trusted = Boolean(file?.local && typeof rawSrc === 'string' && rawSrc.startsWith('blob:'));
+    const src = trusted ? rawSrc : safeHttpUrl(rawSrc);
     if (!src) return null;
     const label = fileLabel(file, src);
     const kind = mediaKind(file);
-    if (kind) return this.mediaElement(src, kind, label, file, gallery, inGrid);
+    if (kind) return this.mediaElement(src, kind, label, file, gallery, inGrid, trusted);
 
     const link = document.createElement('a');
     link.className = 'csn-file-link';
@@ -1122,7 +1129,18 @@ export class Widget {
       bubble.append(grid);
     }
     const gallery = pictures
-      .map((file) => ({ src: safeHttpUrl(file?.src || file?.url), label: fileLabel(file, file?.src || file?.url || '') }))
+      .map((file) => {
+        const rawSrc = file?.src || file?.url || '';
+        // A just-sent local picture keeps its blob: address (and its
+        // trust flag, so the lightbox arrows can step onto it); a
+        // remote picture must be http(s) as always.
+        const trusted = Boolean(file?.local && typeof rawSrc === 'string' && rawSrc.startsWith('blob:'));
+        return {
+          src: trusted ? rawSrc : safeHttpUrl(rawSrc),
+          label: fileLabel(file, rawSrc),
+          trusted,
+        };
+      })
       .filter((item) => item.src);
     for (const file of files) {
       const inGrid = Boolean(grid) && pictures.includes(file);
