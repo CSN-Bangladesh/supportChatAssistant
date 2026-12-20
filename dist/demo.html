@@ -27,21 +27,13 @@
     </p>
 
     <h2>Try another config</h2>
-<<<<<<< HEAD
-    <p>Re-init the widget with a different chat type, colour and title:</p>
-=======
     <p>Re-init the widget with a different chat type and colour (title and texts come from the language strings, not the theme):</p>
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
     <button id="config-affiliate" type="button">Affiliate (default teal)</button>
     <button id="config-customer" type="button" class="secondary">Customer (green)</button>
     <button id="config-open" type="button" class="secondary">Open the chat</button>
 
     <h2>Try suggestions &amp; bubble text</h2>
-<<<<<<< HEAD
-    <p>Custom quick replies, show/hide them, and the floating button text — all live, chat is kept:</p>
-=======
     <p>Custom quick replies, show/hide them, and the floating button text — all from the language strings, live, chat is kept:</p>
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
     <button id="config-suggestions-show" type="button">Show suggestions</button>
     <button id="config-suggestions-hide" type="button" class="secondary">Hide suggestions</button>
     <button id="config-suggestions-custom" type="button" class="secondary">Custom suggestions</button>
@@ -58,8 +50,6 @@
     <input id="welcome-message" type="text" value="I can help you find a service, understand the requirements, or know what documents to prepare." style="width: 320px; padding: 8px; border: 1px solid #ccc; border-radius: 8px;" />
     <button id="config-welcome" type="button" class="secondary">Apply welcome message</button>
 
-<<<<<<< HEAD
-=======
     <h2>Try another position</h2>
     <p>Move the bubble and panel to another corner, with a custom distance from the edge — all live, chat is kept:</p>
     <button id="config-pos-bottom-right" type="button">Bottom-right (default)</button>
@@ -92,7 +82,6 @@
     </p>
     <button id="config-open-link" type="button">Open the chat</button>
 
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
     <h2>Try another socket URL</h2>
     <p>Switch the socket.io server live — the open chat is kept, the socket just reconnects:</p>
     <label for="socket-url">Socket URL:</label>
@@ -117,23 +106,6 @@
         type: 'affiliate',
         apiUrl: 'https://helpdesk.test/api',
         headers: { 'X-Site-Key': 'demo-site' },
-<<<<<<< HEAD
-        theme: {
-          logo: '/images/chat-avatar.png',
-          color: '#237697',
-          position: 'bottom-right',
-          title: 'CSN Assistant',
-          subtitle: 'Here 24/7 for your services',
-          bubbleText: 'Do you need help?',
-          welcomeMessageTitle: 'Welcome to CSN Assistant 👋',
-          welcomeMessage: 'I can help you find a service, understand the requirements, or know what documents to prepare.',
-          isSuggestionsShow: true,
-          suggestions: [
-            'What service do I need?',
-            'What documents do I need to prepare?',
-            'I want to speak to an operator',
-          ],
-=======
         // Title, subtitle, bubble text, welcome message and suggestions
         // come from the language strings (en defaults here) — theme is
         // visual only: logo, colour, position.
@@ -141,7 +113,6 @@
           logo: './images/chat-avatar.png',
           color: '#237697',
           position: 'bottom-right',
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
         },
       });
 
@@ -151,11 +122,7 @@
           type: 'affiliate',
           apiUrl: 'https://helpdesk.test/api',
           headers: { 'X-Site-Key': 'demo-site' },
-<<<<<<< HEAD
-          theme: { color: '#237697', title: 'CSN Assistant' },
-=======
           theme: { color: '#237697' },
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
         });
       });
 
@@ -165,30 +132,12 @@
           type: 'customer',
           apiUrl: 'https://helpdesk.test/api',
           headers: { 'X-Site-Key': 'demo-site', 'X-Project-Id': 'demo-123' },
-<<<<<<< HEAD
-          theme: { color: '#2e7d32', title: 'CSN Support', subtitle: 'We are here to help' },
-=======
           theme: { color: '#2e7d32' },
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
         });
       });
 
       document.getElementById('config-open').addEventListener('click', () => CSNAssistant.open());
 
-<<<<<<< HEAD
-      document.getElementById('config-suggestions-show').addEventListener('click', () => {
-        CSNAssistant.setTheme({ isSuggestionsShow: true });
-      });
-
-      document.getElementById('config-suggestions-hide').addEventListener('click', () => {
-        CSNAssistant.setTheme({ isSuggestionsShow: false });
-      });
-
-      document.getElementById('config-suggestions-custom').addEventListener('click', () => {
-        CSNAssistant.setTheme({
-          isSuggestionsShow: true,
-          suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'],
-=======
       document.getElementById('config-open-link').addEventListener('click', () => CSNAssistant.open());
 
       document.getElementById('config-suggestions-show').addEventListener('click', () => {
@@ -203,22 +152,10 @@
         CSNAssistant.setShowSuggestions(true);
         CSNAssistant.setConfig({
           en: { suggestions: ['What service do I need?', 'What documents do I need to prepare?', 'I want to speak to an operator'] },
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
         });
       });
 
       document.getElementById('config-bubble').addEventListener('click', () => {
-<<<<<<< HEAD
-        CSNAssistant.setTheme({ bubbleText: document.getElementById('bubble-text').value });
-      });
-
-      document.getElementById('config-welcome-title').addEventListener('click', () => {
-        CSNAssistant.setTheme({ welcomeMessageTitle: document.getElementById('welcome-title').value });
-      });
-
-      document.getElementById('config-welcome').addEventListener('click', () => {
-        CSNAssistant.setTheme({ welcomeMessage: document.getElementById('welcome-message').value });
-=======
         CSNAssistant.setConfig({ en: { helpBubble: document.getElementById('bubble-text').value } });
       });
 
@@ -244,14 +181,11 @@
 
       document.getElementById('config-pos-bottom-left').addEventListener('click', () => {
         CSNAssistant.setTheme({ position: 'bottom-left', bottom: '5rem', left: 40 });
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
       });
 
       document.getElementById('config-socket').addEventListener('click', () => {
         CSNAssistant.setSocketUrl(document.getElementById('socket-url').value);
       });
-<<<<<<< HEAD
-=======
 
       document.getElementById('config-lang-it').addEventListener('click', () => {
         CSNAssistant.setConfig({
@@ -275,7 +209,6 @@
       document.getElementById('config-lang-en').addEventListener('click', () => {
         CSNAssistant.setLocale('en');
       });
->>>>>>> a5533ef1c01070f5486fc326dcdf77b21351d23c
     </script>
   </body>
 </html>
