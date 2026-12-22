@@ -136,36 +136,23 @@ function previewDomain(url) {
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg']);
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'ogv']);
 
-// Visitor attachments (opt-in, `attachment: true`): at most 5 files per
-// message, 10 MB each — images, videos, PDFs and common documents.
-const MAX_ATTACHMENTS = 5;
-const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+// Visitor attachments (opt-in, `attachment: true`): at most 10 files per
+// message, 5 MB each — photos (JPG, PNG, WEBP) and PDFs, what Helpdesk takes and
+// its assistant reads for an exam's documents.
+const MAX_ATTACHMENTS = 10;
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 // A photo's longest side as it goes up (shrinkPhoto()).
 const PHOTO_MAX_SIDE = 2000;
 // The tallest a picture shows in a bubble (.csn-message-media's max-height).
 const MEDIA_MAX_HEIGHT = 320;
-const ATTACHMENT_ACCEPT =
-  'image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
-const ATTACHMENT_EXTENSIONS = new Set([
-  ...IMAGE_EXTENSIONS,
-  ...VIDEO_EXTENSIONS,
-  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip',
-]);
-const ATTACHMENT_MIME_TYPES = new Set([
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/plain',
-  'application/zip',
-  'application/x-zip-compressed',
-]);
+const ATTACHMENT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf';
+const ATTACHMENT_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf']);
+const ATTACHMENT_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 
+// By its type, or by its name when the browser gives none.
 function isAllowedAttachment(file) {
   const mime = String(file?.type || '').toLowerCase();
-  if (mime.startsWith('image/') || mime.startsWith('video/')) return true;
-  if (ATTACHMENT_MIME_TYPES.has(mime)) return true;
+  if (mime) return ATTACHMENT_MIME_TYPES.has(mime);
   return ATTACHMENT_EXTENSIONS.has(fileExtension(file?.name || ''));
 }
 

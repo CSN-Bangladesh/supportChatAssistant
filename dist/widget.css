@@ -1153,19 +1153,27 @@ button {
 }
 
 .csn-suggestion {
-  padding: 8px 14px;
-  border: 1px solid var(--csn-line);
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--csn-brand);
   border-radius: 999px;
-  background: #fff;
-  color: var(--csn-ink);
-  font-size: 13.5px;
+  background: var(--csn-surface-blue);
+  color: var(--csn-brand-dark);
+  font-size: 14.5px;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .csn-suggestion:hover {
-  border-color: var(--csn-brand);
+  background: var(--csn-brand);
+  color: #fff;
+}
+
+.csn-suggestion:focus-visible {
+  outline: 2px solid var(--csn-brand-dark);
+  outline-offset: 2px;
 }
 
 /* ---------- Composer ---------- */

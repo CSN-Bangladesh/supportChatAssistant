@@ -293,9 +293,9 @@ exactly as before — no attach button. A script tag can turn it on with
 `CSNAssistant.setAttachment(true/false)` (turning it off drops any
 picked-but-unsent files; the open chat is kept).
 
-Visitors can attach images, videos, PDFs and common documents
-(`.doc`, `.docx`, `.xls`, `.xlsx`, `.txt`, `.zip`) — up to **5 files**
-per message, **10 MB** each. Picked files preview as chips above the
+Visitors can attach photos (`.jpg`, `.jpeg`, `.png`) and PDFs — what
+Helpdesk's assistant reads as an exam's documents — up to **10 files**
+per message, **5 MB** each; any other file is refused when it is picked. Picked files preview as chips above the
 composer (image thumbnail, otherwise file name + size) and can be
 removed before sending. A message can be files only, text only, or
 both; the sent files show in the visitor's bubble with the same inline
@@ -368,9 +368,9 @@ config: {
     composerLockedPlaceholder: 'Enter your number above…',
     attachFile: 'Attach a file',
     removeAttachment: 'Remove attachment',
-    attachmentTooLarge: 'That file is too large. Please choose a file up to 10 MB.',
-    attachmentTooMany: 'You can attach up to 5 files at a time.',
-    attachmentTypeNotAllowed: 'That file type is not supported. Please choose an image, video, PDF or document.',
+    attachmentTooLarge: 'That file is too large. Please choose a file up to 5 MB.',
+    attachmentTooMany: 'You can attach up to 10 files at a time.',
+    attachmentTypeNotAllowed: 'That file type is not supported. Please choose a photo (JPG or PNG) or a PDF.',
     loadFailed: 'Your chat couldn’t be loaded. Please try again later.',
     genericError: 'Something went wrong. Please try again.',
     keepWritingNote: 'You can keep writing here in the meantime.',
@@ -456,9 +456,9 @@ config: {
     composerLockedPlaceholder: 'Inserisci il tuo numero qui sopra…',
     attachFile: 'Allega un file',
     removeAttachment: 'Rimuovi allegato',
-    attachmentTooLarge: 'Il file è troppo grande. Scegli un file fino a 10 MB.',
-    attachmentTooMany: 'Puoi allegare fino a 5 file alla volta.',
-    attachmentTypeNotAllowed: 'Questo tipo di file non è supportato. Scegli un’immagine, un video, un PDF o un documento.',
+    attachmentTooLarge: 'Il file è troppo grande. Scegli un file fino a 5 MB.',
+    attachmentTooMany: 'Puoi allegare fino a 10 file alla volta.',
+    attachmentTypeNotAllowed: 'Questo tipo di file non è supportato. Scegli una foto (JPG o PNG) o un PDF.',
     loadFailed: 'Non è stato possibile caricare la chat. Riprova più tardi.',
     genericError: 'Qualcosa è andato storto. Riprova.',
     keepWritingNote: 'Nel frattempo puoi continuare a scrivere qui.',
@@ -535,7 +535,7 @@ CSNAssistant.setTheme({ color: '#2e7d32' }); // live, chat is kept
 | `locale` | `'en'` | `en` / `bn` / `it` built in, or any locale added via `config` — suggestions and prompts |
 | `config` / `locales` | `{}` | Language strings per locale — title, subtitle, bubble text (`helpBubble`), welcome message (`greetingStrong` / `greetingRest`), suggestions, prompts, errors — merged over the defaults; override one string, or add a whole new language; live via `setConfig()` / `setLocale()` |
 | `isSuggestionsShow` | `true` | `false` hides the quick-reply chips (list is kept); live via `setShowSuggestions()` |
-| `attachment` | `false` | `true` shows the attach button so visitors can send files (images, videos, PDFs, documents; max 5 files, 10 MB each) as multipart `documents[]` to send-message; live via `setAttachment()`; script tag: `data-attachment="true"` |
+| `attachment` | `false` | `true` shows the attach button so visitors can send files (JPG, PNG, WEBP or PDF; max 10 files, 5 MB each) as multipart `documents[]` to send-message; live via `setAttachment()`; script tag: `data-attachment="true"` |
 | `linkPreviewUrl` | — | Optional host endpoint for link preview cards: `GET ${linkPreviewUrl}?url=<encoded>` returning JSON `{ title, description, image, siteName }`; without it the widget tries a direct fetch of the linked page, which many sites block with CORS (links stay clickable either way); script tag: `data-link-preview-url` |
 | `headers` | `{}` | Merged into every REST call; sent as socket `auth` (browsers cannot set custom headers on websockets) |
 | `theme.color` | `#237697` | Header / bubble colour |
@@ -619,7 +619,7 @@ docs/PLAN.md       # the full project plan
 
 
 Serve `dist/` from its own domain / CDN (e.g. `chat.csnitalia.com`),
-with a versioned filename (`widget-2.16.0.js`) and long cache headers.
+with a versioned filename (`widget-2.19.0.js`) and long cache headers.
 `dist/` is committed to the repository on purpose: the package is
 installed from GitHub, and its build tool (Vite) is a devDependency, so a
 consumer's `npm install` cannot build it.
